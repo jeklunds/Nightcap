@@ -2,6 +2,8 @@
 (window.QUIZ_PACKS = window.QUIZ_PACKS || []).push({
   id: 'culture-fi',
   culture: 'fi',
+  theme: { bg: '#081a3d', bg2: '#0e3478', ink: '#f6faff', a: '#f4f8ff', b: '#5b9cf0', c: '#b9d6ff', grid: 'rgba(91,156,240,.2)' },
+  expert: ['Finlandsexperten', 'The Finland Expert'],
   name: 'Finland',
   desc: ['Bastu, sisu och salmiakki.', 'Sauna, sisu and salmiakki.'],
   questions: [

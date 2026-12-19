@@ -3,6 +3,8 @@
 (window.QUIZ_PACKS = window.QUIZ_PACKS || []).push({
   id: 'culture-il',
   culture: 'il',
+  theme: { bg: '#06133a', bg2: '#0c2a78', ink: '#f6f9ff', a: '#5aa2ff', b: '#ffffff', c: '#ffe14d', grid: 'rgba(90,162,255,.2)' },
+  expert: ['Israelexperten', 'The Israel Expert'],
   name: ['Judiskt och Israel', 'Jewish and Israel'],
   desc: ['Högtider, mat, språk och traditioner.', 'Holidays, food, language and traditions.'],
   questions: [

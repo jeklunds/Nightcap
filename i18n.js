@@ -8,6 +8,7 @@ window.I18N = {
     clash: 'Culture Clash', clashSub: 'Frågor om varandras hemländer, ca 25 minuter',
     clashHelp: 'Alla får frågor om de andra spelarnas hemländer, aldrig om sitt eget.',
     clashHint: 'Välj varje spelares hemland. Du får frågor om de andras länder, aldrig om ditt eget.',
+    awardWhyCult: (n, c) => `Flest rätt om ${c} (${n})`,
     homeCult: 'Hemland', noCult: 'Hemland…', solo: 'solo', yourScore: 'Ditt resultat',
     soloHint: 'Spelar du ensam? Skriv bara ditt eget namn.',
     custom: 'Egna frågor', settings: 'Inställningar',
@@ -76,6 +77,7 @@ window.I18N = {
     clash: 'Culture Clash', clashSub: 'Questions about each other\u2019s home countries, about 25 minutes',
     clashHelp: 'Everyone gets questions about the other players\u2019 home countries, never their own.',
     clashHint: 'Pick each player\u2019s home country. You get questions about the others\u2019 countries, never your own.',
+    awardWhyCult: (n, c) => `Most right about ${c} (${n})`,
     homeCult: 'Home country', noCult: 'Home country…', solo: 'solo', yourScore: 'Your score',
     soloHint: 'Playing on your own? Just enter your name.',
     custom: 'Your questions', settings: 'Settings',
@@ -179,4 +181,10 @@ window.TITLES = {
     order: 'The Order Monster', number: 'The Number Muddler', fake: 'Lie Detector', classic: 'Quiz Fanatic',
     streak: 'Streak King', hard: 'Three-Point Hunter', oops: 'Ambassador of Confidence'
   }
+};
+
+// Titlar i Culture Clash (kulturspecifika "experttitlar" ligger i varje kulturpaket)
+window.CLASH_TITLES = {
+  sv: { winner: ['Världsmedborgaren', 'Passets mästare', 'Kulturambassadören', 'Globetrottern'], last: ['Turisten med guidebok', 'Förvirrad men glad', 'Kulturkrockens hjälte', 'Nästa gång lyckas vi'], middle: ['Nyfiken resenär', 'Vandrande atlas', 'Stabil gäst', 'Gränsöverskridaren'] },
+  en: { winner: ['Citizen of the World', 'Master of the Passport', 'Cultural Ambassador', 'The Globetrotter'], last: ['Tourist With a Guidebook', 'Confused but Happy', 'Hero of the Culture Clash', 'Next Time, Surely'], middle: ['Curious Traveller', 'Walking Atlas', 'Steady Guest', 'Border Crosser'] }
 };

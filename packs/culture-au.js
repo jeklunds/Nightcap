@@ -3,6 +3,8 @@
 (window.QUIZ_PACKS = window.QUIZ_PACKS || []).push({
   id: 'culture-au',
   culture: 'au',
+  theme: { bg: '#070f2b', bg2: '#0e2170', ink: '#f4f6ff', a: '#ff4a5f', b: '#8db8ff', c: '#ffe14d', grid: 'rgba(141,184,255,.2)' },
+  expert: ['Australienexperten', 'The Australia Expert'],
   name: ['Australien', 'Australia'],
   desc: ['Slang, snags och The Ashes.', 'Slang, snags and The Ashes.'],
   questions: [

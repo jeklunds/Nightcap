@@ -3,6 +3,8 @@
 (window.QUIZ_PACKS = window.QUIZ_PACKS || []).push({
   id: 'culture-se',
   culture: 'se',
+  theme: { bg: '#04162e', bg2: '#08305e', ink: '#f2f8ff', a: '#ffcc1f', b: '#3fa2e8', c: '#ffe27a', grid: 'rgba(63,162,232,.2)' },
+  expert: ['Sverigeexperten', 'The Sweden Expert'],
   name: ['Sverige', 'Sweden'],
   desc: ['Fika, midsommar och lördagsgodis.', 'Fika, Midsummer and Saturday sweets.'],
   questions: [

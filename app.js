@@ -39,7 +39,7 @@
   // Culture Clash har eget, neutralt utseende: paketteman (t.ex. Oceanic) hör bara hemma i de vanliga lägena
   const neutral = () => (S.game && S.game.mode === 'clash' && S.screen === 'game') || (S.screen === 'setup' && S.setup.mode === 'clash');
   function applyTheme() {
-    const p = neutral() ? null : (window.QUIZ_PACKS || []).find(p => p.id === settings.theme && p.theme && settings.packs[p.id]);
+    const p = neutral() ? (clashPack() || null) : (window.QUIZ_PACKS || []).find(p => p.id === settings.theme && p.theme && settings.packs[p.id]);
     const r = document.documentElement.style;
     const keys = { bg: '--bg', bg2: '--bg2', ink: '--ink', a: '--a', b: '--b', c: '--c', grid: '--grid' };
     for (const k in keys) r.removeProperty(keys[k]);
@@ -48,10 +48,19 @@
     document.documentElement.lang = settings.lang;
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = p ? p.theme.bg : '#0b0420';
   }
+  // Culture Clash: varje fråga får sin kulturs färger (flaggan som tema)
+  const clashPack = () => { const g = S.game; if (!g || g.mode !== 'clash' || S.screen !== 'game' || !g.rounds[g.r]) return null; const q = Engine.currentQ(g, MAP); const pk = q && packById(q.pack); return pk && pk.culture ? pk : null; };
   const themePack = () => neutral() ? null : (window.QUIZ_PACKS || []).find(p => p.id === settings.theme && p.theme && settings.packs[p.id]);
 
   function titles() {
-    const base = TITLES[settings.lang];
+    const base = Object.assign({}, TITLES[settings.lang]);
+    if (S.game && S.game.mode === 'clash') {
+      const cl = CLASH_TITLES[settings.lang];
+      base.winner = cl.winner; base.last = cl.last; base.middle = cl.middle;
+      base.cult = {};
+      for (const pk of cultures()) if (pk.expert) base.cult[pk.culture] = Engine.text(pk.expert, settings.lang);
+      return base;
+    }
     const p = themePack();
     const extra = p && p.titles && p.titles[settings.lang];
     return Object.assign({}, base, extra ? { winner: extra.winner || base.winner, last: extra.last || base.last } : {});
@@ -77,6 +86,9 @@
     se: '<rect width="24" height="16" fill="#006AA7"/><rect x="7" width="3.5" height="16" fill="#FECC00"/><rect y="6.25" width="24" height="3.5" fill="#FECC00"/>',
     fi: '<rect width="24" height="16" fill="#fff"/><rect x="6.5" width="4" height="16" fill="#003580"/><rect y="6" width="24" height="4" fill="#003580"/>',
     il: '<rect width="24" height="16" fill="#fff"/><rect y="1.5" width="24" height="2.4" fill="#0038B8"/><rect y="12.1" width="24" height="2.4" fill="#0038B8"/><g fill="none" stroke="#0038B8" stroke-width=".9"><polygon points="12,4.6 15.2,10.2 8.8,10.2"/><polygon points="12,11.4 8.8,5.8 15.2,5.8"/></g>',
+    de: '<rect width="24" height="5.34" fill="#000"/><rect y="5.33" width="24" height="5.34" fill="#DD0000"/><rect y="10.66" width="24" height="5.34" fill="#FFCE00"/>',
+    it: '<rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#CE2B37"/>',
+    us: '<rect width="24" height="16" fill="#fff"/>' + [0, 2, 4, 6, 8, 10, 12].map(k => `<rect y="${(k * 16 / 13).toFixed(2)}" width="24" height="${(16 / 13).toFixed(2)}" fill="#B22234"/>`).join('') + '<rect width="10.5" height="8.6" fill="#3C3B6E"/>' + [1, 2, 3, 4].map(r => [1, 2, 3, 4, 5].map(c => `<circle cx="${(c * 1.75).toFixed(2)}" cy="${(r * 1.7).toFixed(2)}" r=".45" fill="#fff"/>`).join('')).join(''),
     au: '<rect width="24" height="16" fill="#00247D"/><g stroke="#fff" stroke-width="1.8"><path d="M0 0L12 8M12 0L0 8"/></g><g stroke="#CF142B" stroke-width=".8"><path d="M0 0L12 8M12 0L0 8"/></g><path d="M6 0v8M0 4h12" stroke="#fff" stroke-width="3"/><path d="M6 0v8M0 4h12" stroke="#CF142B" stroke-width="1.6"/>' + star(6, 12.2, 2.6, '#fff') + star(18, 3.2, 1.2, '#fff') + star(14.6, 7, 1.2, '#fff') + star(21.2, 7, 1.2, '#fff') + star(18, 13, 1.2, '#fff') + star(19.4, 8.4, .7, '#fff')
   };
   const flag = c => FLAGS[c] ? `<svg class="flag" viewBox="0 0 24 16" width="26" height="17" aria-hidden="true"><g>${FLAGS[c]}</g><rect width="24" height="16" fill="none" stroke="#000" stroke-opacity=".5"/></svg>` : '';
@@ -189,7 +201,7 @@
     const p = g.players[Engine.turn(g)];
     const pk = packById(q.pack);
     const qtext = q.type === 'fake' ? (q.q ? tx(q.q) : L().pickFake) : tx(q.q);
-    return `<div class="qcard"><div class="meta"><span class="player" style="--pc:${p.color}">${esc(p.name)}</span>${diff(q.d)}</div>
+    return `<div class="qcard${g.mode === 'clash' ? ' cc' : ''}"><div class="meta"><span class="player" style="--pc:${p.color}">${esc(p.name)}</span>${diff(q.d)}</div>
       <p class="q">${qtext}</p><span class="serial" aria-hidden="true">No ${String(g.r + 1)}-${String(g.i + 1).padStart(2, '0')}</span>${(pk && pk.id !== 'base') || q.c ? `<div class="tags">${q.c && L().cats[q.c] ? `<span class="cattag">${catIcon(q.c)}${L().cats[q.c]}</span>` : ''}${pk && pk.id !== 'base' ? `<span class="packtag">${pk.culture ? flag(pk.culture) : ''}${tx(pk.name)}</span>` : ''}</div>` : ''}</div>`;
   }
 
@@ -265,7 +277,7 @@
       <button class="btn c" data-act="adv" style="margin-top:auto">${L().nextRound}</button>`;
   };
 
-  const awardN = (p, k) => k === 'streak' ? p.st.best : k === 'hard' ? p.st.hard : k === 'oops' ? p.st.wrong : p.st.byType[k];
+  const awardN = (p, k) => k.startsWith('cult:') ? ((p.st.byCult || {})[k.slice(5)] || 0) : k === 'streak' ? p.st.best : k === 'hard' ? p.st.hard : k === 'oops' ? p.st.wrong : p.st.byType[k];
   phases.final = g => {
     const st = Engine.standings(g);
     if (!g.awards) g.awards = Engine.awards(g, titles());
@@ -278,7 +290,7 @@
       <div class="trophy"><img src="img/podium.webp" alt="" width="640" height="480"></div>
       <div class="podium hide">${podOrder.map(p => `<div class="pod ${cls(p)}" style="--pc:${p.color}">${p === st[0] ? crown : ''}<div class="nm">${esc(p.name)}</div><div class="blk">${p.score}</div></div>`).join('')}</div>
       <div class="titlelist">${st.map((p, k) => `<div class="tl" style="animation-delay:${.9 + k * .12}s;--pc:${p.color}">${badge(p.score === st[0].score ? 0 : k === st.length - 1 ? 2 : [1, 4, 3, 5][k % 4])}<span class="t">${esc(aw.titles[p.idx])}<small>${esc(p.name)}, ${st.length > 1 ? L().place(st.filter(o => o.score > p.score).length + 1) + ', ' : ''}${p.score} ${p.score === 1 ? L().pt : L().pts}</small></span></div>`).join('')}</div>
-      ${aw.list.length ? `<p class="lbl" style="margin:6px 0 -6px">${L().awards}</p><div class="titlelist">${aw.list.map((a, k) => { const p = g.players[a.who]; return `<div class="tl" style="animation-delay:${1.3 + k * .12}s;--pc:${p.color}">${badge([3, 4, 5, 1][k % 4])}<span class="t">${esc(a.title)}<small>${esc(p.name)}</small>${L().awardWhy[a.key] ? `<em class="why">${L().awardWhy[a.key](awardN(p, a.key))}</em>` : ''}</span></div>`; }).join('')}</div>` : ''}
+      ${aw.list.length ? `<p class="lbl" style="margin:6px 0 -6px">${L().awards}</p><div class="titlelist">${aw.list.map((a, k) => { const p = g.players[a.who]; return `<div class="tl" style="animation-delay:${1.3 + k * .12}s;--pc:${p.color}">${badge([3, 4, 5, 1][k % 4])}<span class="t">${esc(a.title)}<small>${esc(p.name)}</small>${a.key.startsWith('cult:') ? `<em class="why">${L().awardWhyCult(awardN(p, a.key), tx(cultures().find(c => c.culture === a.key.slice(5)).name))}</em>` : L().awardWhy[a.key] ? `<em class="why">${L().awardWhy[a.key](awardN(p, a.key))}</em>` : ''}</span></div>`; }).join('')}</div>` : ''}
       <div class="row" style="margin-top:8px"><button class="btn ghost" data-act="go" data-arg="home">${L().home}</button><button class="btn c" data-act="again">${L().playAgain}</button></div>`;
   };
 
