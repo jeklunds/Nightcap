@@ -12,6 +12,11 @@
     grid: 'rgba(0,240,200,.18)',
     style: 'ocean'
   },
+  // Extra kommentarer som bara visas på frågor från det här paketet
+  quips: {
+    wrong: { sv: ['Pingvinerna skakar på huvudet.', 'En kookaburra skrattar åt dig just nu.', 'Vombaten är besviken.'], en: ['The penguins are shaking their heads.', 'A kookaburra is laughing at you right now.', 'The wombat is disappointed.'] },
+    right: { sv: ['Bonza!', 'Sweet as!'], en: ['Bonza!', 'Sweet as!'] }
+  },
   titles: {
     sv: { winner: ['Kängurukungen', 'Kiwi-kejsaren', 'Outbackens orakel'], last: ['Vombatens beskyddare', 'Koala i dvala', 'Fast i Fjordland'] },
     en: { winner: ['King of the Kangaroos', 'Kiwi Emperor', 'Oracle of the Outback'], last: ['Guardian of the Wombat', 'Hibernating Koala', 'Lost in Fiordland'] }

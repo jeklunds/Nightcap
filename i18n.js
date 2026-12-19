@@ -11,7 +11,7 @@ window.I18N = {
     needPlayers: 'Minst två spelare behövs.', back: 'Tillbaka',
     teamA: 'Lag Blixt', teamB: 'Lag Kaos',
     round: 'Runda', of: 'av', question: 'Fråga',
-    points: 'poäng', point: 'poäng', pts: 'p',
+    points: 'poäng', point: 'poäng', pts: 'p', pt: 'p',
     passTo: 'Skicka telefonen till', ready: 'Visa frågan',
     yourTurn: 'Din tur!',
     types: { classic: 'Vanliga frågor', order: 'Ordna i rätt ordning', number: 'Gissa siffran', fake: 'Vilket är påhittat?', mixed: 'Blandat kaos' },
@@ -34,6 +34,9 @@ window.I18N = {
     leader: 'leder', tie: 'Det är dött lopp!',
     winner: 'Kvällens vinnare', playAgain: 'Spela igen', home: 'Till start',
     awards: 'Utmärkelser',
+    place: n => `${n}:${n === 1 || n === 2 ? 'a' : 'e'} plats`,
+    awardWhy: { classic: n => `Flest rätt på vanliga frågor (${n})`, order: n => `Flest rätt på ordna-frågor (${n})`, number: n => `Flest rätt på gissa siffran (${n})`, fake: n => `Hittade flest påhitt (${n})`,
+      streak: n => `Längsta svit i rad: ${n} rätt`, hard: n => `Flest rätt på svåra 3-poängsfrågor (${n})`, oops: n => `Flest fel svar, men glad i hågen (${n})` },
     quit: 'Avsluta spelet?', quitYes: 'Ja, avsluta', quitNo: 'Nej, spela vidare',
     lang: 'Språk', packs: 'Innehållspaket', qtypes: 'Frågetyper',
     needType: 'Minst en frågetyp måste vara på.', needPack: 'Minst ett paket måste vara på.',
@@ -71,7 +74,7 @@ window.I18N = {
     needPlayers: 'You need at least two players.', back: 'Back',
     teamA: 'Team Thunder', teamB: 'Team Chaos',
     round: 'Round', of: 'of', question: 'Question',
-    points: 'points', point: 'point', pts: 'pts',
+    points: 'points', point: 'point', pts: 'pts', pt: 'pt',
     passTo: 'Pass the phone to', ready: 'Show the question',
     yourTurn: 'Your turn!',
     types: { classic: 'Classic questions', order: 'Put it in order', number: 'Guess the number', fake: 'Spot the fake', mixed: 'Mixed mayhem' },
@@ -94,6 +97,9 @@ window.I18N = {
     leader: 'leads', tie: 'It\u2019s a dead heat!',
     winner: 'Tonight\u2019s winner', playAgain: 'Play again', home: 'Home',
     awards: 'Awards',
+    place: n => `${n}${['st', 'nd', 'rd'][n - 1] || 'th'} place`,
+    awardWhy: { classic: n => `Most right on regular questions (${n})`, order: n => `Most right on put-in-order (${n})`, number: n => `Most right on guess the number (${n})`, fake: n => `Spotted the most fakes (${n})`,
+      streak: n => `Longest streak: ${n} right in a row`, hard: n => `Most right on hard 3-point questions (${n})`, oops: n => `Most wrong answers, still smiling (${n})` },
     quit: 'Quit the game?', quitYes: 'Yes, quit', quitNo: 'No, keep playing',
     lang: 'Language', packs: 'Question packs', qtypes: 'Question types',
     needType: 'At least one question type must be on.', needPack: 'At least one pack must be on.',
@@ -130,7 +136,7 @@ window.WRONG_LINES = {
     'Det var ett svar. Tekniskt sett.', 'Någon har pluggat på fel bok.', 'Statistiskt sett var det där osannolikt dumt.',
     'Ditt självförtroende är en inspiration för oss alla.', 'Rätt svar i ett parallellt universum!',
     'Oj. Vi låtsas att det aldrig hände.', 'Hade det varit en gissning hade det varit en dålig gissning.',
-    'Pingvinerna skakar på huvudet.', 'Det svaret får eget kapitel i memoarerna.', 'Fel! Men fel är det nya rätt. Nej förresten.'
+    'Det svaret får eget kapitel i memoarerna.', 'Fel! Men fel är det nya rätt. Nej förresten.'
   ],
   en: [
     'Bold. Wrong, but bold.', 'Frame that answer. Hang it in the loo.', 'Close! Like Stockholm is close to Sydney.',
@@ -138,7 +144,7 @@ window.WRONG_LINES = {
     'That was an answer. Technically.', 'Someone studied the wrong book.', 'Statistically, that was impressively wrong.',
     'Your confidence is an inspiration to us all.', 'Correct in a parallel universe!',
     'Oof. Let\u2019s pretend that never happened.', 'If that was a guess, it was a bad guess.',
-    'The penguins are shaking their heads.', 'That answer gets its own chapter in your memoirs.', 'Wrong! But wrong is the new right. Actually no.'
+    'That answer gets its own chapter in your memoirs.', 'Wrong! But wrong is the new right. Actually no.'
   ]
 };
 

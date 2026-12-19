@@ -59,7 +59,7 @@
   const SPK = on => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'}</svg>`;
   const muteBtn = () => `<button class="btn ghost icon mute" data-act="sound" aria-label="${settings.sound ? L().soundOff : L().soundOn}" aria-pressed="${!settings.sound}">${SPK(settings.sound)}</button>`;
   const backBtn = (to = 'home') => `<button class="btn ghost icon" data-act="go" data-arg="${to}" aria-label="${L().back}">&#8592;</button>`;
-  const diff = d => `<span class="diff" aria-label="${d} ${L().points}">${[1, 2, 3].map(k => `<b class="${k <= d ? 'on' : ''}"></b>`).join('')}<span>&nbsp;${d} ${L().pts}</span></span>`;
+  const diff = d => `<span class="diff" aria-label="${d} ${L().points}">${[1, 2, 3].map(k => `<b class="${k <= d ? 'on' : ''}"></b>`).join('')}<span>&nbsp;${d} ${d === 1 ? L().pt : L().pts}</span></span>`;
   const GLYPH = { classic: '?', order: '123', number: '#', fake: '!?', mixed: '%' };
   const typeIconSvg = t => `<div style="position:relative;width:120px;height:120px;margin:0 auto">
     <svg class="typeicon" viewBox="0 0 120 120" width="120" height="120" style="position:absolute;inset:0"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--b)" stroke-width="6" stroke-dasharray="18 12" style="filter:drop-shadow(0 0 8px var(--b))"/></svg>
@@ -195,7 +195,9 @@
     const v = g.view || {};
     const last = g.last;
     const p = g.players[last.player];
-    const lines = last.correct ? RIGHT_LINES[settings.lang] : WRONG_LINES[settings.lang];
+    const qp = (window.QUIZ_PACKS || []).find(x => x.id === q.pack);
+    const extra = qp && qp.quips && qp.quips[last.correct ? 'right' : 'wrong'];
+    const lines = (last.correct ? RIGHT_LINES[settings.lang] : WRONG_LINES[settings.lang]).concat(extra ? extra[settings.lang] || [] : []);
     const quip = lines[last.quip % lines.length];
     let review = '';
     if ((q.type === 'classic' || q.type === 'fake') && v.opts) {
@@ -209,7 +211,7 @@
     const lastInRound = g.i + 1 >= Engine.round(g).qs.length;
     const lastRound = g.r + 1 >= g.rounds.length;
     return `${hud(g)}
-      <div class="stamp ${last.correct ? 'ok' : 'no'}">${last.correct ? L().correct : L().wrong}${last.correct ? `<small>+${last.pts} ${L().pts} ${esc(p.name)}</small>` : ''}</div>
+      <div class="stamp ${last.correct ? 'ok' : 'no'}">${last.correct ? L().correct : L().wrong}${last.correct ? `<small>+${last.pts} ${last.pts === 1 ? L().pt : L().pts} ${esc(p.name)}</small>` : ''}</div>
       <p class="quip">${esc(quip)}</p>
       ${review}
       ${q.fun ? `<div class="fun"><b>&#9733;</b> ${tx(q.fun)}</div>` : ''}
@@ -231,6 +233,7 @@
       <button class="btn c" data-act="adv" style="margin-top:auto">${L().nextRound}</button>`;
   };
 
+  const awardN = (p, k) => k === 'streak' ? p.st.best : k === 'hard' ? p.st.hard : k === 'oops' ? p.st.wrong : p.st.byType[k];
   phases.final = g => {
     const st = Engine.standings(g);
     if (!g.awards) g.awards = Engine.awards(g, titles());
@@ -242,8 +245,8 @@
       <h2>${esc(st[0].name)}</h2><p style="color:var(--b);font-family:var(--title);font-size:20px">${esc(aw.titles[st[0].idx])}</p></div>
       <div class="trophy"><img src="img/podium.webp" alt="" width="640" height="480"></div>
       <div class="podium hide">${podOrder.map(p => `<div class="pod ${cls(p)}" style="--pc:${p.color}">${p === st[0] ? crown : ''}<div class="nm">${esc(p.name)}</div><div class="blk">${p.score}</div></div>`).join('')}</div>
-      <div class="titlelist">${st.map((p, k) => `<div class="tl" style="animation-delay:${.9 + k * .12}s;--pc:${p.color}">${badge(p.score === st[0].score ? 0 : k === st.length - 1 ? 2 : [1, 4, 3, 5][k % 4])}<span class="t">${esc(aw.titles[p.idx])}<small>${esc(p.name)}, ${p.score} ${L().pts}</small></span></div>`).join('')}</div>
-      ${aw.list.length ? `<p class="lbl" style="margin:6px 0 -6px">${L().awards}</p><div class="titlelist">${aw.list.map((a, k) => { const p = g.players[a.who]; return `<div class="tl" style="animation-delay:${1.3 + k * .12}s;--pc:${p.color}">${badge([3, 4, 5, 1][k % 4])}<span class="t">${esc(a.title)}<small>${esc(p.name)}</small></span></div>`; }).join('')}</div>` : ''}
+      <div class="titlelist">${st.map((p, k) => `<div class="tl" style="animation-delay:${.9 + k * .12}s;--pc:${p.color}">${badge(p.score === st[0].score ? 0 : k === st.length - 1 ? 2 : [1, 4, 3, 5][k % 4])}<span class="t">${esc(aw.titles[p.idx])}<small>${esc(p.name)}, ${L().place(st.filter(o => o.score > p.score).length + 1)}, ${p.score} ${p.score === 1 ? L().pt : L().pts}</small></span></div>`).join('')}</div>
+      ${aw.list.length ? `<p class="lbl" style="margin:6px 0 -6px">${L().awards}</p><div class="titlelist">${aw.list.map((a, k) => { const p = g.players[a.who]; return `<div class="tl" style="animation-delay:${1.3 + k * .12}s;--pc:${p.color}">${badge([3, 4, 5, 1][k % 4])}<span class="t">${esc(a.title)}<small>${esc(p.name)}</small>${L().awardWhy[a.key] ? `<em class="why">${L().awardWhy[a.key](awardN(p, a.key))}</em>` : ''}</span></div>`; }).join('')}</div>` : ''}
       <div class="row" style="margin-top:8px"><button class="btn ghost" data-act="go" data-arg="home">${L().home}</button><button class="btn c" data-act="again">${L().playAgain}</button></div>`;
   };
 
@@ -296,7 +299,7 @@
     return `<div class="top">${backBtn()}<h2 class="sp" style="font-size:24px">${L().custom}</h2></div>
     <p style="margin:0;opacity:.85">${L().customIntro}</p>
     <button class="btn c" data-act="editNew">+ ${L().newQ}</button>
-    <div class="clist">${list.length ? list.map((q, i) => `<div class="citem"><span class="tx">${esc(sv(q.q) || sv(q.f))}<small>${L().types[q.type]}, ${q.d} ${L().pts}</small></span><button class="btn ghost" style="width:auto" data-act="editOpen" data-arg="${i}">${L().edit}</button><button class="btn ghost icon" data-act="editDel" data-arg="${i}" aria-label="${L().del}">&times;</button></div>`).join('') : `<p class="center" style="opacity:.7">${L().noCustom}</p>`}</div>
+    <div class="clist">${list.length ? list.map((q, i) => `<div class="citem"><span class="tx">${esc(sv(q.q) || sv(q.f))}<small>${L().types[q.type]}, ${q.d} ${q.d === 1 ? L().pt : L().pts}</small></span><button class="btn ghost" style="width:auto" data-act="editOpen" data-arg="${i}">${L().edit}</button><button class="btn ghost icon" data-act="editDel" data-arg="${i}" aria-label="${L().del}">&times;</button></div>`).join('') : `<p class="center" style="opacity:.7">${L().noCustom}</p>`}</div>
     <div class="row"><button class="btn ghost" data-act="exportQ" ${list.length ? '' : 'disabled'}>${L().exportBtn}</button><button class="btn ghost" data-act="importToggle">${L().importBtn}</button></div>
     ${S.exportText ? `<textarea id="exportBox" readonly>${esc(S.exportText)}</textarea>` : ''}
     ${S.importOpen ? `<div class="card form"><textarea id="importBox" placeholder="${L().importPh}"></textarea><button class="btn b" data-act="importDo">${L().importDo}</button></div>` : ''}
@@ -442,13 +445,14 @@
   // ---------- Händelser ----------
   function startGame() {
     const s = S.setup;
-    const names = s.team ? s.teams.map((n, i) => n.trim() || (i ? L().teamB : L().teamA)) : s.names.map(n => n.trim()).filter(Boolean);
+    const roster = (s.team ? s.teams.map((n, i) => n.trim() || (i ? L().teamB : L().teamA)) : s.names.map(n => n.trim()).filter(Boolean)).map(name => ({ name }));
+    const names = roster.map(p => p.name);
     if (names.length < 2) { S.err = L().needPlayers; return render(); }
     if (new Set(names.map(n => n.toLowerCase())).size < names.length) { S.err = L().dupNames; return render(); }
     store.set('setup', s);
     rebuild();
     const seen = store.get('seen', []).filter(id => MAP[id]);
-    const g = Engine.newGame({ mode: s.mode, players: names.map(name => ({ name })), types: settings.types, map: MAP, seen });
+    const g = Engine.newGame({ mode: s.mode, players: roster, types: settings.types, map: MAP, seen });
     if (!g.rounds.length) { S.err = L().tooFew; return render(); }
     store.set('seen', [...new Set(seen.concat(g.used))]);
     S.err = ''; S.game = g; S.screen = 'game'; Sfx.round();

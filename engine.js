@@ -172,11 +172,11 @@ window.Engine = (() => {
     for (const t of TYPES) {
       if (!g.rounds.some(r => r.type === t || r.type === 'mixed')) continue;
       const w = best(p => p.st.byType[t], 1);
-      if (w != null) res.list.push({ title: titles[t], who: w });
+      if (w != null) res.list.push({ title: titles[t], who: w, key: t });
     }
-    const s = best(p => p.st.best, 3); if (s != null) res.list.push({ title: titles.streak, who: s, n: g.players[s].st.best });
-    const h = best(p => p.st.hard, 2); if (h != null) res.list.push({ title: titles.hard, who: h });
-    const o = best(p => p.st.wrong, 3); if (o != null) res.list.push({ title: titles.oops, who: o });
+    const s = best(p => p.st.best, 3); if (s != null) res.list.push({ title: titles.streak, who: s, key: 'streak' });
+    const h = best(p => p.st.hard, 2); if (h != null) res.list.push({ title: titles.hard, who: h, key: 'hard' });
+    const o = best(p => p.st.wrong, 3); if (o != null) res.list.push({ title: titles.oops, who: o, key: 'oops' });
     return res;
   }
 
