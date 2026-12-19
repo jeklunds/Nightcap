@@ -1,0 +1,452 @@
+/* UTSEENDE – neonarkad som grund. Paket kan byta färgerna via CSS-variablerna. */
+:root{
+  color-scheme:dark;
+  --bg:#0b0420; --bg2:#1c0840; --ink:#f6f0ff;
+  --a:#ff2bd6; --b:#22e4ff; --c:#ffe14d;
+  --ok:#3dff8b; --bad:#ff3d5e;
+  --grid:rgba(255,43,214,.22);
+  --title:'Bungee';
+  --card:color-mix(in srgb,var(--bg) 72%,rgba(255,255,255,.08)); --line:rgba(255,255,255,.14);
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+html{overflow-x:clip}
+body{margin:0;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;font-weight:800;overflow-x:clip;transition:background .6s}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--title),Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+
+/* Bakgrund: glödande blobbar + perspektivgolv */
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%)}
+.blob{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(70px);opacity:.35;animation:float 18s ease-in-out infinite alternate}
+.b1{background:var(--a);left:-25vmax;top:-20vmax}
+.b2{background:var(--b);right:-25vmax;top:20vh;animation-delay:-6s}
+.b3{background:var(--c);left:20vw;bottom:-40vmax;opacity:.18;animation-delay:-12s}
+@keyframes float{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+.grid{position:absolute;left:-50%;right:-50%;bottom:-10vh;height:55vh;transform:perspective(320px) rotateX(62deg);transform-origin:bottom;
+  background-image:linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px);background-size:56px 56px;
+  animation:gridmove 2.4s linear infinite;mask-image:linear-gradient(to top,#000 20%,transparent)}
+@keyframes gridmove{to{background-position:0 56px}}
+body.ocean .grid{background-image:repeating-radial-gradient(ellipse at 50% 120%,transparent 0 22px,var(--grid) 22px 25px);background-size:auto;animation:wave 6s ease-in-out infinite alternate}
+@keyframes wave{to{transform:perspective(320px) rotateX(62deg) translateY(-14px)}}
+
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+main{max-width:560px;margin:0 auto;overflow-x:clip;min-height:100%;padding:calc(14px + var(--sat)) 16px calc(24px + var(--sab));display:flex;flex-direction:column;gap:16px}
+.loading{margin:auto;font-family:var(--title);font-size:28px}
+
+/* Knappar */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;padding:14px 18px;border:0;border-radius:18px;cursor:pointer;
+  background:var(--a);color:#14001f;font-size:20px;font-weight:900;letter-spacing:.01em;box-shadow:0 0 0 3px rgba(255,255,255,.08),0 0 28px color-mix(in srgb,var(--a) 55%,transparent),0 6px 0 color-mix(in srgb,var(--a) 45%,#000);
+  transition:transform .08s,box-shadow .08s,filter .2s}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 3px rgba(255,255,255,.08),0 0 18px color-mix(in srgb,var(--a) 55%,transparent),0 2px 0 color-mix(in srgb,var(--a) 45%,#000)}
+.btn.b{background:var(--b);box-shadow:0 0 28px color-mix(in srgb,var(--b) 50%,transparent),0 6px 0 color-mix(in srgb,var(--b) 45%,#000)}
+.btn.c{background:var(--c);box-shadow:0 0 28px color-mix(in srgb,var(--c) 45%,transparent),0 6px 0 color-mix(in srgb,var(--c) 45%,#000)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.okb{background:var(--ok);box-shadow:0 0 24px color-mix(in srgb,var(--ok) 50%,transparent),0 6px 0 #0a6b33}
+.btn.badb{background:var(--bad);color:#fff;box-shadow:0 0 24px color-mix(in srgb,var(--bad) 50%,transparent),0 6px 0 #7a0b20}
+.btn[disabled]{filter:grayscale(.8) brightness(.6);pointer-events:none}
+.btn small{display:block;font-size:14px;font-weight:800;opacity:.75}
+.btn .stack{text-align:left;flex:1}
+.row{display:flex;gap:12px}.row>*{flex:1}
+.icon{width:48px;height:48px;min-height:48px;padding:0;flex:none;border-radius:14px;font-size:22px}
+:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+
+/* Topprad */
+.top{display:flex;align-items:center;gap:10px;min-height:48px}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-size:14px}
+.lang{display:inline-flex;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);padding:3px}
+.lang button{border:0;background:none;padding:8px 14px;min-height:40px;border-radius:99px;cursor:pointer;font-weight:900;font-size:15px}
+.lang button.on{background:var(--b);color:#001a20}
+
+/* Startskärm */
+.logo{text-align:center;margin:4vh 0 2vh;position:relative}
+.logo h1 img{display:block;width:min(100%,420px);height:auto;margin:0 auto -6px;filter:drop-shadow(0 6px 24px rgba(0,0,0,.5))}
+.logo h1{font-size:clamp(46px,15vw,76px);color:var(--ink);-webkit-text-stroke:0;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 30px color-mix(in srgb,var(--a) 45%,transparent);letter-spacing:.02em}
+.logo h1 span{display:block;color:var(--c);text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 26px color-mix(in srgb,var(--c) 45%,transparent);font-size:.62em;transform:rotate(-4deg);margin-top:4px}
+.logo p{margin:14px 0 0;opacity:.8;font-size:16px}
+.logo .packtag{margin-top:10px}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.6}94%{opacity:1}96%{opacity:.75}}
+.menu{display:grid;gap:16px;margin-top:auto}
+
+/* Kort och paneler */
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:inset 0 0 0 2px var(--line);backdrop-filter:blur(6px)}
+.lbl{font-size:14px;opacity:.75;margin:0 0 8px}
+h2{font-size:clamp(26px,8vw,36px)}
+.center{text-align:center}
+
+/* Spelarlista */
+.seg{display:flex;background:var(--card);border-radius:16px;padding:4px;box-shadow:inset 0 0 0 2px var(--line)}
+.seg button{flex:1;border:0;background:none;min-height:48px;border-radius:12px;font-weight:900;cursor:pointer}
+.seg button.on{background:var(--a);color:#14001f}
+.plist{display:grid;gap:10px}
+.prow{display:flex;gap:10px;align-items:center}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:0 0 12px currentColor;background:currentColor}
+.prow input{flex:1}
+input[type=text],input[type=number],textarea,select{width:100%;min-height:52px;padding:12px 14px;border-radius:14px;border:0;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px var(--line);font-size:17px;font-weight:800}
+input:focus,textarea:focus,select:focus{outline:none;box-shadow:inset 0 0 0 2px var(--b),0 0 16px color-mix(in srgb,var(--b) 40%,transparent)}
+textarea{min-height:110px;resize:vertical}
+.err{color:var(--bad);min-height:1.4em;margin:0;font-size:15px}
+
+/* Spelets huvud */
+.hud{display:flex;align-items:center;gap:8px;font-size:14px}
+.hud .sp{flex:1}
+.progress{height:8px;border-radius:9px;background:var(--card);overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));box-shadow:0 0 12px var(--a);transition:width .5s}
+.diff{display:inline-flex;gap:4px;align-items:center}
+.diff b{width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.18);transform:rotate(45deg)}
+.diff b.on{background:var(--c);box-shadow:0 0 10px var(--c)}
+.packtag{display:inline-block;padding:4px 10px;border-radius:8px;font-size:13px;background:color-mix(in srgb,var(--b) 22%,transparent);color:var(--b)}
+
+/* Skicka telefonen */
+.pass{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px}
+.pass .who{font-family:var(--title);font-size:clamp(44px,14vw,72px);line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 26px color-mix(in srgb,currentColor 45%,transparent);animation:pop .5s cubic-bezier(.2,1.6,.4,1) both;word-break:break-word}
+.pass .phone{width:70px;height:110px;border-radius:16px;border:4px solid currentColor;position:relative;animation:wiggle 1.2s ease-in-out infinite;box-shadow:0 0 22px currentColor}
+.pass .phone::after{content:"";position:absolute;bottom:8px;left:50%;width:18px;height:4px;margin-left:-9px;border-radius:2px;background:currentColor}
+@keyframes wiggle{0%,100%{transform:rotate(-10deg) translateX(-10px)}50%{transform:rotate(10deg) translateX(10px)}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+
+/* Rundintro */
+.intro{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:18px}
+.intro .rn{font-family:var(--title);font-size:22px;color:var(--b);text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 16px color-mix(in srgb,var(--b) 45%,transparent)}
+.intro h2{font-size:clamp(38px,12vw,60px);color:var(--c);text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 26px color-mix(in srgb,var(--c) 45%,transparent);animation:zoom .7s cubic-bezier(.2,1.5,.4,1) both}
+.intro p{font-size:19px;opacity:.9;margin:0}
+@keyframes zoom{from{transform:scale(2.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.typeicon{margin:0 auto;width:120px;height:120px;display:grid;place-items:center;animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Fråga */
+.qcard{position:relative;padding:22px 18px;border-radius:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--a) 22%,transparent),color-mix(in srgb,var(--b) 14%,transparent));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--a) 60%,transparent),0 0 30px color-mix(in srgb,var(--a) 25%,transparent);animation:slide .45s cubic-bezier(.2,1.2,.4,1) both}
+.qcard .q{font-size:clamp(21px,6vw,26px);line-height:1.25;font-weight:900;margin:8px 0 0}
+.qcard .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.player{font-family:var(--title);font-size:16px}
+@keyframes slide{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.opts{display:grid;gap:12px}
+.opt{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:12px 16px;border:0;border-radius:16px;text-align:left;cursor:pointer;font-size:18px;font-weight:900;
+  background:var(--card);box-shadow:inset 0 0 0 2px var(--line);transition:transform .1s,background .2s,box-shadow .2s;animation:slide .45s both}
+.opt:nth-child(2){animation-delay:.06s}.opt:nth-child(3){animation-delay:.12s}.opt:nth-child(4){animation-delay:.18s}
+.opt:active{transform:scale(.97)}
+.opt .k{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);font-family:var(--title);font-size:15px}
+.opt .v{margin-left:auto;font-size:14px;opacity:.85;white-space:nowrap}
+.opt.picked{box-shadow:inset 0 0 0 3px var(--b),0 0 18px color-mix(in srgb,var(--b) 40%,transparent)}
+.opt.picked .k{background:var(--b);color:#001a20}
+.opt.ok{background:color-mix(in srgb,var(--ok) 25%,transparent);box-shadow:inset 0 0 0 3px var(--ok),0 0 20px color-mix(in srgb,var(--ok) 45%,transparent)}
+.opt.no{background:color-mix(in srgb,var(--bad) 25%,transparent);box-shadow:inset 0 0 0 3px var(--bad);animation:shake .4s}
+.opt.dim{opacity:.45}
+.opts.locked .opt{pointer-events:none}
+@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* Gissa siffran */
+.big{font-family:var(--title);font-size:clamp(48px,16vw,80px);text-align:center;color:var(--c);text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 26px color-mix(in srgb,var(--c) 45%,transparent);line-height:1}
+.unit{text-align:center;font-size:18px;opacity:.85}
+.mouth{display:flex;justify-content:center;gap:10px;margin:8px 0}
+.mouth i{width:14px;border-radius:7px;background:var(--b);box-shadow:0 0 12px var(--b);animation:eq 1s ease-in-out infinite}
+.mouth i:nth-child(2){animation-delay:.15s}.mouth i:nth-child(3){animation-delay:.3s}.mouth i:nth-child(4){animation-delay:.45s}.mouth i:nth-child(5){animation-delay:.6s}
+@keyframes eq{0%,100%{height:12px}50%{height:54px}}
+.tol{text-align:center;font-size:17px;padding:10px;border-radius:14px;background:var(--card)}
+
+/* Resultat */
+.stamp{text-align:center;font-family:var(--title);font-size:clamp(56px,18vw,92px);line-height:1;transform:rotate(-6deg);animation:stamp .5s cubic-bezier(.2,1.8,.4,1) both}
+.stamp.ok{color:var(--ok);text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 30px color-mix(in srgb,var(--ok) 45%,transparent)}
+.stamp.no{color:var(--bad);text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 30px color-mix(in srgb,var(--bad) 45%,transparent)}
+.stamp small{display:block;font-size:.34em;margin-top:6px;color:var(--c);text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 14px color-mix(in srgb,var(--c) 45%,transparent)}
+@keyframes stamp{from{transform:scale(3) rotate(10deg);opacity:0}to{transform:rotate(-6deg);opacity:1}}
+.quip{text-align:center;font-size:20px;margin:0;animation:slide .5s .2s both}
+.fun{font-size:16px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--c) 12%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 40%,transparent);animation:slide .5s .35s both}
+.fun b{color:var(--c)}
+
+/* Ställning */
+.board{display:grid;gap:12px}
+.bar{position:relative;padding:12px 14px;border-radius:16px;background:var(--card);overflow:hidden;display:flex;align-items:center;gap:10px}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;background:currentColor;opacity:.28;width:0;transition:width 1.1s cubic-bezier(.2,1,.3,1)}
+.bar .nm{position:relative;flex:1;font-weight:900;font-size:19px;color:var(--ink)}
+.bar .sc{position:relative;font-family:var(--title);font-size:22px;color:var(--ink)}
+.bar .plus{position:relative;font-size:14px;color:var(--ok)}
+.bar .rk{position:relative;font-family:var(--title);width:28px;color:var(--ink);opacity:.7}
+
+/* Final */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:10px}
+.pod{flex:1;max-width:150px;text-align:center}
+.pod .blk{border-radius:14px 14px 4px 4px;background:var(--pc);box-shadow:0 0 26px var(--pc);display:grid;place-items:center;font-family:var(--title);font-size:30px;color:#14001f;animation:rise .9s cubic-bezier(.2,1.3,.4,1) both}
+.pod .nm{font-weight:900;font-size:18px;color:var(--ink);margin-bottom:6px;word-break:break-word}
+.pod .pt{font-size:14px;color:var(--ink);opacity:.8}
+.pod.p1 .blk{height:150px;animation-delay:.6s}.pod.p2 .blk{height:110px;animation-delay:.3s}.pod.p3 .blk{height:80px}
+@keyframes rise{from{transform:scaleY(0);transform-origin:bottom}to{transform:none}}
+.crown{width:54px;margin:0 auto 4px;display:block;filter:drop-shadow(0 0 10px var(--c));animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(6deg)}}
+.titlelist{display:grid;gap:10px}
+.tl{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--card);animation:slide .5s both}
+.tl .t{font-family:var(--title);font-size:16px;color:var(--c);flex:1;line-height:1.15}
+.tl .n{font-weight:900}
+
+/* Inställningar */
+.toggle{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 4px;cursor:pointer}
+.toggle .txt{flex:1}
+.toggle .txt small{display:block;opacity:.7;font-size:14px}
+.toggle input{appearance:none;width:56px;height:32px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.toggle input::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle input:checked{background:var(--ok);box-shadow:0 0 14px color-mix(in srgb,var(--ok) 50%,transparent)}
+.toggle input:checked::after{transform:translateX(24px)}
+.sw{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+.sw i{width:12px;height:12px;border-radius:3px}
+
+/* Egna frågor */
+.clist{display:grid;gap:10px}
+.citem{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--card)}
+.citem .tx{flex:1;font-size:15px}
+.citem .tx small{display:block;opacity:.65}
+.citem button{min-height:44px}
+.field{display:grid;gap:6px}
+.field label{font-size:14px;opacity:.8}
+.form{display:grid;gap:14px}
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--sab));transform:translateX(-50%);background:var(--ok);color:#002a10;padding:12px 18px;border-radius:14px;font-weight:900;z-index:60;animation:slide .3s both;max-width:90vw;text-align:center}
+
+/* Dialog */
+.modal{position:fixed;inset:0;background:rgba(5,0,15,.75);display:grid;place-items:center;padding:20px;z-index:40;backdrop-filter:blur(4px)}
+.modal .card{width:100%;max-width:400px;display:grid;gap:14px;background:var(--bg2);animation:pop .3s both}
+
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Liten språkswitch i spelet */
+.lang.sm button{padding:6px 10px;min-height:40px;font-size:14px}
+.mute{width:44px;height:44px;min-height:44px;border-radius:12px}
+.hud .pill{white-space:nowrap}
+.pips{display:flex;gap:5px}
+.pips i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.12);transition:background .3s}
+.pips i.done{background:var(--pc);box-shadow:0 0 8px color-mix(in srgb,var(--pc) 60%,transparent)}
+.pips i.now{background:color-mix(in srgb,var(--pc) 45%,transparent);box-shadow:inset 0 0 0 2px var(--pc)}
+
+/* Kategori på frågekortet */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cattag{display:inline-block;padding:4px 10px;border-radius:8px;font-size:13px;background:rgba(255,255,255,.1);color:var(--ink)}
+
+/* Topplista i arkadstil */
+.hs{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:none}
+.hs-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--card);box-shadow:inset 4px 0 0 var(--pc);animation:slide .45s both}
+.hs-row:first-child{padding:18px 14px;background:color-mix(in srgb,var(--pc) 18%,transparent);box-shadow:inset 0 0 0 2px var(--pc),0 0 24px color-mix(in srgb,var(--pc) 35%,transparent)}
+.hs-rk{font-family:var(--title);font-size:20px;width:26px;text-align:center;opacity:.8}
+.hs-nm{flex:1;font-weight:900;font-size:19px;color:var(--pc);line-height:1.2;word-break:break-word}
+.hs-nm small{display:block;color:var(--ink);opacity:.7;font-size:13px;font-weight:800;margin-top:2px}
+.hs-w{font-family:var(--title);font-size:30px;line-height:1;text-align:right;color:var(--ink)}
+.hs-w small{display:block;font-family:Nunito,sans-serif;font-size:12px;font-weight:800;opacity:.7}
+.hs-row:first-child .hs-w{font-size:42px;color:var(--c)}
+.rec{display:grid;gap:2px;padding:14px}
+.rec .lbl{margin:0}
+.rec b{font-family:var(--title);font-weight:400;font-size:34px;line-height:1.1;color:var(--c)}
+.rec span{font-size:14px;opacity:.8}
+.hs-games{list-style:none;margin:0;padding:0;display:grid}
+.hs-game{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.hs-game:first-child{border-top:0}
+.hs-d{width:72px;flex:none;font-weight:900}
+.hs-d small{display:block;font-size:12px;opacity:.65}
+.hs-ps{flex:1;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:15px;opacity:.85}
+.hs-ps .top{color:var(--c);opacity:1}
+.hs-empty{width:90px;margin:0 auto}
+.hs-empty .crown{width:90px}
+
+/* Joels bilder */
+#bg{background:var(--bgimg,none) center top/cover no-repeat,radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%)}
+#bg{--bgimg:url(img/bg-night.webp)}
+body.ocean #bg{--bgimg:url(img/bg-oceanic.webp)}
+#bg .grid{display:none}
+#bg .blob{opacity:.12}
+#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 48%,color-mix(in srgb,var(--bg) 55%,transparent),transparent 75%)}
+.typeimg{display:block;width:140px;height:140px;margin:0 auto;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--a) 45%,transparent));animation:hover 3s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-8px) rotate(-3deg)}}
+.trophy{display:flex;justify-content:center;margin:-6px 0 -4px}
+.trophy img{width:min(88%,340px);height:auto;animation:pop .7s .2s cubic-bezier(.2,1.5,.4,1) both}
+.tl .badge{width:52px;height:52px;flex:none;border-radius:50%;box-shadow:0 0 14px color-mix(in srgb,var(--pc) 55%,transparent)}
+.burst{position:fixed;left:50%;top:42%;width:min(130vw,900px);height:auto;z-index:45;pointer-events:none;transform:translate(-50%,-50%) scale(calc(var(--s) * .5));opacity:0;animation:burst 1.6s cubic-bezier(.15,.9,.3,1) forwards}
+@keyframes burst{12%{opacity:.95}60%{opacity:.7}100%{opacity:0;transform:translate(-50%,-50%) scale(calc(var(--s) * 1.25)) rotate(6deg)}}
+
+/* Läsbarhet ovanpå bakgrundsbilderna */
+#bg::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 30%,transparent)}
+.btn.ghost,.pill,.lang,.seg,.card,.opt,.bar,.tl,.citem,.tol,.hs-row{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+main{position:relative;z-index:1}
+.burst{z-index:0;animation-name:burst2}
+@keyframes burst2{12%{opacity:.55}60%{opacity:.4}100%{opacity:0;transform:translate(-50%,-50%) scale(calc(var(--s) * 1.25)) rotate(6deg)}}
+.tl .t{font-size:15px}
+.tl .t small{display:block;font-family:var(--body);font-size:14px;font-weight:600;color:var(--ink);opacity:.85;margin-top:3px}
+
+/* Lugnare bakgrund: bilden syns bara svagt i kanterna, mitten är mörk och stilla */
+#bg{background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%)}
+#bg .blob{display:none}
+#bg::before{background:var(--bgimg) center top/cover no-repeat;opacity:.38;
+  -webkit-mask-image:radial-gradient(ellipse 75% 60% at 50% 45%,transparent 35%,#000 95%);mask-image:radial-gradient(ellipse 75% 60% at 50% 45%,transparent 35%,#000 95%)}
+#bg::after{background:linear-gradient(to bottom,transparent 55%,color-mix(in srgb,var(--bg) 80%,transparent))}
+/* Mörkt fält bakom logotypen så att den står fritt */
+.logo h1{position:relative}
+.logo h1::before{content:"";position:absolute;inset:-18% -6%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 92%,#000),color-mix(in srgb,var(--bg) 70%,transparent) 65%,transparent)}
+.logo p{opacity:1;color:var(--ink)}
+.btn.ghost{background:color-mix(in srgb,var(--bg) 88%,#000)}
+:root{--card:color-mix(in srgb,var(--bg) 86%,rgba(255,255,255,.1))}
+
+/* ================================================================
+   DESIGNPASS "Arkadhall 1986": tryckt papper, emaljerade knappar,
+   CRT-skärm. Inga glöd-effekter, inga glas-paneler: hårda skuggor,
+   tusch-konturer och lite skevhet så att det ser handgjort ut.
+   ================================================================ */
+:root{
+  --title:'Bungee Inline'; --pixel:'Silkscreen'; --body:'Chakra Petch';
+  --inkd:#1a1030;                 /* tusch: konturer och text på papper */
+  --tk:#ffe08a;                   /* biljettpapper */
+  --panel:#1b0f36; --panel2:#24154a;
+  --edge:color-mix(in srgb,var(--ink) 22%,transparent);
+  --drop:0 5px 0 #07020f;
+  --card:var(--panel);
+}
+body.ocean{--tk:#ffe2bf;--panel:#0d2233;--panel2:#123047}
+body{font-family:var(--body),system-ui,sans-serif;font-weight:600;letter-spacing:.005em}
+
+/* CRT: scanlines + korn + vinjett över allt, rör inte klick */
+#crt{position:fixed;inset:0;z-index:40;pointer-events:none;
+  background:
+    repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 110% 90% at 50% 50%,transparent 60%,rgba(0,0,0,.55));
+  mix-blend-mode:normal}
+@media (prefers-reduced-motion:no-preference){#crt{animation:flickr 7s steps(1) infinite}}
+@keyframes flickr{0%,96%,100%{opacity:1}97%{opacity:.85}98%{opacity:1}99%{opacity:.9}}
+
+/* Bort med glas och glöd */
+.btn.ghost,.pill,.lang,.seg,.card,.opt,.bar,.tl,.citem,.tol,.hs-row{backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* Paneler: som plåtskåp med skruvhål */
+.card,.bar,.tl,.citem,.tol,.hs-row,.fun{background:var(--panel);border-radius:10px;box-shadow:inset 0 0 0 2px var(--edge),var(--drop)}
+.card{position:relative;background:
+  radial-gradient(circle at 10px 10px,var(--edge) 2.5px,transparent 3px),
+  radial-gradient(circle at calc(100% - 10px) 10px,var(--edge) 2.5px,transparent 3px),
+  var(--panel)}
+.modal .card{background:
+  radial-gradient(circle at 10px 10px,var(--edge) 2.5px,transparent 3px),
+  radial-gradient(circle at calc(100% - 10px) 10px,var(--edge) 2.5px,transparent 3px),
+  var(--panel2)}
+.lbl{font-family:var(--pixel);font-weight:400;font-size:13px;letter-spacing:.02em}
+
+/* Knappar: emaljerade arkadknappar med tuschkontur */
+.btn{border-radius:12px;font-family:var(--body);font-weight:700;font-size:21px;color:var(--inkd);
+  box-shadow:inset 0 0 0 3px var(--inkd),inset 0 -6px 0 rgba(0,0,0,.16),inset 0 3px 0 rgba(255,255,255,.35),0 6px 0 #07020f}
+.btn:active{transform:translateY(5px);box-shadow:inset 0 0 0 3px var(--inkd),inset 0 -2px 0 rgba(0,0,0,.16),0 1px 0 #07020f}
+.btn.b,.btn.c,.btn.okb{box-shadow:inset 0 0 0 3px var(--inkd),inset 0 -6px 0 rgba(0,0,0,.16),inset 0 3px 0 rgba(255,255,255,.35),0 6px 0 #07020f}
+.btn.badb{color:#fff;box-shadow:inset 0 0 0 3px var(--inkd),inset 0 -6px 0 rgba(0,0,0,.2),0 6px 0 #07020f}
+.btn.ghost{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 2px var(--edge),0 5px 0 #07020f}
+.btn.ghost:active{box-shadow:inset 0 0 0 2px var(--edge),0 1px 0 #07020f}
+.btn small{font-weight:600;opacity:.8;font-size:14px}
+.menu .btn:nth-child(odd){transform:rotate(-.6deg)}
+.menu .btn:nth-child(even){transform:rotate(.5deg)}
+.menu .btn:active{transform:translateY(5px)}
+.icon{border-radius:10px}
+
+/* Topprad / HUD: pixeltext */
+.pill{border-radius:6px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--edge);font-family:var(--pixel);font-size:12px;font-weight:400}
+.lang{border-radius:8px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--edge)}
+.lang button{border-radius:6px;font-family:var(--pixel);font-weight:400;font-size:13px}
+.seg button{font-weight:700}
+.pips i{border-radius:1px;height:7px}
+.pips i.done{box-shadow:none}
+
+/* Rundintro */
+.intro .rn{font-family:var(--pixel);font-size:15px;color:var(--c);text-shadow:2px 2px 0 #07020f;letter-spacing:.04em}
+.intro h2{text-shadow:3px 3px 0 #07020f}
+.typeimg{filter:drop-shadow(4px 5px 0 rgba(7,2,15,.8))}
+
+/* ---------- Frågekortet = en arkadbiljett av papper ---------- */
+.qcard{background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .05 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    linear-gradient(170deg,color-mix(in srgb,var(--tk) 92%,#fff),var(--tk) 60%,color-mix(in srgb,var(--tk) 88%,#b07a20));
+  color:var(--inkd);border-radius:6px;padding:20px 20px 22px;
+  box-shadow:0 6px 0 #07020f;transform:rotate(-.7deg);
+  -webkit-mask:radial-gradient(circle 11px at 0 64px,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 64px,#0000 98%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 11px at 0 64px,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 64px,#0000 98%,#000) right/51% 100% no-repeat}
+@keyframes slide{from{transform:translateY(30px) rotate(-.7deg);opacity:0}to{opacity:1}}
+.opt{animation-name:slideo}
+@keyframes slideo{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.qcard .meta{padding-bottom:14px;margin-bottom:4px;border-bottom:2px dashed color-mix(in srgb,var(--inkd) 45%,transparent)}
+.qcard .q{font-family:var(--body);font-weight:700;color:var(--inkd);line-height:1.22}
+.qcard .player{display:inline-block;padding:3px 10px 4px;background:var(--pc,var(--a));color:var(--inkd);font-family:var(--title);font-size:16px;border-radius:3px;
+  box-shadow:0 0 0 2px var(--inkd),3px 3px 0 var(--inkd);transform:rotate(-2deg)}
+.qcard .serial{display:block;margin-top:10px;font-family:var(--pixel);font-size:11px;color:color-mix(in srgb,var(--inkd) 55%,transparent);letter-spacing:.06em}
+.qcard .diff b{background:transparent;box-shadow:inset 0 0 0 2px var(--inkd)}
+.qcard .diff b.on{background:var(--inkd);box-shadow:none}
+.qcard .cattag,.qcard .packtag{background:transparent;color:var(--inkd);border-radius:3px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--inkd) 70%,transparent);font-weight:700;text-shadow:none}
+
+/* Svarsalternativ: mörka plåtknappar med mynt-bokstav */
+.opt{border-radius:10px;background:var(--panel);font-weight:700;box-shadow:inset 0 0 0 2px var(--edge),0 5px 0 #07020f}
+.opt:active{transform:translateY(4px);box-shadow:inset 0 0 0 2px var(--edge),0 1px 0 #07020f}
+.opt .k{border-radius:50%;background:var(--c);color:var(--inkd);font-family:var(--pixel);font-size:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px var(--inkd)}
+.opt.picked{box-shadow:inset 0 0 0 3px var(--b),0 5px 0 #07020f}
+.opt.picked .k{background:var(--b)}
+.opt.ok{background:color-mix(in srgb,var(--ok) 22%,var(--panel));box-shadow:inset 0 0 0 3px var(--ok),0 5px 0 #07020f}
+.opt.ok .k{background:var(--ok)}
+.opt.no{background:color-mix(in srgb,var(--bad) 20%,var(--panel));box-shadow:inset 0 0 0 3px var(--bad),0 5px 0 #07020f}
+.opt.no .k{background:var(--bad);color:#fff}
+
+/* Gissa siffran: segmentdisplay-känsla */
+.big{text-shadow:4px 4px 0 #07020f}
+.mouth i{box-shadow:none;border-radius:2px}
+.tol{font-family:var(--body);font-weight:700}
+
+/* Stämpeln: gummistämpel med ojämn färg */
+.stamp{display:block;width:max-content;max-width:100%;margin:6px auto 0;padding:6px 18px 8px;border:6px solid currentColor;border-radius:12px;
+  transform:rotate(-8deg);filter:url(#rough);text-shadow:none!important;font-size:clamp(48px,15vw,80px)}
+.stamp.ok,.stamp.no{text-shadow:none}
+.stamp small{font-family:var(--pixel);font-size:.22em;color:inherit;text-shadow:none;margin-top:2px}
+@keyframes stamp{0%{transform:scale(2.6) rotate(4deg);opacity:0}70%{transform:scale(.94) rotate(-8deg);opacity:1}100%{transform:rotate(-8deg)}}
+.quip{font-weight:700}
+.fun{background:var(--panel);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 55%,transparent),0 5px 0 #07020f}
+
+/* Ställning och slutskärm */
+.bar{border-radius:8px}
+.bar .rk,.bar .sc,.bar .plus{font-family:var(--pixel);font-weight:700}
+.tl{border-radius:8px}
+.tl .badge{box-shadow:0 0 0 3px var(--inkd),3px 3px 0 3px #07020f}
+.logo h1::before{display:none}
+.logo h1 img{filter:drop-shadow(0 6px 0 #07020f)}
+
+/* Topplista som high score-tavla */
+.hs-row{border-radius:6px;box-shadow:inset 4px 0 0 var(--pc),inset 0 0 0 2px var(--edge),0 4px 0 #07020f}
+.hs-row:first-child{background:var(--panel2);box-shadow:inset 0 0 0 3px var(--pc),0 5px 0 #07020f}
+.hs-rk{font-family:var(--pixel);font-size:16px}
+.hs-nm{display:flex;flex-direction:column;font-weight:700}
+.hs-w{font-family:var(--pixel);font-weight:700;font-size:26px}
+.hs-row:first-child .hs-w{font-size:34px;text-shadow:3px 3px 0 #07020f}
+.hs-w small{font-family:var(--body);font-weight:600}
+.rec b{font-family:var(--pixel);font-weight:700;font-size:28px;text-shadow:3px 3px 0 #07020f}
+
+input[type=text],input[type=number],textarea,select{border-radius:8px}
+@media (prefers-reduced-motion:reduce){.qcard,.opt,.stamp,.typeimg{animation:none!important}}
+.opt .k:empty{background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 70%,transparent)}
+.bar .rk,.bar .sc,.bar .plus,.hs-w,.rec b{font-weight:400}
+.btn.ghost[data-act]{color:var(--ink)}
+
+/* Fix efter provspel: Silkscreen ska alltid vara normal vikt (fet vikt fyller igen 4:an) */
+.opt .k{font-weight:400;font-size:17px}
+.pill,.lang button,.lbl,.intro .rn,.qcard .serial,.hs-rk,.bar .rk,.bar .sc,.bar .plus,.hs-w,.rec b,.stamp small{font-weight:400}
+
+/* CRT-lagret ligger bara över bakgrunden, inte över innehållet: bilder och text hålls skarpa */
+#crt{z-index:0}
+main{z-index:1}
+
+/* Prispallen: ren och skarp, lite mindre */
+.trophy img{width:min(72%,280px);filter:drop-shadow(0 6px 0 rgba(7,2,15,.85))}
+
+/* Förklaring under utmärkelser */
+.tl .t .why{display:block;font-family:var(--body);font-style:normal;font-weight:600;font-size:14px;color:var(--ink);opacity:.8;margin-top:3px;letter-spacing:0;text-transform:none}
+
+/* Culture Clash: hemlandsväljare vid namnen */
+.prow select.cult{flex:none;width:auto;max-width:38%;padding:10px 8px;font-size:15px;font-weight:600}
+.plist .hint{margin:2px 0 0;font-size:14px;font-weight:500;opacity:.75;line-height:1.35}
+.plist .hint:empty{display:none}
+
+/* Ikoner och flaggor på frågekortet och i uppsättningen */
+.cattag,.packtag{display:inline-flex;align-items:center;gap:7px}
+.ic{fill:currentColor;flex:none}
+.flag{flex:none;border-radius:2px;box-shadow:0 0 0 1.5px var(--inkd),2px 2px 0 var(--inkd)}
+.flagbox{flex:none;width:30px;display:grid;place-items:center}
+.flagbox:empty{display:none}
+.flagbox .flag{box-shadow:0 0 0 1.5px rgba(255,255,255,.5)}
+.prow input[type=text]{min-width:96px}
+.prow select.cult{max-width:34%;padding:10px 4px;font-size:14px}
+.prow .icon{width:40px;min-height:40px;height:40px}
