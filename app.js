@@ -44,7 +44,8 @@
     const keys = { bg: '--bg', bg2: '--bg2', ink: '--ink', a: '--a', b: '--b', c: '--c', grid: '--grid' };
     for (const k in keys) r.removeProperty(keys[k]);
     if (p) for (const k in keys) if (p.theme[k]) r.setProperty(keys[k], p.theme[k]);
-    document.body.className = p && p.theme.style ? p.theme.style : '';
+    document.body.className = (p && p.theme.style ? p.theme.style : '') + (p && p.culture ? ' cc' : '');
+    if (p && p.culture) r.setProperty('--ccbg', `url(img/bg-${p.culture}.webp)`); else r.removeProperty('--ccbg');
     document.documentElement.lang = settings.lang;
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = p ? p.theme.bg : '#0b0420';
   }
@@ -516,7 +517,7 @@
   const acts = {
     go(to) { parts = []; if (S.screen === 'game') leaveHash(); S.screen = to; S.err = ''; S.edit = null; S.exportText = ''; S.importOpen = false; render(); },
     lang(l) { settings.lang = l; saveSettings(); if (S.game && S.game.awards) S.game.awards = null; render(); },
-    setup(mode) { S.setup.mode = mode; S.screen = 'setup'; S.err = ''; render(); },
+    setup(mode) { if (mode === 'clash') cultures().forEach(c => { const i = new Image(); i.src = `img/bg-${c.culture}.webp`; }); S.setup.mode = mode; S.screen = 'setup'; S.err = ''; render(); },
     team(v) { S.setup.team = v === '1'; S.err = ''; render(); },
     addPlayer() { if (S.setup.names.length < 6) S.setup.names.push(''); render(); const i = document.getElementById('pl' + (S.setup.names.length - 1)); if (i) i.focus(); },
     rmPlayer(i) { S.setup.names.splice(+i, 1); if (S.setup.cults) S.setup.cults.splice(+i, 1); render(); },
