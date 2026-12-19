@@ -13,6 +13,9 @@ Harder questions are worth 1 to 3 points. The game keeps a leaderboard on the de
 
 - **Evening game**: 4 rounds of about 8 questions each, one question type per round. Takes about 40 minutes.
 - **Quick game**: 1 mixed round. Takes about 10 minutes.
+- **Culture Clash**: 3 mixed rounds where every question is about another player's home country, never your own. Each player (or team) picks a home country in the setup. Swedish, Australian, Finnish and Jewish/Israeli questions are included.
+
+All modes also work solo: enter one name and the phone is never passed on.
 
 ## Running it
 
@@ -53,6 +56,7 @@ The repository includes an empty `.nojekyll` file so that GitHub Pages serves th
 Questions live in `packs/*.js`. Each file adds a pack to `window.QUIZ_PACKS`. A text can be a plain string or a pair `["Svenska", "English"]`.
 
 - `base.js`, `base-world.js`, `base-science.js` and `base-culture.js` together make up the base game. The last three use `addTo: 'base'` to merge into it.
+- `culture-se.js`, `culture-au.js`, `culture-fi.js` and `culture-il.js` are the Culture Clash packs, one per culture. They have `culture: 'xx'` set, are only used in Culture Clash and never show up in the other modes. To add a country, copy one of these files, change `id` and `culture`, and add a `<script>` line in `index.html`.
 - `oceanic.js` is an add-on pack about New Zealand and Australia, with its own colour theme and titles. Packs can be switched on and off in the settings.
 
 Each question has a type (`classic`, `order`, `number` or `fake`), a difficulty `d` from 1 to 3, and a category `c` (`geo`, `hist`, `sci`, `nat`, `food`, `film`, `music`, `sport`, `tech`, `lang` or `misc`). Look at the existing questions in `packs/base.js` for the exact format of each type.

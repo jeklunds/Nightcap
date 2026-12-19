@@ -30,10 +30,11 @@
 
   // ---------- Paket och frågor ----------
   const customPack = () => ({ id: 'custom', name: [I18N.sv.myPack, I18N.en.myPack], desc: [I18N.sv.myPackDesc, I18N.en.myPackDesc], questions: store.get('custom', []) });
-  const allPacks = () => (window.QUIZ_PACKS || []).concat([customPack()]);
+  const allPacks = () => (window.QUIZ_PACKS || []).filter(p => !p.culture).concat([customPack()]);
+  const cultures = () => (window.QUIZ_PACKS || []).filter(p => p.culture);
   let MAP = {};
-  const rebuild = () => { MAP = Engine.pool(allPacks(), settings.packs); };
-  const packById = id => allPacks().find(p => p.id === id);
+  const rebuild = () => { MAP = Engine.pool(allPacks().concat(cultures()), Object.assign({}, settings.packs, ...cultures().map(p => ({ [p.id]: true })))); };
+  const packById = id => allPacks().concat(cultures()).find(p => p.id === id);
 
   function applyTheme() {
     const p = (window.QUIZ_PACKS || []).find(p => p.id === settings.theme && p.theme && settings.packs[p.id]);
@@ -54,6 +55,7 @@
     return Object.assign({}, base, extra ? { winner: extra.winner || base.winner, last: extra.last || base.last } : {});
   }
 
+  const modeName = m => m === 'quick' ? L().quick : m === 'clash' ? L().clash : L().evening;
   // ---------- Små byggbitar ----------
   const langSw = (sm) => `<div class="lang${sm ? ' sm' : ''}" role="group" aria-label="${L().lang}">${['sv', 'en'].map(l => `<button data-act="lang" data-arg="${l}" class="${settings.lang === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div>`;
   const SPK = on => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'}</svg>`;
@@ -82,6 +84,7 @@
       ${store.get('game', null) ? `<button class="btn okb" data-act="resume"><span class="stack">${L().resume}<small>${esc(store.get('game').players.map(p => p.name + ' ' + p.score).join(', '))}</small></span><span aria-hidden="true">&#8635;</span></button>` : ''}
       <button class="btn" data-act="setup" data-arg="evening"><span class="stack">${L().evening}<small>${L().eveningSub}</small></span><span aria-hidden="true">&#9654;</span></button>
       <button class="btn b" data-act="setup" data-arg="quick"><span class="stack">${L().quick}<small>${L().quickSub}</small></span><span aria-hidden="true">&#9889;</span></button>
+      ${cultures().length ? `<button class="btn c" data-act="setup" data-arg="clash"><span class="stack">${L().clash}<small>${L().clashSub}</small></span><span aria-hidden="true">&#9876;</span></button>` : ''}
       <button class="btn ghost" data-act="go" data-arg="stats">${L().stats}</button>
       <div class="row"><button class="btn ghost" data-act="go" data-arg="custom">${L().custom}</button><button class="btn ghost" data-act="go" data-arg="settings">${L().settings}</button></div>
     </div>`;
@@ -89,14 +92,18 @@
 
   screens.setup = () => {
     const s = S.setup;
+    const clash = s.mode === 'clash';
+    if (!s.cults) s.cults = []; if (!s.tcults) s.tcults = [];
+    const cultSel = (i, team) => clash ? `<select class="cult" data-inp="${team ? 'tcult' : 'cult'}" data-i="${i}" aria-label="${L().homeCult}">${[''].concat(cultures().map(p => p.culture)).map(c => `<option value="${c}" ${((team ? s.tcults : s.cults)[i] || '') === c ? 'selected' : ''}>${c ? tx(cultures().find(p => p.culture === c).name) : L().noCult}</option>`).join('')}</select>` : '';
     const list = s.team
-      ? s.teams.map((n, i) => `<div class="prow"><span class="dot" style="color:${Engine.COLORS[i]}"></span><input type="text" id="team${i}" data-inp="team" data-i="${i}" value="${esc(n)}" placeholder="${i ? L().teamB : L().teamA}" maxlength="18" autocomplete="off"></div>`).join('')
-      : s.names.map((n, i) => `<div class="prow"><span class="dot" style="color:${Engine.COLORS[i]}"></span><input type="text" id="pl${i}" data-inp="name" data-i="${i}" value="${esc(n)}" placeholder="${L().namePh} ${i + 1}" maxlength="18" autocomplete="off">${s.names.length > 2 ? `<button class="btn ghost icon" data-act="rmPlayer" data-arg="${i}" aria-label="${L().del}">&times;</button>` : ''}</div>`).join('');
+      ? s.teams.map((n, i) => `<div class="prow"><span class="dot" style="color:${Engine.COLORS[i]}"></span><input type="text" id="team${i}" data-inp="team" data-i="${i}" value="${esc(n)}" placeholder="${i ? L().teamB : L().teamA}" maxlength="18" autocomplete="off">${cultSel(i, 1)}</div>`).join('')
+      : s.names.map((n, i) => `<div class="prow"><span class="dot" style="color:${Engine.COLORS[i]}"></span><input type="text" id="pl${i}" data-inp="name" data-i="${i}" value="${esc(n)}" placeholder="${L().namePh} ${i + 1}" maxlength="18" autocomplete="off">${cultSel(i)}${s.names.length > 1 ? `<button class="btn ghost icon" data-act="rmPlayer" data-arg="${i}" aria-label="${L().del}">&times;</button>` : ''}</div>`).join('');
     return `<div class="top">${backBtn()}<h2 class="sp" style="font-size:24px">${L().who}</h2>${muteBtn()}</div>
-    <div class="pill" style="align-self:flex-start">${s.mode === 'quick' ? L().quick : L().evening}</div>
+    <div class="pill" style="align-self:flex-start">${modeName(s.mode)}</div>
     <div class="seg"><button data-act="team" data-arg="0" class="${s.team ? '' : 'on'}">${L().players}</button><button data-act="team" data-arg="1" class="${s.team ? 'on' : ''}">${L().teams}</button></div>
     <div class="card plist">${list}
       ${!s.team && s.names.length < 6 ? `<button class="btn ghost" data-act="addPlayer">+ ${L().addPlayer}</button>` : ''}
+      <p class="hint">${clash ? L().clashHint : s.team ? '' : L().soloHint}</p>
     </div>
     <p class="err" role="alert">${esc(S.err)}</p>
     <button class="btn c" data-act="start" style="margin-top:auto">${L().start}</button>`;
@@ -143,7 +150,7 @@
 
   phases.roundIntro = g => {
     const t = Engine.round(g).type;
-    return `${hud(g)}<div class="intro"><div class="rn">${L().round} ${g.r + 1} ${L().of} ${g.rounds.length}</div>${typeIcon(t)}<h2>${L().types[t]}</h2><p>${L().typeHelp[t]}</p></div>
+    return `${hud(g)}<div class="intro"><div class="rn">${L().round} ${g.r + 1} ${L().of} ${g.rounds.length}</div>${typeIcon(t)}<h2>${g.mode === 'clash' ? L().clash : L().types[t]}</h2><p>${g.mode === 'clash' ? L().clashHelp : L().typeHelp[t]}</p></div>
     <button class="btn c" data-act="adv">${L().letsGo}</button>`;
   };
 
@@ -228,7 +235,7 @@
     const st = Engine.standings(g);
     const tie = st.length > 1 && st[0].score === st[1].score;
     return `<div class="top"><span class="sp"></span>${muteBtn()}${langSw(1)}</div><div class="intro" style="flex:none;margin-top:1vh"><div class="rn">${L().standings} ${L().afterRound} ${g.r + 1}</div>
-      <h2 style="font-size:clamp(30px,9vw,44px)">${tie ? L().tie : `${esc(st[0].name)} ${L().leader}!`}</h2></div>
+      <h2 style="font-size:clamp(30px,9vw,44px)">${st.length === 1 ? `${st[0].score} ${st[0].score === 1 ? L().pt : L().pts}` : tie ? L().tie : `${esc(st[0].name)} ${L().leader}!`}</h2></div>
       ${board(g, true)}
       <button class="btn c" data-act="adv" style="margin-top:auto">${L().nextRound}</button>`;
   };
@@ -241,11 +248,11 @@
     const tie = st.length > 1 && st[0].score === st[1].score;
     const podOrder = [st[1], st[0], st[2]].filter(Boolean);
     const cls = p => p === st[0] ? 'p1' : p === st[1] ? 'p2' : 'p3';
-    return `<div class="top"><span class="sp"></span>${muteBtn()}${langSw(1)}</div><div class="intro" style="flex:none"><div class="rn">${tie ? L().tie : L().winner}</div>
+    return `<div class="top"><span class="sp"></span>${muteBtn()}${langSw(1)}</div><div class="intro" style="flex:none"><div class="rn">${st.length === 1 ? L().yourScore : tie ? L().tie : L().winner}</div>
       <h2>${esc(st[0].name)}</h2><p style="color:var(--b);font-family:var(--title);font-size:20px">${esc(aw.titles[st[0].idx])}</p></div>
       <div class="trophy"><img src="img/podium.webp" alt="" width="640" height="480"></div>
       <div class="podium hide">${podOrder.map(p => `<div class="pod ${cls(p)}" style="--pc:${p.color}">${p === st[0] ? crown : ''}<div class="nm">${esc(p.name)}</div><div class="blk">${p.score}</div></div>`).join('')}</div>
-      <div class="titlelist">${st.map((p, k) => `<div class="tl" style="animation-delay:${.9 + k * .12}s;--pc:${p.color}">${badge(p.score === st[0].score ? 0 : k === st.length - 1 ? 2 : [1, 4, 3, 5][k % 4])}<span class="t">${esc(aw.titles[p.idx])}<small>${esc(p.name)}, ${L().place(st.filter(o => o.score > p.score).length + 1)}, ${p.score} ${p.score === 1 ? L().pt : L().pts}</small></span></div>`).join('')}</div>
+      <div class="titlelist">${st.map((p, k) => `<div class="tl" style="animation-delay:${.9 + k * .12}s;--pc:${p.color}">${badge(p.score === st[0].score ? 0 : k === st.length - 1 ? 2 : [1, 4, 3, 5][k % 4])}<span class="t">${esc(aw.titles[p.idx])}<small>${esc(p.name)}, ${st.length > 1 ? L().place(st.filter(o => o.score > p.score).length + 1) + ', ' : ''}${p.score} ${p.score === 1 ? L().pt : L().pts}</small></span></div>`).join('')}</div>
       ${aw.list.length ? `<p class="lbl" style="margin:6px 0 -6px">${L().awards}</p><div class="titlelist">${aw.list.map((a, k) => { const p = g.players[a.who]; return `<div class="tl" style="animation-delay:${1.3 + k * .12}s;--pc:${p.color}">${badge([3, 4, 5, 1][k % 4])}<span class="t">${esc(a.title)}<small>${esc(p.name)}</small>${L().awardWhy[a.key] ? `<em class="why">${L().awardWhy[a.key](awardN(p, a.key))}</em>` : ''}</span></div>`; }).join('')}</div>` : ''}
       <div class="row" style="margin-top:8px"><button class="btn ghost" data-act="go" data-arg="home">${L().home}</button><button class="btn c" data-act="again">${L().playAgain}</button></div>`;
   };
@@ -325,7 +332,7 @@
         const a = m[k] || (m[k] = { name: p.n, games: 0, wins: 0, pts: 0, r: 0, w: 0, best: 0 });
         a.name = p.n; a.games++; a.pts += p.s; a.r += p.r; a.w += p.w; a.best = Math.max(a.best, p.b);
         if (p.s === max && e.p.length > 1) a.wins++;
-        if (e.mode === 'evening' && (!topGame || p.s > topGame.s)) topGame = { s: p.s, n: p.n, t: e.t };
+        if (e.mode === 'evening' && e.p.length > 1 && (!topGame || p.s > topGame.s)) topGame = { s: p.s, n: p.n, t: e.t };
         if (!topStreak || p.b > topStreak.b) topStreak = { b: p.b, n: p.n };
       }
     }
@@ -346,7 +353,7 @@
         <span class="hs-w">${a.wins}<small>${a.wins === 1 ? L().win1 : L().wins}</small></span></li>`).join('');
     const recent = h.slice(-8).reverse().map(e => {
       const max = Math.max(...e.p.map(p => p.s));
-      return `<li class="hs-game"><span class="hs-d">${fdate(e.t)}<small>${e.mode === 'quick' ? L().quick : L().evening}</small></span><span class="hs-ps">${e.p.slice().sort((a, b) => b.s - a.s).map(p => `<span class="${p.s === max ? 'top' : ''}">${esc(p.n)} ${p.s}</span>`).join('')}</span></li>`;
+      return `<li class="hs-game"><span class="hs-d">${fdate(e.t)}<small>${modeName(e.mode)}${e.p.length === 1 ? ', ' + L().solo : ''}</small></span><span class="hs-ps">${e.p.slice().sort((a, b) => b.s - a.s).map(p => `<span class="${p.s === max ? 'top' : ''}">${esc(p.n)} ${p.s}</span>`).join('')}</span></li>`;
     }).join('');
     return head + `<ol class="hs">${rows}</ol>
       <div class="row">
@@ -445,9 +452,11 @@
   // ---------- Händelser ----------
   function startGame() {
     const s = S.setup;
-    const roster = (s.team ? s.teams.map((n, i) => n.trim() || (i ? L().teamB : L().teamA)) : s.names.map(n => n.trim()).filter(Boolean)).map(name => ({ name }));
+    const clash = s.mode === 'clash';
+    const roster = s.team ? s.teams.map((n, i) => ({ name: n.trim() || (i ? L().teamB : L().teamA), culture: clash ? (s.tcults || [])[i] || null : null }))
+      : s.names.map((n, i) => ({ name: n.trim(), culture: clash ? (s.cults || [])[i] || null : null })).filter(p => p.name);
     const names = roster.map(p => p.name);
-    if (names.length < 2) { S.err = L().needPlayers; return render(); }
+    if (names.length < 1) { S.err = L().needPlayers; return render(); }
     if (new Set(names.map(n => n.toLowerCase())).size < names.length) { S.err = L().dupNames; return render(); }
     store.set('setup', s);
     rebuild();
@@ -473,7 +482,7 @@
     setup(mode) { S.setup.mode = mode; S.screen = 'setup'; S.err = ''; render(); },
     team(v) { S.setup.team = v === '1'; S.err = ''; render(); },
     addPlayer() { if (S.setup.names.length < 6) S.setup.names.push(''); render(); const i = document.getElementById('pl' + (S.setup.names.length - 1)); if (i) i.focus(); },
-    rmPlayer(i) { S.setup.names.splice(+i, 1); render(); },
+    rmPlayer(i) { S.setup.names.splice(+i, 1); if (S.setup.cults) S.setup.cults.splice(+i, 1); render(); },
     start: startGame,
     adv() {
       const g = S.game;
@@ -577,6 +586,8 @@
     const el = e.target, k = el.dataset.inp;
     if (k === 'name') S.setup.names[+el.dataset.i] = el.value;
     if (k === 'team') S.setup.teams[+el.dataset.i] = el.value;
+    if (k === 'cult') (S.setup.cults = S.setup.cults || [])[+el.dataset.i] = el.value;
+    if (k === 'tcult') (S.setup.tcults = S.setup.tcults || [])[+el.dataset.i] = el.value;
     if (k === 'edit') S.edit[el.dataset.k] = el.value;
   });
   app.addEventListener('keydown', e => {

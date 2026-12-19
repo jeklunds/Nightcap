@@ -19,7 +19,7 @@ window.Engine = (() => {
       for (const q of p.questions) {
         if (!valid(q)) continue;
         const id = qid(p.id, q);
-        map[id] = Object.assign({ id, pack: p.id }, q);
+        map[id] = Object.assign({ id, pack: p.id, cult: p.culture || null }, q);
       }
     }
     return map;
@@ -36,7 +36,7 @@ window.Engine = (() => {
 
   function countByType(map) {
     const c = { classic: 0, order: 0, number: 0, fake: 0 };
-    for (const id in map) c[map[id].type]++;
+    for (const id in map) if (!map[id].cult) c[map[id].type]++;
     return c;
   }
 
@@ -58,9 +58,32 @@ window.Engine = (() => {
     const seenSet = new Set(seen || []);
     const taken = new Set();
     const rounds = [];
-    if (mode === 'quick') {
+    if (mode === 'clash') {
+      // Culture Clash: 3 blandade rundor. Varje fråga handlar om en annan spelares hemkultur,
+      // aldrig om den egna. Saknas andra kulturer vid bordet tas frågor från alla andra kulturer.
+      const all = Object.values(map).filter(q => q.cult && types[q.type] !== false);
+      const cults = [...new Set(all.map(q => q.cult))];
+      const per = Math.max(2, Math.round(9 / n));
+      const given = players.map(() => ({}));
+      for (let r = 0; r < 3; r++) {
+        const qs = [];
+        for (let i = 0; i < per * n; i++) {
+          const pi = (i + r) % n, me = players[pi].culture || null;
+          let targets = [...new Set(players.filter((o, k) => k !== pi && o.culture && o.culture !== me).map(o => o.culture))];
+          if (!targets.length) targets = cults.filter(c => c !== me);
+          // Jämna ut mellan kulturerna: välj den kultur spelaren fått minst av hittills
+          const order = shuffle(targets).sort((a, b) => (given[pi][a] || 0) - (given[pi][b] || 0));
+          let id = null;
+          for (const c of order) { [id] = pick(all.filter(q => q.cult === c), 1, seenSet, taken); if (id) { given[pi][c] = (given[pi][c] || 0) + 1; break; } }
+          if (!id) [id] = pick(all.filter(q => q.cult !== me), 1, seenSet, taken);
+          if (!id) break;
+          qs.push(id);
+        }
+        rounds.push({ type: 'mixed', qs });
+      }
+    } else if (mode === 'quick') {
       const per = Math.max(3, Math.round(12 / n));
-      const cands = Object.values(map).filter(q => on.includes(q.type));
+      const cands = Object.values(map).filter(q => !q.cult && on.includes(q.type));
       rounds.push({ type: 'mixed', qs: pick(cands, per * n, seenSet, taken) });
     } else {
       let order = shuffle(on);
@@ -68,7 +91,7 @@ window.Engine = (() => {
       order = order.slice(0, 4);
       const per = Math.max(2, Math.round(8 / n));
       for (const t of order) {
-        const cands = Object.values(map).filter(q => q.type === t);
+        const cands = Object.values(map).filter(q => !q.cult && q.type === t);
         rounds.push({ type: t, qs: pick(cands, per * n, seenSet, taken) });
       }
     }
@@ -76,7 +99,7 @@ window.Engine = (() => {
     rounds.forEach(r => { r.qs = r.qs.slice(0, Math.floor(r.qs.length / n) * n); });
     // För få frågor för vanliga rundor (t.ex. bara några egna frågor): gör en blandad runda av allt som finns
     if (!rounds.some(r => r.qs.length)) {
-      const all = Object.values(map).filter(q => on.includes(q.type));
+      const all = Object.values(map).filter(q => !q.cult && on.includes(q.type));
       taken.clear();
       const qs = pick(all, all.length, seenSet, taken);
       rounds.length = 0;
@@ -84,7 +107,7 @@ window.Engine = (() => {
     }
     return {
       mode,
-      players: players.map((p, i) => ({ name: p.name, color: p.color || COLORS[i % COLORS.length], score: 0, roundScores: [], st: { right: 0, wrong: 0, streak: 0, best: 0, hard: 0, byType: { classic: 0, order: 0, number: 0, fake: 0 } } })),
+      players: players.map((p, i) => ({ name: p.name, culture: p.culture || null, color: p.color || COLORS[i % COLORS.length], score: 0, roundScores: [], st: { right: 0, wrong: 0, streak: 0, best: 0, hard: 0, byType: { classic: 0, order: 0, number: 0, fake: 0 } } })),
       rounds: rounds.filter(r => r.qs.length),
       r: 0, i: 0,
       phase: 'roundIntro',
@@ -133,12 +156,12 @@ window.Engine = (() => {
 
   // Gå vidare efter ett resultat
   function advance(g) {
-    if (g.phase === 'roundIntro') { g.phase = 'pass'; return g.phase; }
+    if (g.phase === 'roundIntro') { g.phase = g.players.length > 1 ? 'pass' : 'question'; return g.phase; }
     if (g.phase === 'pass') { g.phase = 'question'; return g.phase; }
     if (g.phase === 'result') {
       g.i++;
       g.view = null;
-      g.phase = g.i >= round(g).qs.length ? 'roundEnd' : 'pass';
+      g.phase = g.i >= round(g).qs.length ? 'roundEnd' : g.players.length > 1 ? 'pass' : 'question';
       return g.phase;
     }
     if (g.phase === 'roundEnd') {

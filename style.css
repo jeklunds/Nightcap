@@ -434,3 +434,8 @@ main{z-index:1}
 
 /* Förklaring under utmärkelser */
 .tl .t .why{display:block;font-family:var(--body);font-style:normal;font-weight:600;font-size:14px;color:var(--ink);opacity:.8;margin-top:3px;letter-spacing:0;text-transform:none}
+
+/* Culture Clash: hemlandsväljare vid namnen */
+.prow select.cult{flex:none;width:auto;max-width:38%;padding:10px 8px;font-size:15px;font-weight:600}
+.plist .hint{margin:2px 0 0;font-size:14px;font-weight:500;opacity:.75;line-height:1.35}
+.plist .hint:empty{display:none}
