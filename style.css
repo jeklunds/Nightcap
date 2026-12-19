@@ -439,3 +439,14 @@ main{z-index:1}
 .prow select.cult{flex:none;width:auto;max-width:38%;padding:10px 8px;font-size:15px;font-weight:600}
 .plist .hint{margin:2px 0 0;font-size:14px;font-weight:500;opacity:.75;line-height:1.35}
 .plist .hint:empty{display:none}
+
+/* Ikoner och flaggor på frågekortet och i uppsättningen */
+.cattag,.packtag{display:inline-flex;align-items:center;gap:7px}
+.ic{fill:currentColor;flex:none}
+.flag{flex:none;border-radius:2px;box-shadow:0 0 0 1.5px var(--inkd),2px 2px 0 var(--inkd)}
+.flagbox{flex:none;width:30px;display:grid;place-items:center}
+.flagbox:empty{display:none}
+.flagbox .flag{box-shadow:0 0 0 1.5px rgba(255,255,255,.5)}
+.prow input[type=text]{min-width:96px}
+.prow select.cult{max-width:34%;padding:10px 4px;font-size:14px}
+.prow .icon{width:40px;min-height:40px;height:40px}

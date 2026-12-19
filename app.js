@@ -36,8 +36,10 @@
   const rebuild = () => { MAP = Engine.pool(allPacks().concat(cultures()), Object.assign({}, settings.packs, ...cultures().map(p => ({ [p.id]: true })))); };
   const packById = id => allPacks().concat(cultures()).find(p => p.id === id);
 
+  // Culture Clash har eget, neutralt utseende: paketteman (t.ex. Oceanic) hör bara hemma i de vanliga lägena
+  const neutral = () => (S.game && S.game.mode === 'clash' && S.screen === 'game') || (S.screen === 'setup' && S.setup.mode === 'clash');
   function applyTheme() {
-    const p = (window.QUIZ_PACKS || []).find(p => p.id === settings.theme && p.theme && settings.packs[p.id]);
+    const p = neutral() ? null : (window.QUIZ_PACKS || []).find(p => p.id === settings.theme && p.theme && settings.packs[p.id]);
     const r = document.documentElement.style;
     const keys = { bg: '--bg', bg2: '--bg2', ink: '--ink', a: '--a', b: '--b', c: '--c', grid: '--grid' };
     for (const k in keys) r.removeProperty(keys[k]);
@@ -46,7 +48,7 @@
     document.documentElement.lang = settings.lang;
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = p ? p.theme.bg : '#0b0420';
   }
-  const themePack = () => (window.QUIZ_PACKS || []).find(p => p.id === settings.theme && p.theme && settings.packs[p.id]);
+  const themePack = () => neutral() ? null : (window.QUIZ_PACKS || []).find(p => p.id === settings.theme && p.theme && settings.packs[p.id]);
 
   function titles() {
     const base = TITLES[settings.lang];
@@ -55,6 +57,29 @@
     return Object.assign({}, base, extra ? { winner: extra.winner || base.winner, last: extra.last || base.last } : {});
   }
 
+  // Pixelikoner (kategori) och flaggor (kultur), ritade som små SVG:er så att de funkar överallt
+  const PIX = {
+    geo: ['....####....', '..##.##.##..', '.#..#..#..#.', '.#..#..#..#.', '############', '.#..#..#..#.', '.#..#..#..#.', '..##.##.##..', '....####....'],
+    hist: ['############', '.##########.', '..#.#..#.#..', '..#.#..#.#..', '..#.#..#.#..', '..#.#..#.#..', '..#.#..#.#..', '.##########.', '############'],
+    sci: ['....####....', '....#..#....', '....#..#....', '...#....#...', '..#......#..', '.#..####..#.', '.#.######.#.', '.#.######.#.', '..########..'],
+    nat: ['.....##.....', '...######...', '..########..', '.##########.', '..########..', '.##########.', '############', '.....##.....', '.....##.....'],
+    food: ['..########..', '.##########.', '############', '............', '############', '############', '............', '############', '.##########.'],
+    film: ['############', '#.##.##.##.#', '############', '#..........#', '#..........#', '#..........#', '############', '#.##.##.##.#', '############'],
+    music: ['....######..', '....######..', '....#....#..', '....#....#..', '....#....#..', '..###..###..', '.####.####..', '..##...##...'],
+    sport: ['.##########.', '.#.######.#.', '###.####.###', '###.####.###', '.#..####..#.', '..#.####.#..', '....####....', '.....##.....', '...######...'],
+    tech: ['...######...', '..#......#..', '.#........#.', '.#........#.', '.#........#.', '..#......#..', '...#....#...', '...######...', '...######...', '....####....'],
+    lang: ['############', '#..........#', '#..........#', '#..........#', '############', '...##.......', '..##........', '.##.........'],
+    misc: ['.....##.....', '.....##.....', '....####....', '############', '.##########.', '..########..', '..########..', '.####..####.', '.##......##.']
+  };
+  const catIcon = c => { const g = PIX[c]; if (!g) return ''; const w = 12, h = g.length; return `<svg class="ic" viewBox="0 0 ${w} ${h}" width="${w * 1.5}" height="${h * 1.5}" shape-rendering="crispEdges" aria-hidden="true">${g.map((row, y) => [...row].map((ch, x) => ch === '#' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : '').join('')).join('')}</svg>`; };
+  const star = (cx, cy, r, f) => { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .42 : r; pts.push((cx + rr * Math.cos(a)).toFixed(2) + ',' + (cy + rr * Math.sin(a)).toFixed(2)); } return `<polygon points="${pts.join(' ')}" fill="${f}"/>`; };
+  const FLAGS = {
+    se: '<rect width="24" height="16" fill="#006AA7"/><rect x="7" width="3.5" height="16" fill="#FECC00"/><rect y="6.25" width="24" height="3.5" fill="#FECC00"/>',
+    fi: '<rect width="24" height="16" fill="#fff"/><rect x="6.5" width="4" height="16" fill="#003580"/><rect y="6" width="24" height="4" fill="#003580"/>',
+    il: '<rect width="24" height="16" fill="#fff"/><rect y="1.5" width="24" height="2.4" fill="#0038B8"/><rect y="12.1" width="24" height="2.4" fill="#0038B8"/><g fill="none" stroke="#0038B8" stroke-width=".9"><polygon points="12,4.6 15.2,10.2 8.8,10.2"/><polygon points="12,11.4 8.8,5.8 15.2,5.8"/></g>',
+    au: '<rect width="24" height="16" fill="#00247D"/><g stroke="#fff" stroke-width="1.8"><path d="M0 0L12 8M12 0L0 8"/></g><g stroke="#CF142B" stroke-width=".8"><path d="M0 0L12 8M12 0L0 8"/></g><path d="M6 0v8M0 4h12" stroke="#fff" stroke-width="3"/><path d="M6 0v8M0 4h12" stroke="#CF142B" stroke-width="1.6"/>' + star(6, 12.2, 2.6, '#fff') + star(18, 3.2, 1.2, '#fff') + star(14.6, 7, 1.2, '#fff') + star(21.2, 7, 1.2, '#fff') + star(18, 13, 1.2, '#fff') + star(19.4, 8.4, .7, '#fff')
+  };
+  const flag = c => FLAGS[c] ? `<svg class="flag" viewBox="0 0 24 16" width="26" height="17" aria-hidden="true"><g>${FLAGS[c]}</g><rect width="24" height="16" fill="none" stroke="#000" stroke-opacity=".5"/></svg>` : '';
   const modeName = m => m === 'quick' ? L().quick : m === 'clash' ? L().clash : L().evening;
   // ---------- Små byggbitar ----------
   const langSw = (sm) => `<div class="lang${sm ? ' sm' : ''}" role="group" aria-label="${L().lang}">${['sv', 'en'].map(l => `<button data-act="lang" data-arg="${l}" class="${settings.lang === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div>`;
@@ -94,7 +119,7 @@
     const s = S.setup;
     const clash = s.mode === 'clash';
     if (!s.cults) s.cults = []; if (!s.tcults) s.tcults = [];
-    const cultSel = (i, team) => clash ? `<select class="cult" data-inp="${team ? 'tcult' : 'cult'}" data-i="${i}" aria-label="${L().homeCult}">${[''].concat(cultures().map(p => p.culture)).map(c => `<option value="${c}" ${((team ? s.tcults : s.cults)[i] || '') === c ? 'selected' : ''}>${c ? tx(cultures().find(p => p.culture === c).name) : L().noCult}</option>`).join('')}</select>` : '';
+    const cultSel = (i, team) => clash ? `<span class="flagbox">${flag((team ? s.tcults : s.cults)[i])}</span><select class="cult" data-inp="${team ? 'tcult' : 'cult'}" data-i="${i}" aria-label="${L().homeCult}">${[''].concat(cultures().map(p => p.culture)).map(c => `<option value="${c}" ${((team ? s.tcults : s.cults)[i] || '') === c ? 'selected' : ''}>${c ? tx(cultures().find(p => p.culture === c).name) : L().noCult}</option>`).join('')}</select>` : '';
     const list = s.team
       ? s.teams.map((n, i) => `<div class="prow"><span class="dot" style="color:${Engine.COLORS[i]}"></span><input type="text" id="team${i}" data-inp="team" data-i="${i}" value="${esc(n)}" placeholder="${i ? L().teamB : L().teamA}" maxlength="18" autocomplete="off">${cultSel(i, 1)}</div>`).join('')
       : s.names.map((n, i) => `<div class="prow"><span class="dot" style="color:${Engine.COLORS[i]}"></span><input type="text" id="pl${i}" data-inp="name" data-i="${i}" value="${esc(n)}" placeholder="${L().namePh} ${i + 1}" maxlength="18" autocomplete="off">${cultSel(i)}${s.names.length > 1 ? `<button class="btn ghost icon" data-act="rmPlayer" data-arg="${i}" aria-label="${L().del}">&times;</button>` : ''}</div>`).join('');
@@ -165,7 +190,7 @@
     const pk = packById(q.pack);
     const qtext = q.type === 'fake' ? (q.q ? tx(q.q) : L().pickFake) : tx(q.q);
     return `<div class="qcard"><div class="meta"><span class="player" style="--pc:${p.color}">${esc(p.name)}</span>${diff(q.d)}</div>
-      <p class="q">${qtext}</p><span class="serial" aria-hidden="true">No ${String(g.r + 1)}-${String(g.i + 1).padStart(2, '0')}</span>${(pk && pk.id !== 'base') || q.c ? `<div class="tags">${q.c && L().cats[q.c] ? `<span class="cattag">${L().cats[q.c]}</span>` : ''}${pk && pk.id !== 'base' ? `<span class="packtag">${tx(pk.name)}</span>` : ''}</div>` : ''}</div>`;
+      <p class="q">${qtext}</p><span class="serial" aria-hidden="true">No ${String(g.r + 1)}-${String(g.i + 1).padStart(2, '0')}</span>${(pk && pk.id !== 'base') || q.c ? `<div class="tags">${q.c && L().cats[q.c] ? `<span class="cattag">${catIcon(q.c)}${L().cats[q.c]}</span>` : ''}${pk && pk.id !== 'base' ? `<span class="packtag">${pk.culture ? flag(pk.culture) : ''}${tx(pk.name)}</span>` : ''}</div>` : ''}</div>`;
   }
 
   phases.question = g => {
@@ -586,8 +611,8 @@
     const el = e.target, k = el.dataset.inp;
     if (k === 'name') S.setup.names[+el.dataset.i] = el.value;
     if (k === 'team') S.setup.teams[+el.dataset.i] = el.value;
-    if (k === 'cult') (S.setup.cults = S.setup.cults || [])[+el.dataset.i] = el.value;
-    if (k === 'tcult') (S.setup.tcults = S.setup.tcults || [])[+el.dataset.i] = el.value;
+    if (k === 'cult') { (S.setup.cults = S.setup.cults || [])[+el.dataset.i] = el.value; render(); }
+    if (k === 'tcult') { (S.setup.tcults = S.setup.tcults || [])[+el.dataset.i] = el.value; render(); }
     if (k === 'edit') S.edit[el.dataset.k] = el.value;
   });
   app.addEventListener('keydown', e => {
