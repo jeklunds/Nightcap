@@ -450,3 +450,16 @@ main{z-index:1}
 .prow input[type=text]{min-width:96px}
 .prow select.cult{max-width:34%;padding:10px 4px;font-size:14px}
 .prow .icon{width:40px;min-height:40px;height:40px}
+
+/* Culture Clash: biljetten bär kulturens flaggfärger som ett band längst upp */
+.qcard.cc{padding-top:30px}
+.qcard.cc::before{content:"";position:absolute;left:0;right:0;top:0;height:11px;background:linear-gradient(90deg,var(--a) 0 34%,var(--b) 34% 67%,var(--c) 67% 100%);box-shadow:0 2px 0 var(--inkd)}
+
+/* Culture Clash: kulturens egen bakgrundsbild (ram av motiv, tom mitt) */
+body.cc #bg::before{opacity:.95;-webkit-mask-image:none;mask-image:none}
+body.cc #bg::after{background:none}
+body.cc #bg{--bgimg:var(--ccbg)}
+
+/* Kulturikoner på mörka ytor */
+.tl img.badge.cult{border-radius:0;box-shadow:none;object-fit:contain;filter:drop-shadow(2px 3px 0 rgba(7,2,15,.8))}
+.pass-icon{width:110px;height:110px;object-fit:contain;filter:drop-shadow(3px 4px 0 rgba(7,2,15,.8));animation:hover 3s ease-in-out infinite}

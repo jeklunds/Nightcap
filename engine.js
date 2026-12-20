@@ -107,7 +107,7 @@ window.Engine = (() => {
     }
     return {
       mode,
-      players: players.map((p, i) => ({ name: p.name, culture: p.culture || null, color: p.color || COLORS[i % COLORS.length], score: 0, roundScores: [], st: { right: 0, wrong: 0, streak: 0, best: 0, hard: 0, byType: { classic: 0, order: 0, number: 0, fake: 0 } } })),
+      players: players.map((p, i) => ({ name: p.name, culture: p.culture || null, color: p.color || COLORS[i % COLORS.length], score: 0, roundScores: [], st: { right: 0, wrong: 0, streak: 0, best: 0, hard: 0, byType: { classic: 0, order: 0, number: 0, fake: 0 }, byCult: {} } })),
       rounds: rounds.filter(r => r.qs.length),
       r: 0, i: 0,
       phase: 'roundIntro',
@@ -147,7 +147,7 @@ window.Engine = (() => {
     const pts = correct ? q.d : 0;
     p.score += pts;
     const rs = p.roundScores; while (rs.length <= g.r) rs.push(0); rs[g.r] += pts;
-    if (correct) { p.st.right++; p.st.streak++; p.st.best = Math.max(p.st.best, p.st.streak); p.st.byType[q.type]++; if (q.d === 3) p.st.hard++; }
+    if (correct) { p.st.right++; p.st.streak++; p.st.best = Math.max(p.st.best, p.st.streak); p.st.byType[q.type]++; if (q.d === 3) p.st.hard++; if (q.cult) { p.st.byCult = p.st.byCult || {}; p.st.byCult[q.cult] = (p.st.byCult[q.cult] || 0) + 1; } }
     else { p.st.wrong++; p.st.streak = 0; }
     g.last = { correct, pts, player: turn(g) };
     g.phase = 'result';
@@ -192,7 +192,14 @@ window.Engine = (() => {
       g.players.forEach((p, i) => { const v = fn(p); if (v > m) { m = v; who = [i]; } else if (v === m) who.push(i); });
       return m >= min && who.length === 1 ? who[0] : null;
     };
-    for (const t of TYPES) {
+    if (g.mode === 'clash') {
+      // Culture Clash: expert-pris per kultur istället för frågetyper
+      for (const c of Object.keys(titles.cult || {})) {
+        const w = best(p => (p.st.byCult && p.st.byCult[c]) || 0, 2);
+        if (w != null) res.list.push({ title: titles.cult[c], who: w, key: 'cult:' + c });
+      }
+    }
+    for (const t of g.mode === 'clash' ? [] : TYPES) {
       if (!g.rounds.some(r => r.type === t || r.type === 'mixed')) continue;
       const w = best(p => p.st.byType[t], 1);
       if (w != null) res.list.push({ title: titles[t], who: w, key: t });
