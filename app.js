@@ -107,7 +107,7 @@
   // Märke vid titlar och utmärkelser: tunn ring med fyrspetsig stjärna
   const badge = () => `<span class="badge"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2c.9 5.800 4.200 9.100 10 10-5.800.9-9.100 4.200-10 10-.9-5.800-4.200-9.100-10-10 5.800-.9 9.100-4.200 10-10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
   // Landsikon: egen bild img/land-<kod>.webp om den finns, annars flaggan
-  const cultIcon = (c, cls) => { const fb = `<span class="${cls} fb">${flag(c)}</span>`; return `<img class="${cls}" src="img/land-${c}.webp" alt="" onerror="this.outerHTML=this.dataset.fb" data-fb="${esc(fb)}">`; };
+  const cultIcon = (c, cls) => { const fb = `<span class="${cls} fb">${flag(c)}</span>`; return `<img class="${cls}" src="img/med-${c}.webp" alt="" onerror="if(!this.dataset.l){this.dataset.l=1;this.classList.add('line');this.src='img/land-${c}.webp'}else{this.outerHTML=this.dataset.fb}" data-fb="${esc(fb)}">`; };
   const crown = `<svg class="crown" viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 L2 10 L18 22 L32 2 L46 22 L62 10 L60 40 Z" fill="var(--c)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="28" r="4" fill="var(--a)"/></svg>`;
 
   // ---------- Skärmar ----------
