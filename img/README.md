@@ -1,0 +1,11 @@
+# Bildplatser
+
+Appen ser bra ut utan bilder. Lägg en fil med rätt namn här så dyker den upp. Saknas filen visas inget (eller flaggan).
+
+| Fil | Var | Storlek |
+|---|---|---|
+| `mark.webp` | liten bild ovanför Nightcap på hemskärmen | 256 x 256, genomskinlig |
+| `vinnare.webp` | ovanför resultatlistan på slutskärmen | 512 x 512, genomskinlig |
+| `land-se.webp`, `land-au.webp`, `land-fi.webp`, `land-il.webp`, `land-de.webp`, `land-us.webp`, `land-it.webp` | landsremsan ovanför frågan i Culture Clash, på lämna-över-skärmen och som expertmärke | 512 x 512, genomskinlig |
+
+Bilderna ligger alltid i en egen remsa och täcks aldrig av frågan.

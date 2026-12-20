@@ -5,20 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nightcap</title>
 <meta name="claude:search" content="Nightcap is a party quiz game for 2 to 6 players or two teams who pass one phone around. Players get rounds of regular questions, put-in-order puzzles, guess-the-number and spot-the-fake-fact, with points by difficulty, silly titles, confetti, sound effects and a leaderboard. It has a dark neon arcade look, Swedish and English, add-on question packs and your own questions.">
-<meta name="theme-color" content="#0b0420">
+<meta name="theme-color" content="#0e1319">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee+Inline&family=Chakra+Petch:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/logo.webp">
-<link rel="preload" as="image" href="img/bg-night.webp">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div></div>
+<div id="bg" aria-hidden="true"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<div id="crt" aria-hidden="true"></div>
-<!-- Grov stämpelkant och papperskorn -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
 <main id="app"><p class="loading">Nightcap…</p></main>
 
 <!-- Innehåll: varje paket är en egen fil. Lägg till nya paket här. -->
@@ -33,9 +28,7 @@
 <script src="packs/culture-au.js"></script>
 <script src="packs/culture-fi.js"></script>
 <script src="packs/culture-il.js"></script>
-<script src="packs/culture-de.js"></script>
-<script src="packs/culture-us.js"></script>
-<script src="packs/culture-it.js"></script>
+<!-- Dolda tills vidare (pilot = se, au, fi, il): culture-de.js, culture-us.js, culture-it.js. Lägg tillbaka raderna här och i PILOT i app.js för att visa dem. -->
 <!-- Spelmotor (regler) och gränssnitt -->
 <script src="engine.js"></script>
 <script src="sfx.js"></script>
