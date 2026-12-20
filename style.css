@@ -459,3 +459,7 @@ main{z-index:1}
 body.cc #bg::before{opacity:.95;-webkit-mask-image:none;mask-image:none}
 body.cc #bg::after{background:none}
 body.cc #bg{--bgimg:var(--ccbg)}
+
+/* Kulturikoner på mörka ytor */
+.tl img.badge.cult{border-radius:0;box-shadow:none;object-fit:contain;filter:drop-shadow(2px 3px 0 rgba(7,2,15,.8))}
+.pass-icon{width:110px;height:110px;object-fit:contain;filter:drop-shadow(3px 4px 0 rgba(7,2,15,.8));animation:hover 3s ease-in-out infinite}

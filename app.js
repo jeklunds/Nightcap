@@ -109,6 +109,9 @@
   // Märken till titlarna: vinnaren får kängurun med krona, sist placerad får den sovande koalan
   const BADGES = ['img/badge0.webp', 'img/badge1.webp', 'img/badge2.webp', 'img/badge3.webp', 'img/badge4.webp', 'img/badge5.webp'];
   const badge = (k, alt) => `<img class="badge" src="${BADGES[k % BADGES.length]}" alt="${esc(alt || '')}" width="52" height="52">`;
+  // Kulturikoner (levereras av Joel). Saknas en ikon används en vanlig utmärkelsebricka.
+  const CULT_ICONS = ['fi', 'il', 'au', 'se'];
+  const cultIcon = (c, cls, size) => CULT_ICONS.includes(c) ? `<img class="${cls}" src="img/icon-${c}.webp" alt="" width="${size}" height="${size}">` : '';
   const crown = `<svg class="crown" viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 L2 10 L18 22 L32 2 L46 22 L62 10 L60 40 Z" fill="var(--c)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="28" r="4" fill="var(--a)"/></svg>`;
 
   // ---------- Skärmar ----------
@@ -194,7 +197,8 @@
 
   phases.pass = g => {
     const p = g.players[Engine.turn(g)];
-    return `${hud(g)}<div class="pass" style="color:${p.color}"><div class="phone"></div><p style="color:var(--ink);margin:0;font-size:20px">${L().passTo}</p><div class="who">${esc(p.name)}</div></div>
+    const cq = g.mode === 'clash' ? Engine.currentQ(g, MAP) : null;
+    return `${hud(g)}<div class="pass" style="color:${p.color}">${(cq && cultIcon(cq.cult, 'pass-icon', 110)) || '<div class="phone"></div>'}<p style="color:var(--ink);margin:0;font-size:20px">${L().passTo}</p><div class="who">${esc(p.name)}</div></div>
     <button class="btn" data-act="adv">${L().ready}</button>`;
   };
 
@@ -291,7 +295,7 @@
       <div class="trophy"><img src="img/podium.webp" alt="" width="640" height="480"></div>
       <div class="podium hide">${podOrder.map(p => `<div class="pod ${cls(p)}" style="--pc:${p.color}">${p === st[0] ? crown : ''}<div class="nm">${esc(p.name)}</div><div class="blk">${p.score}</div></div>`).join('')}</div>
       <div class="titlelist">${st.map((p, k) => `<div class="tl" style="animation-delay:${.9 + k * .12}s;--pc:${p.color}">${badge(p.score === st[0].score ? 0 : k === st.length - 1 ? 2 : [1, 4, 3, 5][k % 4])}<span class="t">${esc(aw.titles[p.idx])}<small>${esc(p.name)}, ${st.length > 1 ? L().place(st.filter(o => o.score > p.score).length + 1) + ', ' : ''}${p.score} ${p.score === 1 ? L().pt : L().pts}</small></span></div>`).join('')}</div>
-      ${aw.list.length ? `<p class="lbl" style="margin:6px 0 -6px">${L().awards}</p><div class="titlelist">${aw.list.map((a, k) => { const p = g.players[a.who]; return `<div class="tl" style="animation-delay:${1.3 + k * .12}s;--pc:${p.color}">${badge([3, 4, 5, 1][k % 4])}<span class="t">${esc(a.title)}<small>${esc(p.name)}</small>${a.key.startsWith('cult:') ? `<em class="why">${L().awardWhyCult(awardN(p, a.key), tx(cultures().find(c => c.culture === a.key.slice(5)).name))}</em>` : L().awardWhy[a.key] ? `<em class="why">${L().awardWhy[a.key](awardN(p, a.key))}</em>` : ''}</span></div>`; }).join('')}</div>` : ''}
+      ${aw.list.length ? `<p class="lbl" style="margin:6px 0 -6px">${L().awards}</p><div class="titlelist">${aw.list.map((a, k) => { const p = g.players[a.who]; return `<div class="tl" style="animation-delay:${1.3 + k * .12}s;--pc:${p.color}">${a.key.startsWith('cult:') && cultIcon(a.key.slice(5), 'badge cult', 52) || badge([3, 4, 5, 1][k % 4])}<span class="t">${esc(a.title)}<small>${esc(p.name)}</small>${a.key.startsWith('cult:') ? `<em class="why">${L().awardWhyCult(awardN(p, a.key), tx(cultures().find(c => c.culture === a.key.slice(5)).name))}</em>` : L().awardWhy[a.key] ? `<em class="why">${L().awardWhy[a.key](awardN(p, a.key))}</em>` : ''}</span></div>`; }).join('')}</div>` : ''}
       <div class="row" style="margin-top:8px"><button class="btn ghost" data-act="go" data-arg="home">${L().home}</button><button class="btn c" data-act="again">${L().playAgain}</button></div>`;
   };
 
