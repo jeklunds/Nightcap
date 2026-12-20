@@ -153,14 +153,25 @@ span.pass-icon.fb{display:block;width:auto;height:auto}span.pass-icon.fb .flag{w
 
 /* ---------- Frågan: kritskiva i träram ---------- */
 /* Landsplakett: egen mässingsram ovanför frågan, så att ingenting täcker bilden */
-.band{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:84px;padding:8px 16px;border-radius:10px;
-  background:radial-gradient(120% 140% at 0% 50%,color-mix(in srgb,var(--tone) 22%,transparent),transparent 70%),var(--speck),linear-gradient(180deg,#120a05,#1a1009);background-blend-mode:normal,soft-light,normal;
-  box-shadow:inset 0 3px 10px rgba(0,0,0,.8),0 0 0 2px #080503,0 0 0 4px #b98a38,0 0 0 5px #2a1a06,0 6px 12px rgba(0,0,0,.5)}
+.band{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:96px;margin:0 2px;padding:6px 18px;border:9px solid transparent;border-radius:12px;
+  background:
+    radial-gradient(120% 140% at 0% 50%,color-mix(in srgb,var(--tone) 24%,transparent),transparent 70%) padding-box,
+    var(--speck) padding-box,
+    linear-gradient(180deg,#0f0904,#1a1009) padding-box,
+    radial-gradient(circle 5.5px at 5px calc(100% - 5px),#f7e3a0,#c9a04a 55%,#6d4b14 85%,transparent 90%) border-box,
+    radial-gradient(circle 5.5px at calc(100% - 5px) calc(100% - 5px),#f7e3a0,#c9a04a 55%,#6d4b14 85%,transparent 90%) border-box,
+    linear-gradient(180deg,rgba(255,250,220,.35),transparent 30%,rgba(60,35,5,.35)) border-box,
+    var(--brass) border-box;
+  background-blend-mode:normal,soft-light,normal,normal,normal,normal,normal;
+  box-shadow:inset 0 0 0 1px rgba(60,38,8,.9),inset 0 6px 14px rgba(0,0,0,.85),0 0 0 1px #1c1104,0 7px 0 -1px #2a1a06,0 10px 16px rgba(0,0,0,.55)}
+.band::before,.band::after{content:"";position:absolute;top:-5px;width:11px;height:11px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fff3c4,#d7ad55 45%,#7a561b 85%);box-shadow:0 0 0 1px #2a1a06,0 2px 2px rgba(0,0,0,.6)}
+.band::before{left:-5px}.band::after{right:-5px}
 .band .band-icon{height:78px;width:auto;max-width:50%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7))}
 .band .band-icon.line{height:66px;
   filter:brightness(0) saturate(100%) invert(78%) sepia(38%) saturate(620%) hue-rotate(2deg) brightness(.98) drop-shadow(0 -1px 0 rgba(0,0,0,.9)) drop-shadow(0 1px 0 rgba(255,236,170,.35))}
 .band .band-icon.fb{display:block;height:auto;filter:none}.band .band-icon.fb .flag{display:none}
-.band .who{margin-left:auto;display:flex;align-items:center;gap:10px;font-family:var(--title);font-size:20px;text-shadow:0 2px 0 #000}
+.band .who{margin-left:auto;color:#f1dba0;letter-spacing:.2px;display:flex;align-items:center;gap:10px;font-family:var(--title);font-size:20px;text-shadow:0 -1px 0 #000,0 1px 0 rgba(255,236,170,.25)}
 .qcard{position:relative;display:flex;flex-direction:column;margin:14px 14px 0;padding:22px 20px 24px;border:12px solid transparent;border-radius:6px;
   background:
     linear-gradient(112deg,transparent 38%,rgba(255,255,255,.04) 47%,transparent 58%) padding-box,radial-gradient(70% 55% at 28% 22%,rgba(255,255,255,.07),transparent 70%) padding-box,
@@ -186,6 +197,7 @@ span.pass-icon.fb{display:block;width:auto;height:auto}span.pass-icon.fb .flag{w
 .cattag,.packtag{display:inline-flex;align-items:center;gap:6px}
 .packtag{color:var(--tone)}
 .ic{fill:currentColor;flex:none;width:14px;height:auto}
+img.ic{width:30px;height:30px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
 .qcard .q{order:3;font-family:var(--title);font-size:clamp(23px,6.700vw,28px);line-height:1.2;color:var(--chalk);filter:url(#chalk);text-shadow:0 0 1px rgba(255,255,255,.4)}
 .qcard .serial{display:none}
 .opts{display:grid;gap:10px;margin-top:6px}

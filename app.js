@@ -82,7 +82,7 @@
     lang: ['############', '#..........#', '#..........#', '#..........#', '############', '...##.......', '..##........', '.##.........'],
     misc: ['.....##.....', '.....##.....', '....####....', '############', '.##########.', '..########..', '..########..', '.####..####.', '.##......##.']
   };
-  const catIcon = c => { const g = PIX[c]; if (!g) return ''; const w = 12, h = g.length; return `<svg class="ic" viewBox="0 0 ${w} ${h}" width="${w * 1.5}" height="${h * 1.5}" shape-rendering="crispEdges" aria-hidden="true">${g.map((row, y) => [...row].map((ch, x) => ch === '#' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : '').join('')).join('')}</svg>`; };
+  const catIcon = c => PIX[c] ? `<img class="ic" src="img/cat-${c}.webp" alt="" width="30" height="30" onerror="this.remove()">` : '';
   const star = (cx, cy, r, f) => { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .42 : r; pts.push((cx + rr * Math.cos(a)).toFixed(2) + ',' + (cy + rr * Math.sin(a)).toFixed(2)); } return `<polygon points="${pts.join(' ')}" fill="${f}"/>`; };
   const FLAGS = {
     se: '<rect width="24" height="16" fill="#006AA7"/><rect x="7" width="3.5" height="16" fill="#FECC00"/><rect y="6.25" width="24" height="3.5" fill="#FECC00"/>',
