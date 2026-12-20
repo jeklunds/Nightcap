@@ -1,0 +1,61 @@
+// Nightcap: fungerar offline. Ändra VERSION när filer ändras så uppdateras cachen.
+const VERSION='nightcap-v1';
+const FILES=[
+ "./",
+ "index.html",
+ "style.css",
+ "manifest.webmanifest",
+ "i18n.js",
+ "packs/base.js",
+ "packs/base-world.js",
+ "packs/base-science.js",
+ "packs/base-culture.js",
+ "packs/base-more.js",
+ "packs/oceanic.js",
+ "packs/culture-se.js",
+ "packs/culture-au.js",
+ "packs/culture-fi.js",
+ "packs/culture-il.js",
+ "engine.js",
+ "sfx.js",
+ "app.js",
+ "img/cat-film.webp",
+ "img/cat-food.webp",
+ "img/cat-geo.webp",
+ "img/cat-hist.webp",
+ "img/cat-lang.webp",
+ "img/cat-misc.webp",
+ "img/cat-music.webp",
+ "img/cat-nat.webp",
+ "img/cat-sci.webp",
+ "img/cat-sport.webp",
+ "img/cat-tech.webp",
+ "img/cat-trophy.webp",
+ "img/land-au.webp",
+ "img/land-fi.webp",
+ "img/land-il.webp",
+ "img/land-se.webp",
+ "img/mark.webp",
+ "img/med-au.webp",
+ "img/med-fi.webp",
+ "img/med-il.webp",
+ "img/med-se.webp",
+ "img/tex-brass.webp",
+ "img/tex-leather.webp",
+ "img/tex-slate.webp",
+ "img/tex-wood.webp",
+ "img/vinnare.webp",
+ "fonts/atkinson-400.ttf",
+ "fonts/atkinson-400i.ttf",
+ "fonts/atkinson-700.ttf",
+ "fonts/young-serif.ttf",
+ "icons/icon-192.png",
+ "icons/icon-512.png",
+ "icons/icon-maskable.png"
+];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||fetch(e.request).then(r=>{if(r.ok&&new URL(e.request.url).origin===location.origin){const cp=r.clone();caches.open(VERSION).then(c=>c.put(e.request,cp))}return r}).catch(()=>caches.match('index.html'))));
+});
