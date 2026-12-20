@@ -2,7 +2,7 @@
 // Kan återanvändas senare (t.ex. för en version med flera telefoner).
 window.Engine = (() => {
   const TYPES = ['classic', 'order', 'number', 'fake'];
-  const COLORS = ['#ff2bd6', '#22e4ff', '#ffe14d', '#7dff6b', '#ff8a3d', '#b88cff'];
+  const COLORS = ['#d3a24d', '#7fb394', '#7f9bd0', '#cf8a86', '#aa9ad8', '#6fb3a8'];
 
   const text = (t, lang) => t == null ? '' : Array.isArray(t) ? (lang === 'en' ? (t[1] || t[0]) : t[0]) : String(t);
 

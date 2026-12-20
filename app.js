@@ -31,23 +31,24 @@
   // ---------- Paket och frågor ----------
   const customPack = () => ({ id: 'custom', name: [I18N.sv.myPack, I18N.en.myPack], desc: [I18N.sv.myPackDesc, I18N.en.myPackDesc], questions: store.get('custom', []) });
   const allPacks = () => (window.QUIZ_PACKS || []).filter(p => !p.culture).concat([customPack()]);
-  const cultures = () => (window.QUIZ_PACKS || []).filter(p => p.culture);
+  // Pilot: bara dessa länder kan väljas. Övriga landspaket (de, us, it) ligger kvar i repot men är dolda tills de behövs.
+  const PILOT = ['se', 'au', 'fi', 'il'];
+  const cultures = () => (window.QUIZ_PACKS || []).filter(p => p.culture && PILOT.includes(p.culture));
   let MAP = {};
   const rebuild = () => { MAP = Engine.pool(allPacks().concat(cultures()), Object.assign({}, settings.packs, ...cultures().map(p => ({ [p.id]: true })))); };
   const packById = id => allPacks().concat(cultures()).find(p => p.id === id);
 
   // Culture Clash har eget, neutralt utseende: paketteman (t.ex. Oceanic) hör bara hemma i de vanliga lägena
   const neutral = () => (S.game && S.game.mode === 'clash' && S.screen === 'game') || (S.screen === 'setup' && S.setup.mode === 'clash');
+  // Lugn stil: alla spel delar samma utseende. Land och paket ger bara en mjuk ton (--tone) i en gradient överst.
+  const TONE = { se: '#e0c36a', au: '#6fb3a8', fi: '#8db3dc', il: '#aab9e8', de: '#cf8a86', us: '#7f96d6', it: '#7fb394', oceanic: '#6fb3b0' };
   function applyTheme() {
     const p = neutral() ? (clashPack() || null) : (window.QUIZ_PACKS || []).find(p => p.id === settings.theme && p.theme && settings.packs[p.id]);
     const r = document.documentElement.style;
-    const keys = { bg: '--bg', bg2: '--bg2', ink: '--ink', a: '--a', b: '--b', c: '--c', grid: '--grid' };
-    for (const k in keys) r.removeProperty(keys[k]);
-    if (p) for (const k in keys) if (p.theme[k]) r.setProperty(keys[k], p.theme[k]);
-    document.body.className = (p && p.theme.style ? p.theme.style : '') + (p && p.culture ? ' cc' : '');
-    if (p && p.culture) r.setProperty('--ccbg', `url(img/bg-${p.culture}.webp)`); else r.removeProperty('--ccbg');
+    const t = p && (TONE[p.culture] || TONE[p.id]);
+    if (t) r.setProperty('--tone', t); else r.removeProperty('--tone');
+    document.body.className = p && p.culture ? 'cc' : p ? 'tinted' : '';
     document.documentElement.lang = settings.lang;
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = p ? p.theme.bg : '#0b0420';
   }
   // Culture Clash: varje fråga får sin kulturs färger (flaggan som tema)
   const clashPack = () => { const g = S.game; if (!g || g.mode !== 'clash' || S.screen !== 'game' || !g.rounds[g.r]) return null; const q = Engine.currentQ(g, MAP); const pk = q && packById(q.pack); return pk && pk.culture ? pk : null; };
@@ -81,7 +82,7 @@
     lang: ['############', '#..........#', '#..........#', '#..........#', '############', '...##.......', '..##........', '.##.........'],
     misc: ['.....##.....', '.....##.....', '....####....', '############', '.##########.', '..########..', '..########..', '.####..####.', '.##......##.']
   };
-  const catIcon = c => { const g = PIX[c]; if (!g) return ''; const w = 12, h = g.length; return `<svg class="ic" viewBox="0 0 ${w} ${h}" width="${w * 1.5}" height="${h * 1.5}" shape-rendering="crispEdges" aria-hidden="true">${g.map((row, y) => [...row].map((ch, x) => ch === '#' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : '').join('')).join('')}</svg>`; };
+  const catIcon = c => PIX[c] ? `<img class="ic" src="img/cat-${c}.webp" alt="" width="30" height="30" onerror="this.remove()">` : '';
   const star = (cx, cy, r, f) => { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .42 : r; pts.push((cx + rr * Math.cos(a)).toFixed(2) + ',' + (cy + rr * Math.sin(a)).toFixed(2)); } return `<polygon points="${pts.join(' ')}" fill="${f}"/>`; };
   const FLAGS = {
     se: '<rect width="24" height="16" fill="#006AA7"/><rect x="7" width="3.5" height="16" fill="#FECC00"/><rect y="6.25" width="24" height="3.5" fill="#FECC00"/>',
@@ -100,18 +101,13 @@
   const muteBtn = () => `<button class="btn ghost icon mute" data-act="sound" aria-label="${settings.sound ? L().soundOff : L().soundOn}" aria-pressed="${!settings.sound}">${SPK(settings.sound)}</button>`;
   const backBtn = (to = 'home') => `<button class="btn ghost icon" data-act="go" data-arg="${to}" aria-label="${L().back}">&#8592;</button>`;
   const diff = d => `<span class="diff" aria-label="${d} ${L().points}">${[1, 2, 3].map(k => `<b class="${k <= d ? 'on' : ''}"></b>`).join('')}<span>&nbsp;${d} ${d === 1 ? L().pt : L().pts}</span></span>`;
-  const GLYPH = { classic: '?', order: '123', number: '#', fake: '!?', mixed: '%' };
-  const typeIconSvg = t => `<div style="position:relative;width:120px;height:120px;margin:0 auto">
-    <svg class="typeicon" viewBox="0 0 120 120" width="120" height="120" style="position:absolute;inset:0"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--b)" stroke-width="6" stroke-dasharray="18 12" style="filter:drop-shadow(0 0 8px var(--b))"/></svg>
-    <div style="position:absolute;inset:0;display:grid;place-items:center;font-family:var(--title);font-size:${GLYPH[t].length > 2 ? 30 : 46}px;color:var(--a);text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 18px color-mix(in srgb,var(--a) 45%,transparent)">${GLYPH[t]}</div></div>`;
-  const TYPE_IMG = { classic: 'img/type0.webp', order: 'img/type1.webp', number: 'img/type2.webp', fake: 'img/type3.webp' };
-  const typeIcon = t => TYPE_IMG[t] ? `<img class="typeimg" src="${TYPE_IMG[t]}" alt="" width="140" height="140">` : typeIconSvg(t);
-  // Märken till titlarna: vinnaren får kängurun med krona, sist placerad får den sovande koalan
-  const BADGES = ['img/badge0.webp', 'img/badge1.webp', 'img/badge2.webp', 'img/badge3.webp', 'img/badge4.webp', 'img/badge5.webp'];
-  const badge = (k, alt) => `<img class="badge" src="${BADGES[k % BADGES.length]}" alt="${esc(alt || '')}" width="52" height="52">`;
-  // Kulturikoner (levereras av Joel). Saknas en ikon används en vanlig utmärkelsebricka.
-  const CULT_ICONS = ['fi', 'il', 'au', 'se'];
-  const cultIcon = (c, cls, size) => CULT_ICONS.includes(c) ? `<img class="${cls}" src="img/icon-${c}.webp" alt="" width="${size}" height="${size}">` : '';
+  const GLYPH = { classic: '?', order: '1 2 3', number: '#', fake: '!?', mixed: '%' };
+  // Rundans symbol: tunn ring med tecken.
+  const typeIcon = t => `<div class="glyph" data-t="${t}"><span>${GLYPH[t]}</span></div>`;
+  // Märke vid titlar och utmärkelser: tunn ring med fyrspetsig stjärna
+  const badge = () => `<span class="badge"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2c.9 5.800 4.200 9.100 10 10-5.800.9-9.100 4.200-10 10-.9-5.800-4.200-9.100-10-10 5.800-.9 9.100-4.200 10-10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
+  // Landsikon: egen bild img/land-<kod>.webp om den finns, annars flaggan
+  const cultIcon = (c, cls) => { const fb = `<span class="${cls} fb">${flag(c)}</span>`; return `<img class="${cls}" src="img/med-${c}.webp" alt="" onerror="if(!this.dataset.l){this.dataset.l=1;this.classList.add('line');this.src='img/land-${c}.webp'}else{this.outerHTML=this.dataset.fb}" data-fb="${esc(fb)}">`; };
   const crown = `<svg class="crown" viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 L2 10 L18 22 L32 2 L46 22 L62 10 L60 40 Z" fill="var(--c)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="28" r="4" fill="var(--a)"/></svg>`;
 
   // ---------- Skärmar ----------
@@ -120,14 +116,26 @@
   screens.home = () => {
     const tp = themePack();
     return `<div class="top"><span class="sp"></span>${muteBtn()}${langSw()}</div>
-    <div class="logo"><h1><img src="img/logo.webp" alt="Nightcap" width="820" height="262"></h1><p>${L().tagline}</p>${tp ? `<span class="packtag">${tx(tp.name)}</span>` : ''}</div>
+    <div class="logo"><svg class="candle" viewBox="0 0 90 140" width="86" height="134" aria-hidden="true"><defs>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffc766" stop-opacity=".55"/><stop offset="1" stop-color="#ffc766" stop-opacity="0"/></radialGradient>
+<linearGradient id="wax" x1="0" x2="1"><stop offset="0" stop-color="#b9a47c"/><stop offset=".35" stop-color="#efe2c2"/><stop offset=".7" stop-color="#d8c79f"/><stop offset="1" stop-color="#9c8a65"/></linearGradient>
+<linearGradient id="brs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2d78f"/><stop offset=".45" stop-color="#c9993f"/><stop offset=".6" stop-color="#8a6320"/><stop offset="1" stop-color="#d9b25f"/></linearGradient>
+<radialGradient id="fl" cx="50%" cy="72%" r="62%"><stop offset="0" stop-color="#fff6d0"/><stop offset=".35" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff8a1e"/></radialGradient></defs>
+<circle class="halo" cx="45" cy="36" r="40" fill="url(#glow)"/>
+<path d="M17 126c0-6 12-9 28-9s28 3 28 9c0 5-12 8-28 8s-28-3-28-8Z" fill="#2a1a06"/>
+<path d="M15 120c0-6 13-10 30-10s30 4 30 10c0 6-13 10-30 10s-30-4-30-10Z" fill="url(#brs)" stroke="#3a2608" stroke-width="1.5"/>
+<ellipse cx="45" cy="117" rx="22" ry="5" fill="#3a2608" opacity=".55"/>
+<path d="M30 112V52c0-3 7-5 15-5s15 2 15 5v60c0 4-7 6-15 6s-15-2-15-6Z" fill="url(#wax)" stroke="#5c4a2c" stroke-width="1.2"/>
+<ellipse cx="45" cy="51" rx="14" ry="4.500" fill="#f6ebcf" stroke="#8a7650" stroke-width="1"/>
+<path d="M36 52c0 9 1 13 3 13s2-5 2-9" fill="#efe2c2" stroke="#8a7650" stroke-width=".8"/>
+<path d="M45 51V43" stroke="#2b1a10" stroke-width="2" stroke-linecap="round"/>
+<g class="flame"><path d="M45 14c5 8 11 14 11 23 0 7-5 11-11 11s-11-4-11-11c0-6 3-9 6-13 1 3 2 4 4 5-1-5-1-10 1-15Z" fill="url(#fl)"/><path d="M45 30c3 5 6 8 6 13 0 4-3 6-6 6s-6-2-6-6c0-4 3-6 6-13Z" fill="#fff3c4" opacity=".9"/></g></svg><h1>Nightcap</h1><p>${L().tagline}</p>${tp ? `<span class="packtag">${tx(tp.name)}</span>` : ''}</div>
     <div class="menu">
       ${store.get('game', null) ? `<button class="btn okb" data-act="resume"><span class="stack">${L().resume}<small>${esc(store.get('game').players.map(p => p.name + ' ' + p.score).join(', '))}</small></span><span aria-hidden="true">&#8635;</span></button>` : ''}
-      <button class="btn" data-act="setup" data-arg="evening"><span class="stack">${L().evening}<small>${L().eveningSub}</small></span><span aria-hidden="true">&#9654;</span></button>
-      <button class="btn b" data-act="setup" data-arg="quick"><span class="stack">${L().quick}<small>${L().quickSub}</small></span><span aria-hidden="true">&#9889;</span></button>
-      ${cultures().length ? `<button class="btn c" data-act="setup" data-arg="clash"><span class="stack">${L().clash}<small>${L().clashSub}</small></span><span aria-hidden="true">&#9876;</span></button>` : ''}
-      <button class="btn ghost" data-act="go" data-arg="stats">${L().stats}</button>
-      <div class="row"><button class="btn ghost" data-act="go" data-arg="custom">${L().custom}</button><button class="btn ghost" data-act="go" data-arg="settings">${L().settings}</button></div>
+      <button class="btn" data-act="setup" data-arg="evening"><span class="stack">${L().evening}<small>${L().eveningSub}</small></span></button>
+      <button class="btn b" data-act="setup" data-arg="quick"><span class="stack">${L().quick}<small>${L().quickSub}</small></span></button>
+      ${cultures().length ? `<button class="btn t" data-act="setup" data-arg="clash"><span class="stack">${L().clash}<small>${L().clashSub}</small></span></button>` : ''}
+      <div class="row"><button class="btn ghost" data-act="go" data-arg="stats">${L().stats}</button><button class="btn ghost" data-act="go" data-arg="custom">${L().custom}</button><button class="btn ghost" data-act="go" data-arg="settings">${L().settings}</button></div>
     </div>`;
   };
 
@@ -135,6 +143,7 @@
     const s = S.setup;
     const clash = s.mode === 'clash';
     if (!s.cults) s.cults = []; if (!s.tcults) s.tcults = [];
+    s.cults = s.cults.map(c => PILOT.includes(c) ? c : ''); s.tcults = s.tcults.map(c => PILOT.includes(c) ? c : '');
     const cultSel = (i, team) => clash ? `<span class="flagbox">${flag((team ? s.tcults : s.cults)[i])}</span><select class="cult" data-inp="${team ? 'tcult' : 'cult'}" data-i="${i}" aria-label="${L().homeCult}">${[''].concat(cultures().map(p => p.culture)).map(c => `<option value="${c}" ${((team ? s.tcults : s.cults)[i] || '') === c ? 'selected' : ''}>${c ? tx(cultures().find(p => p.culture === c).name) : L().noCult}</option>`).join('')}</select>` : '';
     const list = s.team
       ? s.teams.map((n, i) => `<div class="prow"><span class="dot" style="color:${Engine.COLORS[i]}"></span><input type="text" id="team${i}" data-inp="team" data-i="${i}" value="${esc(n)}" placeholder="${i ? L().teamB : L().teamA}" maxlength="18" autocomplete="off">${cultSel(i, 1)}</div>`).join('')
@@ -147,7 +156,7 @@
       <p class="hint">${clash ? L().clashHint : s.team ? '' : L().soloHint}</p>
     </div>
     <p class="err" role="alert">${esc(S.err)}</p>
-    <button class="btn c" data-act="start" style="margin-top:auto">${L().start}</button>`;
+    <button class="btn" data-act="start" style="margin-top:auto">${L().start}</button>`;
   };
 
   screens.settings = () => {
@@ -161,7 +170,7 @@
     <div class="card"><p class="lbl">${L().packs}</p>
       ${allPacks().map(p => `<label class="toggle"><span class="txt">${tx(p.name)}${p.theme ? `<span class="sw">${['a', 'b', 'c'].map(k => `<i style="background:${p.theme[k]}"></i>`).join('')}</span>` : ''}<small>${tx(p.desc)} · ${counts[p.id]} ${L().qcount}</small></span><input type="checkbox" data-act="pack" data-arg="${p.id}" ${settings.packs[p.id] ? 'checked' : ''}></label>`).join('')}
     </div>
-    ${themed.length ? `<div class="card"><p class="lbl">${L().themeFrom}</p><div class="seg"><button data-act="theme" data-arg="base" class="${themePack() ? '' : 'on'}">Neon</button>${themed.map(p => `<button data-act="theme" data-arg="${p.id}" class="${settings.theme === p.id ? 'on' : ''}">${tx(p.name)}</button>`).join('')}</div></div>` : ''}
+    ${themed.length ? `<div class="card"><p class="lbl">${L().themeFrom}</p><div class="seg"><button data-act="theme" data-arg="base" class="${themePack() ? '' : 'on'}">Nightcap</button>${themed.map(p => `<button data-act="theme" data-arg="${p.id}" class="${settings.theme === p.id ? 'on' : ''}">${tx(p.name)}</button>`).join('')}</div></div>` : ''}
     <div class="card"><p class="lbl">${L().qtypes}</p>
       ${Engine.TYPES.map(t => `<label class="toggle"><span class="txt">${L().types[t]}<small>${byType[t]} ${L().qcount}</small></span><input type="checkbox" data-act="qtype" data-arg="${t}" ${settings.types[t] ? 'checked' : ''}></label>`).join('')}
     </div>
@@ -192,13 +201,13 @@
   phases.roundIntro = g => {
     const t = Engine.round(g).type;
     return `${hud(g)}<div class="intro"><div class="rn">${L().round} ${g.r + 1} ${L().of} ${g.rounds.length}</div>${typeIcon(t)}<h2>${g.mode === 'clash' ? L().clash : L().types[t]}</h2><p>${g.mode === 'clash' ? L().clashHelp : L().typeHelp[t]}</p></div>
-    <button class="btn c" data-act="adv">${L().letsGo}</button>`;
+    <button class="btn" data-act="adv">${L().letsGo}</button>`;
   };
 
   phases.pass = g => {
     const p = g.players[Engine.turn(g)];
     const cq = g.mode === 'clash' ? Engine.currentQ(g, MAP) : null;
-    return `${hud(g)}<div class="pass" style="color:${p.color}">${(cq && cultIcon(cq.cult, 'pass-icon', 110)) || '<div class="phone"></div>'}<p style="color:var(--ink);margin:0;font-size:20px">${L().passTo}</p><div class="who">${esc(p.name)}</div></div>
+    return `${hud(g)}<div class="pass" style="color:${p.color}">${(cq && cq.cult && cultIcon(cq.cult, 'pass-icon')) || '<div class="phone"></div>'}<p style="color:var(--ink);margin:0;font-size:20px">${L().passTo}</p><div class="who">${esc(p.name)}</div></div>
     <button class="btn" data-act="adv">${L().ready}</button>`;
   };
 
@@ -206,8 +215,9 @@
     const p = g.players[Engine.turn(g)];
     const pk = packById(q.pack);
     const qtext = q.type === 'fake' ? (q.q ? tx(q.q) : L().pickFake) : tx(q.q);
-    return `<div class="qcard${g.mode === 'clash' ? ' cc' : ''}"><div class="meta"><span class="player" style="--pc:${p.color}">${esc(p.name)}</span>${diff(q.d)}</div>
-      <p class="q">${qtext}</p><span class="serial" aria-hidden="true">No ${String(g.r + 1)}-${String(g.i + 1).padStart(2, '0')}</span>${(pk && pk.id !== 'base') || q.c ? `<div class="tags">${q.c && L().cats[q.c] ? `<span class="cattag">${catIcon(q.c)}${L().cats[q.c]}</span>` : ''}${pk && pk.id !== 'base' ? `<span class="packtag">${pk.culture ? flag(pk.culture) : ''}${tx(pk.name)}</span>` : ''}</div>` : ''}</div>`;
+    const band = pk && pk.culture ? `<div class="band">${cultIcon(pk.culture, 'band-icon')}<span class="who">${flag(pk.culture)}<b>${tx(pk.name)}</b></span></div>` : '';
+    return `${band}<div class="qcard${g.mode === 'clash' ? ' cc' : ''}"><div class="meta"><span class="player" style="--pc:${p.color}">${esc(p.name)}</span>${diff(q.d)}</div>
+      <p class="q">${qtext}</p><span class="serial" aria-hidden="true">No ${String(g.r + 1)}-${String(g.i + 1).padStart(2, '0')}</span>${(pk && pk.id !== 'base') || q.c ? `<div class="tags">${q.c && L().cats[q.c] ? `<span class="cattag">${catIcon(q.c)}${L().cats[q.c]}</span>` : ''}${pk && pk.id !== 'base' && !pk.culture ? `<span class="packtag">${pk.culture ? flag(pk.culture) : ''}${tx(pk.name)}</span>` : ''}</div>` : ''}</div>`;
   }
 
   phases.question = g => {
@@ -224,7 +234,7 @@
         const pos = v.picked.indexOf(ix);
         return `<button class="opt ${pos >= 0 ? 'picked' : ''}" data-act="ord" data-arg="${ix}"><span class="k">${pos >= 0 ? pos + 1 : ''}</span><span>${tx(q.items[ix].x)}</span></button>`;
       }).join('')}</div>
-      <div class="row"><button class="btn ghost" data-act="ordUndo" ${v.picked.length ? '' : 'disabled'}>${L().undo}</button><button class="btn c" data-act="ordCheck" ${all ? '' : 'disabled'}>${L().check}</button></div>`;
+      <div class="row"><button class="btn ghost" data-act="ordUndo" ${v.picked.length ? '' : 'disabled'}>${L().undo}</button><button class="btn" data-act="ordCheck" ${all ? '' : 'disabled'}>${L().check}</button></div>`;
     } else if (q.type === 'number') {
       const unit = tx(q.unit);
       if (!v.revealed) {
@@ -279,7 +289,7 @@
     return `<div class="top"><span class="sp"></span>${muteBtn()}${langSw(1)}</div><div class="intro" style="flex:none;margin-top:1vh"><div class="rn">${L().standings} ${L().afterRound} ${g.r + 1}</div>
       <h2 style="font-size:clamp(30px,9vw,44px)">${st.length === 1 ? `${st[0].score} ${st[0].score === 1 ? L().pt : L().pts}` : tie ? L().tie : `${esc(st[0].name)} ${L().leader}!`}</h2></div>
       ${board(g, true)}
-      <button class="btn c" data-act="adv" style="margin-top:auto">${L().nextRound}</button>`;
+      <button class="btn" data-act="adv" style="margin-top:auto">${L().nextRound}</button>`;
   };
 
   const awardN = (p, k) => k.startsWith('cult:') ? ((p.st.byCult || {})[k.slice(5)] || 0) : k === 'streak' ? p.st.best : k === 'hard' ? p.st.hard : k === 'oops' ? p.st.wrong : p.st.byType[k];
@@ -292,11 +302,11 @@
     const cls = p => p === st[0] ? 'p1' : p === st[1] ? 'p2' : 'p3';
     return `<div class="top"><span class="sp"></span>${muteBtn()}${langSw(1)}</div><div class="intro" style="flex:none"><div class="rn">${st.length === 1 ? L().yourScore : tie ? L().tie : L().winner}</div>
       <h2>${esc(st[0].name)}</h2><p style="color:var(--b);font-family:var(--title);font-size:20px">${esc(aw.titles[st[0].idx])}</p></div>
-      <div class="trophy"><img src="img/podium.webp" alt="" width="640" height="480"></div>
+      <div class="trophy"><img src="img/vinnare.webp" alt="" width="200" height="200" onerror="this.remove()"></div>
       <div class="podium hide">${podOrder.map(p => `<div class="pod ${cls(p)}" style="--pc:${p.color}">${p === st[0] ? crown : ''}<div class="nm">${esc(p.name)}</div><div class="blk">${p.score}</div></div>`).join('')}</div>
       <div class="titlelist">${st.map((p, k) => `<div class="tl" style="animation-delay:${.9 + k * .12}s;--pc:${p.color}">${badge(p.score === st[0].score ? 0 : k === st.length - 1 ? 2 : [1, 4, 3, 5][k % 4])}<span class="t">${esc(aw.titles[p.idx])}<small>${esc(p.name)}, ${st.length > 1 ? L().place(st.filter(o => o.score > p.score).length + 1) + ', ' : ''}${p.score} ${p.score === 1 ? L().pt : L().pts}</small></span></div>`).join('')}</div>
-      ${aw.list.length ? `<p class="lbl" style="margin:6px 0 -6px">${L().awards}</p><div class="titlelist">${aw.list.map((a, k) => { const p = g.players[a.who]; return `<div class="tl" style="animation-delay:${1.3 + k * .12}s;--pc:${p.color}">${a.key.startsWith('cult:') && cultIcon(a.key.slice(5), 'badge cult', 52) || badge([3, 4, 5, 1][k % 4])}<span class="t">${esc(a.title)}<small>${esc(p.name)}</small>${a.key.startsWith('cult:') ? `<em class="why">${L().awardWhyCult(awardN(p, a.key), tx(cultures().find(c => c.culture === a.key.slice(5)).name))}</em>` : L().awardWhy[a.key] ? `<em class="why">${L().awardWhy[a.key](awardN(p, a.key))}</em>` : ''}</span></div>`; }).join('')}</div>` : ''}
-      <div class="row" style="margin-top:8px"><button class="btn ghost" data-act="go" data-arg="home">${L().home}</button><button class="btn c" data-act="again">${L().playAgain}</button></div>`;
+      ${aw.list.length ? `<p class="lbl" style="margin:6px 0 -6px">${L().awards}</p><div class="titlelist">${aw.list.map((a, k) => { const p = g.players[a.who]; return `<div class="tl" style="animation-delay:${1.3 + k * .12}s;--pc:${p.color}">${a.key.startsWith('cult:') && cultIcon(a.key.slice(5), 'badge cult') || badge([3, 4, 5, 1][k % 4])}<span class="t">${esc(a.title)}<small>${esc(p.name)}</small>${a.key.startsWith('cult:') ? `<em class="why">${L().awardWhyCult(awardN(p, a.key), tx(cultures().find(c => c.culture === a.key.slice(5)).name))}</em>` : L().awardWhy[a.key] ? `<em class="why">${L().awardWhy[a.key](awardN(p, a.key))}</em>` : ''}</span></div>`; }).join('')}</div>` : ''}
+      <div class="row" style="margin-top:8px"><button class="btn ghost" data-act="go" data-arg="home">${L().home}</button><button class="btn" data-act="again">${L().playAgain}</button></div>`;
   };
 
   // ----- Egna frågor -----
@@ -343,11 +353,11 @@
         ${fld('fun', L().funFact, { area: 1 })}
       </div>
       <p class="err" role="alert">${esc(S.err)}</p>
-      <div class="row"><button class="btn ghost" data-act="editCancel">${L().cancel}</button><button class="btn c" data-act="editSave">${L().save}</button></div>`;
+      <div class="row"><button class="btn ghost" data-act="editCancel">${L().cancel}</button><button class="btn" data-act="editSave">${L().save}</button></div>`;
     }
     return `<div class="top">${backBtn()}<h2 class="sp" style="font-size:24px">${L().custom}</h2></div>
     <p style="margin:0;opacity:.85">${L().customIntro}</p>
-    <button class="btn c" data-act="editNew">+ ${L().newQ}</button>
+    <button class="btn" data-act="editNew">+ ${L().newQ}</button>
     <div class="clist">${list.length ? list.map((q, i) => `<div class="citem"><span class="tx">${esc(sv(q.q) || sv(q.f))}<small>${L().types[q.type]}, ${q.d} ${q.d === 1 ? L().pt : L().pts}</small></span><button class="btn ghost" style="width:auto" data-act="editOpen" data-arg="${i}">${L().edit}</button><button class="btn ghost icon" data-act="editDel" data-arg="${i}" aria-label="${L().del}">&times;</button></div>`).join('') : `<p class="center" style="opacity:.7">${L().noCustom}</p>`}</div>
     <div class="row"><button class="btn ghost" data-act="exportQ" ${list.length ? '' : 'disabled'}>${L().exportBtn}</button><button class="btn ghost" data-act="importToggle">${L().importBtn}</button></div>
     ${S.exportText ? `<textarea id="exportBox" readonly>${esc(S.exportText)}</textarea>` : ''}
@@ -428,10 +438,10 @@
     // Konfetti
     const g = S.game;
     if (S.screen === 'game' && g) {
-      if (g.phase === 'result' && g.last && g.last.correct && !g.last.fx) { g.last.fx = 1; confetti(110); burst(.7); }
+      if (g.phase === 'result' && g.last && g.last.correct && !g.last.fx) { g.last.fx = 1; confetti(12); }
       if (g.phase === 'result' && g.last && !g.last.correct && !g.last.fx) { g.last.fx = 1; try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} }
       if (g.phase === 'final') recordGame(g);
-      if (g.phase === 'final' && !g.fx) { g.fx = 1; confetti(260); burst(1.15); setTimeout(() => { if (S.screen === 'game') confetti(180); }, 900); }
+      if (g.phase === 'final' && !g.fx) { g.fx = 1; confetti(40); }
     }
   }
 
@@ -457,10 +467,10 @@
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const cs = getComputedStyle(document.documentElement);
-    const cols = ['--a', '--b', '--c', '--ok'].map(k => cs.getPropertyValue(k).trim()).concat(['#ffffff']);
+    const cols = ['#d3a24d', '#e8c27a', '#f1dfb8', '#b98a3a'];
     for (let i = 0; i < n; i++) {
       const side = i % 2;
-      parts.push({ x: side ? innerWidth + 10 : -10, y: innerHeight * (.55 + Math.random() * .3), vx: (side ? -1 : 1) * (4 + Math.random() * 9), vy: -(9 + Math.random() * 11), r: Math.random() * 6.28, vr: (Math.random() - .5) * .4, w: 7 + Math.random() * 7, h: 4 + Math.random() * 6, c: rnd(cols), life: 0 });
+      parts.push({ x: side ? innerWidth + 10 : -10, y: innerHeight * (.55 + Math.random() * .3), vx: (side ? -1 : 1) * (4 + Math.random() * 9), vy: -(9 + Math.random() * 11), r: Math.random() * 6.28, vr: (Math.random() - .5) * .4, w: 4, h: 2 + Math.random() * 3, c: rnd(cols), life: 0 });
     }
     if (!running) { running = true; requestAnimationFrame(tick); }
   }
@@ -470,18 +480,9 @@
     parts = parts.filter(p => p.y < innerHeight + 40 && p.life < 260);
     for (const p of parts) {
       p.life++; p.vy += .32; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, Math.abs(Math.cos(p.life / 6)) * p.h + 1); cx.restore();
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.globalAlpha = Math.max(0, 1 - p.life / 260); cx.beginPath(); cx.arc(0, 0, 1.5 + p.h / 3, 0, 6.3); cx.fill(); cx.restore();
     }
     if (parts.length) requestAnimationFrame(tick); else { running = false; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); }
-  }
-
-  // Konfettibilden som en blixtsnabb explosion bakom innehållet
-  function burst(scale) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const b = document.createElement('img');
-    b.src = 'img/confetti.webp'; b.alt = ''; b.className = 'burst'; b.style.setProperty('--s', scale);
-    document.body.appendChild(b);
-    setTimeout(() => b.remove(), 1700);
   }
 
   let toastT;
@@ -521,7 +522,7 @@
   const acts = {
     go(to) { parts = []; if (S.screen === 'game') leaveHash(); S.screen = to; S.err = ''; S.edit = null; S.exportText = ''; S.importOpen = false; render(); },
     lang(l) { settings.lang = l; saveSettings(); if (S.game && S.game.awards) S.game.awards = null; render(); },
-    setup(mode) { if (mode === 'clash') cultures().forEach(c => { const i = new Image(); i.src = `img/bg-${c.culture}.webp`; }); S.setup.mode = mode; S.screen = 'setup'; S.err = ''; render(); },
+    setup(mode) { S.setup.mode = mode; S.screen = 'setup'; S.err = ''; render(); },
     team(v) { S.setup.team = v === '1'; S.err = ''; render(); },
     addPlayer() { if (S.setup.names.length < 6) S.setup.names.push(''); render(); const i = document.getElementById('pl' + (S.setup.names.length - 1)); if (i) i.focus(); },
     rmPlayer(i) { S.setup.names.splice(+i, 1); if (S.setup.cults) S.setup.cults.splice(+i, 1); render(); },
@@ -640,7 +641,6 @@
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => JSON.parse(JSON.stringify({ S: Object.assign({}, S, { modal: null, exportText: '' }) })));
   Sfx.set(settings.sound);
-  setTimeout(() => ['type0', 'type1', 'type2', 'type3', 'podium', 'confetti', 'badge0', 'badge1', 'badge2', 'badge3', 'badge4', 'badge5', 'bg-oceanic'].forEach(n => { const i = new Image(); i.src = 'img/' + n + '.webp'; }), 1500);
   function boot(d) {
     if (d && d.S && d.S.screen) S = Object.assign(S, d.S);
     rebuild();

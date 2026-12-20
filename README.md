@@ -49,7 +49,7 @@ The repository includes an empty `.nojekyll` file so that GitHub Pages serves th
 | `sfx.js` | Sound effects made with Web Audio. There are no audio files. |
 | `style.css` | The look: an 80s arcade style with a CRT screen, paper ticket question cards and enamel buttons. |
 | `packs/` | Question content. See below. |
-| `img/` | Logo, backgrounds, question type icons, podium and award badges (WebP). |
+| `img/` | Optional images (see `img/README.md`): home mark, winner picture, per-country icons. The app looks complete without them. |
 
 ## Adding questions
 
