@@ -16,19 +16,8 @@ body{margin:0;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-family:var(--title),Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
 
-/* Bakgrund: glödande blobbar + perspektivgolv */
+/* Bakgrund: bilden img/bg-*.webp bär stilen (se #bg::before) */
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%)}
-.blob{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(70px);opacity:.35;animation:float 18s ease-in-out infinite alternate}
-.b1{background:var(--a);left:-25vmax;top:-20vmax}
-.b2{background:var(--b);right:-25vmax;top:20vh;animation-delay:-6s}
-.b3{background:var(--c);left:20vw;bottom:-40vmax;opacity:.18;animation-delay:-12s}
-@keyframes float{to{transform:translate(8vmax,6vmax) scale(1.15)}}
-.grid{position:absolute;left:-50%;right:-50%;bottom:-10vh;height:55vh;transform:perspective(320px) rotateX(62deg);transform-origin:bottom;
-  background-image:linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px);background-size:56px 56px;
-  animation:gridmove 2.4s linear infinite;mask-image:linear-gradient(to top,#000 20%,transparent)}
-@keyframes gridmove{to{background-position:0 56px}}
-body.ocean .grid{background-image:repeating-radial-gradient(ellipse at 50% 120%,transparent 0 22px,var(--grid) 22px 25px);background-size:auto;animation:wave 6s ease-in-out infinite alternate}
-@keyframes wave{to{transform:perspective(320px) rotateX(62deg) translateY(-14px)}}
 
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 
@@ -300,15 +289,6 @@ main{position:relative;z-index:1}
 body.ocean{--tk:#ffe2bf;--panel:#0d2233;--panel2:#123047}
 body{font-family:var(--body),system-ui,sans-serif;font-weight:600;letter-spacing:.005em}
 
-/* CRT: scanlines + korn + vinjett över allt, rör inte klick */
-#crt{position:fixed;inset:0;z-index:40;pointer-events:none;
-  background:
-    repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse 110% 90% at 50% 50%,transparent 60%,rgba(0,0,0,.55));
-  mix-blend-mode:normal}
-@media (prefers-reduced-motion:no-preference){#crt{animation:flickr 7s steps(1) infinite}}
-@keyframes flickr{0%,96%,100%{opacity:1}97%{opacity:.85}98%{opacity:1}99%{opacity:.9}}
 
 /* Bort med glas och glöd */
 .btn.ghost,.pill,.lang,.seg,.card,.opt,.bar,.tl,.citem,.tol,.hs-row{backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -425,9 +405,7 @@ input[type=text],input[type=number],textarea,select{border-radius:8px}
 .opt .k{font-weight:400;font-size:17px}
 .pill,.lang button,.lbl,.intro .rn,.qcard .serial,.hs-rk,.bar .rk,.bar .sc,.bar .plus,.hs-w,.rec b,.stamp small{font-weight:400}
 
-/* CRT-lagret ligger bara över bakgrunden, inte över innehållet: bilder och text hålls skarpa */
-#crt{z-index:0}
-main{z-index:1}
+main{position:relative;z-index:1}
 
 /* Prispallen: ren och skarp, lite mindre */
 .trophy img{width:min(72%,280px);filter:drop-shadow(0 6px 0 rgba(7,2,15,.85))}
@@ -463,3 +441,127 @@ body.cc #bg{--bgimg:var(--ccbg)}
 /* Kulturikoner på mörka ytor */
 .tl img.badge.cult{border-radius:0;box-shadow:none;object-fit:contain;filter:drop-shadow(2px 3px 0 rgba(7,2,15,.8))}
 .pass-icon{width:110px;height:110px;object-fit:contain;filter:drop-shadow(3px 4px 0 rgba(7,2,15,.8));animation:hover 3s ease-in-out infinite}
+
+/* ================================================================
+   LINJESTIL "Neonlinje": stilen kommer från Gemini-bilderna.
+   Mörk indigo, ren neonlinje (2,5 px, rundade ändar), dubbellinje
+   (kärna + svag ring utanför), stora rundade former, fyrspetsiga
+   stjärnor. Allt ritas med CSS-kantlinjer, inga glöd-filter och
+   inga hårda skuggor. Se docs/stilguide.md.
+   ================================================================ */
+:root{
+  --title:'Fredoka'; --pixel:'Fredoka'; --body:'Fredoka';
+  --panel:#130a2e; --panel2:#1a0f3d;
+  --lw:2.5px;                      /* linjetjocklek */
+  --r:22px;                        /* stor radie: kort, paneler */
+  --r2:16px;                       /* mindre: svarsrutor, inmatning */
+  --ring:1.5px; --gap:3px;         /* dubbellinjens yttre ring */
+  --edge:color-mix(in srgb,var(--b) 60%,transparent);
+  --card:var(--panel);
+}
+body{font-family:var(--body),system-ui,sans-serif;font-weight:500;letter-spacing:0}
+h1,h2,h3{font-weight:700;letter-spacing:.005em}
+
+/* Dubbellinje = neonskylt: kärnlinje i kant, ring utanför via outline */
+.sign{border:var(--lw) solid var(--k);outline:var(--ring) solid color-mix(in srgb,var(--k) 42%,transparent);outline-offset:var(--gap)}
+
+/* Paneler */
+.card,.bar,.tl,.citem,.tol,.hs-row,.fun{background:color-mix(in srgb,var(--panel) 92%,transparent);background-image:none;border:2px solid var(--edge);border-radius:var(--r2);box-shadow:none}
+.card{border-radius:var(--r);border:var(--lw) solid var(--b);outline:var(--ring) solid color-mix(in srgb,var(--b) 40%,transparent);outline-offset:var(--gap);margin:var(--gap)}
+.modal .card{background:var(--panel2)}
+.fun{border-color:color-mix(in srgb,var(--c) 65%,transparent)}
+.lbl{font-weight:600;font-size:14px;letter-spacing:.02em}
+
+/* Knappar: mörk botten med färgton, neonlinje, dubbellinje */
+.btn{--k:var(--a);border:var(--lw) solid var(--k);outline:var(--ring) solid color-mix(in srgb,var(--k) 42%,transparent);outline-offset:var(--gap);
+  margin:var(--gap);width:calc(100% - 2*var(--gap));
+  border-radius:var(--r);background:color-mix(in srgb,var(--k) 20%,var(--panel));color:#fff;font-family:var(--body);font-weight:600;font-size:21px;box-shadow:none;text-shadow:none;transform:none}
+.btn.b{--k:var(--b)} .btn.c{--k:var(--c)} .btn.okb{--k:var(--ok)} .btn.badb{--k:var(--bad)}
+.btn.b,.btn.c,.btn.okb,.btn.badb{background:color-mix(in srgb,var(--k) 20%,var(--panel));box-shadow:none;color:#fff}
+.btn.c{color:#fff6cf}
+.btn.ghost{--k:color-mix(in srgb,var(--ink) 55%,transparent);background:var(--panel);color:var(--ink);box-shadow:none}
+.btn:active,.menu .btn:active{transform:scale(.975);box-shadow:none;background:color-mix(in srgb,var(--k) 34%,var(--panel))}
+.menu .btn:nth-child(odd),.menu .btn:nth-child(even){transform:none}
+.btn small{font-weight:500;opacity:.85}
+.icon{border-radius:14px}
+
+/* Topprad */
+.pill,.lang{border-radius:99px;background:var(--panel);box-shadow:none;border:2px solid var(--edge);font-family:var(--body);font-weight:600;font-size:14px}
+.lang{padding:2px}
+.lang button{border-radius:99px;font-family:var(--body);font-weight:600;font-size:14px}
+.lang button.on{background:var(--b);color:#05131c}
+.seg{background:var(--panel);border:2px solid var(--edge);box-shadow:none;border-radius:99px}
+.seg button{border-radius:99px;font-weight:600;color:var(--ink)}
+.seg button.on{background:var(--a);color:#1a0020}
+.pips i{border-radius:99px;height:6px;box-shadow:none}
+.pips i.done{box-shadow:none}
+
+/* Rundintro */
+.intro .rn{font-family:var(--body);font-weight:600;font-size:16px;color:var(--c);text-shadow:none;letter-spacing:.06em}
+.intro h2{text-shadow:none}
+.typeimg{filter:none}
+
+/* ---------- Frågekortet: neonskylt i gult, med biljettperforering ---------- */
+.qcard{background:var(--panel);border:3px solid var(--c);outline:var(--ring) solid color-mix(in srgb,var(--c) 42%,transparent);outline-offset:4px;margin:5px;
+  color:var(--ink);border-radius:26px;padding:20px 20px 22px;box-shadow:none;transform:none;-webkit-mask:none;mask:none;animation-name:slideo}
+.qcard::after{content:"";position:absolute;right:16px;bottom:14px;width:22px;height:22px;opacity:.9;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5c.9 5.8 4.7 9.6 10.5 10.5-5.8.9-9.6 4.7-10.5 10.5C11.1 16.7 7.3 12.9 1.5 12 7.300 11.100 11.100 7.300 12 1.500Z' fill='none' stroke='%23ffe14d' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.qcard .meta{border-bottom:2px dashed color-mix(in srgb,var(--c) 45%,transparent)}
+.qcard .q{font-family:var(--body);font-weight:600;color:#fff;line-height:1.25}
+.qcard .player{background:transparent;color:var(--pc,var(--a));border:2px solid var(--pc,var(--a));font-family:var(--title);font-weight:700;font-size:16px;border-radius:99px;padding:2px 12px 3px;box-shadow:none;transform:none}
+.qcard .serial{font-family:var(--body);font-weight:500;color:color-mix(in srgb,var(--ink) 50%,transparent);letter-spacing:.08em}
+.qcard .diff b{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+.qcard .diff b.on{background:var(--c);box-shadow:none}
+.qcard .cattag,.qcard .packtag{color:var(--ink);border-radius:99px;background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--b) 70%,transparent);font-weight:600}
+.qcard.cc::before{left:22px;right:22px;top:10px;height:5px;border-radius:99px;box-shadow:none}
+.qcard.cc{padding-top:28px}
+@keyframes slide{from{transform:translateY(30px);opacity:0}to{opacity:1}}
+
+/* Svarsalternativ: linjeknappar med ringad bokstav */
+.opt{background:var(--panel);border:2px solid var(--edge);border-radius:var(--r2);box-shadow:none;font-weight:600}
+.opt:active{transform:scale(.98);box-shadow:none}
+.opt .k{font-family:var(--body);font-weight:700;font-size:16px;background:transparent;color:var(--c);box-shadow:none;border:2px solid var(--c)}
+.opt.picked{border-color:var(--b);box-shadow:none;background:color-mix(in srgb,var(--b) 16%,var(--panel))}
+.opt.picked .k{background:var(--b);color:#05131c;border-color:var(--b)}
+.opt.ok{background:color-mix(in srgb,var(--ok) 16%,var(--panel));border:var(--lw) solid var(--ok);box-shadow:none}
+.opt.ok .k{background:var(--ok);color:#03200f;border-color:var(--ok)}
+.opt.no{background:color-mix(in srgb,var(--bad) 16%,var(--panel));border:var(--lw) solid var(--bad);box-shadow:none}
+.opt.no .k{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt .k:empty{box-shadow:none;border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+
+.big{text-shadow:none}
+.tol{font-family:var(--body);font-weight:600}
+
+/* Resultat: neonskylt i stället för gummistämpel */
+.stamp{filter:none;border:5px solid currentColor;border-radius:22px;outline:2px solid color-mix(in srgb,currentColor 40%,transparent);outline-offset:5px;transform:rotate(-4deg);font-weight:700;text-shadow:none!important}
+.stamp small{font-family:var(--body);font-weight:600}
+@keyframes stamp{0%{transform:scale(2.2) rotate(2deg);opacity:0}70%{transform:scale(.96) rotate(-4deg);opacity:1}100%{transform:rotate(-4deg)}}
+.quip{font-weight:600}
+
+/* Ställning, utmärkelser, topplista */
+.bar{border-radius:var(--r2)}
+.bar .rk,.bar .sc,.bar .plus,.hs-rk,.hs-w,.rec b{font-family:var(--title);font-weight:700}
+.tl{border-radius:var(--r2)}
+.tl .badge{box-shadow:none}
+.logo h1 img{filter:none}
+.hs-row{border-radius:var(--r2);box-shadow:none}
+.hs-row:first-child{background:var(--panel2);border:var(--lw) solid var(--pc);box-shadow:none}
+.hs-row:first-child .hs-w,.rec b{text-shadow:none}
+.hs-nm{font-weight:600}
+.hs-w small{font-weight:500}
+input[type=text],input[type=number],textarea,select{border-radius:var(--r2);background:#0b0420;box-shadow:none;border:2px solid var(--edge)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--c);box-shadow:none}
+
+/* Bilder och ikoner: inga hårda skuggor, bilderna bär stilen */
+.trophy img{filter:none}
+.tl img.badge.cult,.pass-icon{filter:none}
+.pass-icon{animation:hover 3s ease-in-out infinite}
+.flag{box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.opt .k,.pill,.lang button,.lbl,.intro .rn,.qcard .serial,.hs-rk,.bar .rk,.bar .sc,.bar .plus,.hs-w,.rec b,.stamp small{font-weight:600}
+.tl .t .why{font-weight:500}
+
+/* Justeringar: ikonknappar, gul botten, bakgrundsbilden bär stilen */
+.btn.icon{width:48px;min-width:48px;margin:var(--gap);padding:0;border-radius:16px}
+.btn.c{background:color-mix(in srgb,var(--c) 11%,var(--panel))}
+.btn.ghost,.pill,.lang,.seg,.card,.opt,.bar,.tl,.citem,.tol,.hs-row{backdrop-filter:none;-webkit-backdrop-filter:none}
+#bg::before{opacity:.9;-webkit-mask-image:radial-gradient(ellipse 80% 66% at 50% 45%,transparent 38%,#000 92%);mask-image:radial-gradient(ellipse 80% 66% at 50% 45%,transparent 38%,#000 92%)}
