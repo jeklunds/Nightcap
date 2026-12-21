@@ -47,3 +47,5 @@ body{background:#120b06}
 .ri .menu{margin-top:14px;gap:12px}
 .ri .btn{min-height:56px;padding:10px 22px;font-size:20px}
 .ri #bg{background:radial-gradient(95% 40% at 50% 104%,rgba(255,168,72,.30),transparent 72%),radial-gradient(130% 90% at 50% 40%,transparent 45%,rgba(0,0,0,.6)),url(../../img/tex-wood.webp) center/cover #1a110a}
+.lg{margin:46px -6px 0;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.lg img{display:block;width:100%;height:auto}
