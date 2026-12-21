@@ -112,12 +112,12 @@
   const cultIcon = (c, cls) => { const fb = `<span class="${cls} fb">${flag(c)}</span>`; return `<img class="${cls}" src="img/med-${c}.webp" alt="" onerror="if(!this.dataset.l){this.dataset.l=1;this.classList.add('line');this.src='img/land-${c}.webp'}else{this.outerHTML=this.dataset.fb}" data-fb="${esc(fb)}">`; };
   const crown = `<svg class="crown" viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 L2 10 L18 22 L32 2 L46 22 L62 10 L60 40 Z" fill="var(--c)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="28" r="4" fill="var(--a)"/></svg>`;
 
-  // Namn på pallens skyltar: krymp texten tills den får plats
+  // Namn ovanför pallsteg: stora, men krymper lite om ett enda långt ord inte får plats
   function fitPlates() {
-    const run = () => document.querySelectorAll('.plate span').forEach(el => {
-      const box = el.parentElement; let fs = Math.min(box.clientHeight * .92, box.clientWidth * .24);
-      el.style.fontSize = fs + 'px';
-      while (el.offsetWidth > box.clientWidth * .92 && fs > 6) { fs -= .5; el.style.fontSize = fs + 'px'; }
+    const run = () => document.querySelectorAll('.pnm').forEach(el => {
+      let fs = 22; el.style.fontSize = fs + 'px';
+      while (el.scrollWidth > el.clientWidth + 1 && fs > 14) { fs -= .5; el.style.fontSize = fs + 'px'; }
+      if (el.scrollWidth > el.clientWidth + 1) el.style.overflowWrap = 'anywhere';
     });
     run(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
   }
@@ -307,7 +307,7 @@
     const rank = p => 1 + st.filter(o => o.score > p.score).length;
     const on = r => st.filter(p => Math.min(rank(p), 3) === r && rank(p) <= 3);
     const pods = [...on(2), ...on(1), ...on(3)];
-    const pall = `<div class="pall" style="--n:${Math.max(3, pods.length)}">${pods.map((p, k) => { const r = rank(p); return `<div class="pod r${r}" style="--d:${(r === 1 ? .5 : r === 2 ? .25 : 0) + k * .04}s"><span class="psc" style="color:var(--b1)">${p.score} ${p.score === 1 ? L().pt : L().pts}</span><div class="step"><img src="img/pall-${r}.webp" alt="" width="560" height="${[0, 740, 512, 444][r]}" onerror="this.remove()"><div class="plate"><span>${esc(p.name)}</span></div></div></div>`; }).join('')}</div>`;
+    const pall = `<div class="pall" style="--n:${Math.max(3, pods.length)}">${pods.map((p, k) => { const r = rank(p); return `<div class="pod r${r}" style="--d:${(r === 1 ? .5 : r === 2 ? .25 : 0) + k * .04}s"><div class="plab"><span class="pnm">${esc(p.name)}</span><span class="psc">${p.score} ${p.score === 1 ? L().pt : L().pts}</span></div><div class="step"><img src="img/pall-${r}.webp" alt="" width="560" height="${[0, 740, 512, 444][r]}" onerror="this.remove()"></div></div>`; }).join('')}</div>`;
     return `<div class="top"><span class="sp"></span>${muteBtn()}${langSw(1)}</div><div class="intro" style="flex:none"><div class="rn">${st.length === 1 ? L().yourScore : tie ? L().tie : L().winner}</div>
       <h2>${esc(st[0].name)}</h2><p style="color:var(--b);font-family:var(--title);font-size:20px">${esc(aw.titles[st[0].idx])}</p></div>
       ${pall}
