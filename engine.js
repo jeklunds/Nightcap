@@ -40,13 +40,48 @@ window.Engine = (() => {
     return c;
   }
 
-  // Välj n frågor, osedda först, blandad svårighet
-  function pick(cands, n, seen, taken) {
-    const fresh = shuffle(cands.filter(q => !seen.has(q.id) && !taken.has(q.id)));
-    const old = shuffle(cands.filter(q => seen.has(q.id) && !taken.has(q.id)));
-    const out = fresh.concat(old).slice(0, n);
-    out.forEach(q => taken.add(q.id));
-    return out.map(q => q.id);
+  // Ämnestaggar: varje fråga kan ha tag (sträng eller lista), t.ex. 'judisk-hogtid' eller 'chili'.
+  // Mjuk regel: aldrig samma tagg två gånger i samma runda, och högst två gånger per spel.
+  // Regeln släpper bara om det inte finns något annat att välja. Taggen påverkar inte frågans id.
+  const tagsOf = q => q.tag == null ? [] : Array.isArray(q.tag) ? q.tag : [q.tag];
+  const GAME_MAX = 2;
+  const newTags = () => ({ round: {}, game: {} });
+  // Lägre är bättre: först osedd utan krock, sedan sedd utan krock, sedan krock med kvällens tak, sist krock i rundan
+  function cost(q, seen, tc) {
+    let c = seen.has(q.id) ? 1 : 0;
+    if (tc) for (const t of tagsOf(q)) {
+      if (tc.round[t]) c += 1000 * tc.round[t];
+      if ((tc.game[t] || 0) >= GAME_MAX) c += 10 * (tc.game[t] - GAME_MAX + 1);
+    }
+    return c;
+  }
+  function useTags(q, tc) {
+    if (!tc) return;
+    for (const t of tagsOf(q)) { tc.round[t] = (tc.round[t] || 0) + 1; tc.game[t] = (tc.game[t] || 0) + 1; }
+  }
+
+  // Bästa kandidaten i en lista (lägst kostnad), eller null
+  function bestOf(cands, seen, taken, tc) {
+    let best = null, bc = Infinity;
+    for (const q of cands) {
+      if (taken.has(q.id)) continue;
+      const c = cost(q, seen, tc);
+      if (c < bc) { bc = c; best = q; if (c === 0) break; }
+    }
+    return best;
+  }
+  function take(q, taken, tc) { taken.add(q.id); useTags(q, tc); return q.id; }
+
+  // Välj n frågor: osedda först, och helst inga med samma ämne som redan valts (se ovan)
+  function pick(cands, n, seen, taken, tc) {
+    const pool = shuffle(cands.filter(q => !taken.has(q.id)));
+    const out = [];
+    while (out.length < n) {
+      const q = bestOf(pool, seen, taken, tc);
+      if (!q) break;
+      out.push(take(q, taken, tc));
+    }
+    return out;
   }
 
   // Skapa ett nytt spel
@@ -65,8 +100,10 @@ window.Engine = (() => {
       const cults = [...new Set(all.map(q => q.cult))];
       const per = Math.max(2, Math.round(9 / n));
       const given = players.map(() => ({}));
+      const tc = newTags();
       for (let r = 0; r < 3; r++) {
         const qs = [];
+        tc.round = {};
         for (let i = 0; i < per * n; i++) {
           const pi = (i + r) % n, me = players[pi].culture || null;
           let targets = [...new Set(players.filter((o, k) => k !== pi && o.culture && o.culture !== me).map(o => o.culture))];
@@ -76,8 +113,16 @@ window.Engine = (() => {
           let id = null;
           // Stigande svårighet: runda 1 = lätta (1 p), runda 2 = medel (2 p), runda 3 = svåra (3 p). Tar det slut tas närmaste svårighet.
           const want = r + 1, near = list => { for (const d of [want, ...[1, 2, 3].filter(x => x !== want).sort((a, b) => Math.abs(a - want) - Math.abs(b - want))]) { const l = list.filter(q => q.d === d); if (l.some(q => !taken.has(q.id))) return l; } return list; };
-          for (const c of order) { [id] = pick(near(all.filter(q => q.cult === c)), 1, seenSet, taken); if (id) { given[pi][c] = (given[pi][c] || 0) + 1; break; } }
-          if (!id) [id] = pick(near(all.filter(q => q.cult !== me)), 1, seenSet, taken);
+          // Ta helst en kultur där det finns en fråga utan ämneskrock, annars den första som har frågor kvar
+          let fallback = null;
+          for (const c of order) {
+            const q = bestOf(shuffle(near(all.filter(x => x.cult === c))), seenSet, taken, tc);
+            if (!q) continue;
+            if (cost(q, seenSet, tc) < 10) { id = take(q, taken, tc); given[pi][c] = (given[pi][c] || 0) + 1; break; }
+            if (!fallback) fallback = { q, c };
+          }
+          if (!id && fallback) { id = take(fallback.q, taken, tc); given[pi][fallback.c] = (given[pi][fallback.c] || 0) + 1; }
+          if (!id) [id] = pick(near(all.filter(q => q.cult !== me)), 1, seenSet, taken, tc);
           if (!id) break;
           qs.push(id);
         }
@@ -86,15 +131,17 @@ window.Engine = (() => {
     } else if (mode === 'quick') {
       const per = Math.max(3, Math.round(12 / n));
       const cands = Object.values(map).filter(q => !q.cult && on.includes(q.type));
-      rounds.push({ type: 'mixed', qs: pick(cands, per * n, seenSet, taken) });
+      rounds.push({ type: 'mixed', qs: pick(cands, per * n, seenSet, taken, newTags()) });
     } else {
       let order = shuffle(on);
       while (order.length < 4) order.push(on[Math.floor(Math.random() * on.length)]);
       order = order.slice(0, 4);
       const per = Math.max(2, Math.round(8 / n));
+      const tc = newTags();
       for (const t of order) {
         const cands = Object.values(map).filter(q => !q.cult && q.type === t);
-        rounds.push({ type: t, qs: pick(cands, per * n, seenSet, taken) });
+        tc.round = {};
+        rounds.push({ type: t, qs: pick(cands, per * n, seenSet, taken, tc) });
       }
     }
     // Om ett paket har för få frågor: korta rundan till jämnt antal per spelare
@@ -103,7 +150,7 @@ window.Engine = (() => {
     if (!rounds.some(r => r.qs.length)) {
       const all = Object.values(map).filter(q => !q.cult && on.includes(q.type));
       taken.clear();
-      const qs = pick(all, all.length, seenSet, taken);
+      const qs = pick(all, all.length, seenSet, taken, null);
       rounds.length = 0;
       rounds.push({ type: 'mixed', qs: qs.slice(0, Math.floor(qs.length / n) * n) });
     }
