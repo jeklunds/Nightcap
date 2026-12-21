@@ -3,6 +3,7 @@
 window.I18N = {
   sv: {
     tagline: 'Sällskapsspelet där alla har fel ibland',
+    version: 'Version', updateAvail: 'Ny version finns', updateTap: 'Tryck för att uppdatera',
     evening: 'Kvällsomgång', eveningSub: '4 rundor, ca 40 minuter',
     quick: 'Snabbspel', quickSub: '1 blandad runda, ca 10 minuter',
     clash: 'Culture Clash', clashSub: 'Frågor om varandras hemländer, ca 25 minuter',
@@ -73,6 +74,7 @@ window.I18N = {
   },
   en: {
     tagline: 'The party game where everyone is wrong sometimes',
+    version: 'Version', updateAvail: 'New version available', updateTap: 'Tap to update',
     evening: 'Game night', eveningSub: '4 rounds, about 40 minutes',
     quick: 'Quick game', quickSub: '1 mixed round, about 10 minutes',
     clash: 'Culture Clash', clashSub: 'Questions about each other\u2019s home countries, about 25 minutes',

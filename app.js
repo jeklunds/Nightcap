@@ -130,11 +130,13 @@
     return `<div class="top"><span class="sp"></span>${muteBtn()}${langSw()}</div>
     <div class="logo"><h1><img src="img/logo-nightcap.webp" alt="Nightcap" width="1000" height="387"></h1><p>${L().tagline}</p>${tp ? `<span class="packtag">${tx(tp.name)}</span>` : ''}</div>
     <div class="menu">
+      ${S.newVer ? `<button class="btn okb" data-act="reload"><span class="stack">${L().updateAvail}<small>${L().updateTap}</small></span><span aria-hidden="true">&#8635;</span></button>` : ''}
       ${store.get('game', null) ? `<button class="btn okb" data-act="resume"><span class="stack">${L().resume}<small>${esc(store.get('game').players.map(p => p.name + ' ' + p.score).join(', '))}</small></span><span aria-hidden="true">&#8635;</span></button>` : ''}
       <button class="btn" data-act="setup" data-arg="evening"><span class="stack">${L().evening}<small>${L().eveningSub}</small></span></button>
       <button class="btn b" data-act="setup" data-arg="quick"><span class="stack">${L().quick}<small>${L().quickSub}</small></span></button>
       ${cultures().length ? `<button class="btn t" data-act="setup" data-arg="clash"><span class="stack">${L().clash}<small>${L().clashSub}</small></span></button>` : ''}
       <div class="row"><button class="btn ghost" data-act="go" data-arg="stats">${L().stats}</button><button class="btn ghost" data-act="go" data-arg="custom">${L().custom}</button><button class="btn ghost" data-act="go" data-arg="settings">${L().settings}</button></div>
+      <p class="ver">${L().version} ${window.NC_VERSION || '?'}</p>
     </div>`;
   };
 
@@ -565,6 +567,7 @@
     cultPick(c) { const k = S.modal[5], i = +S.modal.slice(6); (k === 't' ? (S.setup.tcults = S.setup.tcults || []) : (S.setup.cults = S.setup.cults || []))[i] = c; S.modal = null; render(); },
     modalClose(_, b, e) { if (e && e.target.closest('[data-stop]')) return; S.modal = null; render(); },
     quitYes() { S.modal = null; S.game = null; store.set('game', null); S.screen = 'home'; leaveHash(); render(); },
+    reload() { location.reload(); },
     resume() { const g = store.get('game', null); if (!g) return render(); rebuild(); S.game = g; S.screen = 'game'; S.modal = null; render(); },
     again() { S.game = null; startGame(); },
     pack(id, el) {
@@ -664,4 +667,18 @@
     render();
   }
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
+
+  // ---------- Uppdatering: kolla efter ny version, ladda om själv på startsidan ----------
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!had) return;
+      if (S.screen === 'home' && !S.modal) location.reload(); else { S.newVer = true; if (S.screen === 'home') render(); }
+    });
+  }
 }
