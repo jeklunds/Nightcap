@@ -5,7 +5,7 @@ Nightcap is a party quiz game for one shared phone. Two to six players, or two t
 - **Classic questions**: pick the right answer out of four.
 - **Put in order**: tap the items in the right order.
 - **Guess the number**: say your answer out loud, then tap right or wrong.
-- **Spot the fake**: three statements are true and one is made up.
+- **Which is bigger?**: two options, tap the right one (tallest, oldest, longest and so on).
 
 Harder questions are worth 1 to 3 points. The game keeps a leaderboard on the device, remembers which questions you have already seen, and works in Swedish and English.
 
@@ -59,7 +59,7 @@ Questions live in `packs/*.js`. Each file adds a pack to `window.QUIZ_PACKS`. A 
 - `culture-se.js`, `culture-au.js`, `culture-fi.js`, `culture-il.js`, `culture-de.js`, `culture-us.js` and `culture-it.js` are the Culture Clash packs, one per culture. They have `culture: 'xx'` set, are only used in Culture Clash and never show up in the other modes. To add a country, copy one of these files, change `id`, `culture`, `theme` (the flag colours) and `expert` (the award title), draw the flag in `FLAGS` in `app.js`, and add a `<script>` line in `index.html`.
 - `oceanic.js` is an add-on pack about New Zealand and Australia, with its own colour theme and titles. Packs can be switched on and off in the settings.
 
-Each question has a type (`classic`, `order`, `number` or `fake`), a difficulty `d` from 1 to 3, and a category `c` (`geo`, `hist`, `sci`, `nat`, `food`, `film`, `music`, `sport`, `tech`, `lang` or `misc`). Look at the existing questions in `packs/base.js` for the exact format of each type.
+Each question has a type (`classic`, `order`, `number` or `compare`), a difficulty `d` from 1 to 3, and a category `c` (`geo`, `hist`, `sci`, `nat`, `food`, `film`, `music`, `sport`, `tech`, `lang` or `misc`). Look at the existing questions in `packs/base.js` for the exact format of each type.
 
 Players can also write their own questions in the app. Those are saved in the browser and can be copied out as text for backup.
 
