@@ -5,6 +5,7 @@
   theme: { bg: '#0a0e2a', bg2: '#16226a', ink: '#f6f8ff', a: '#ee3148', b: '#6a96ff', c: '#ffffff', grid: 'rgba(106,150,255,.2)' },
   expert: ['USA-experten', 'The USA Expert'],
   name: ['USA', 'USA'],
+  adj: ['amerikansk', 'American'],
   desc: ['Thanksgiving, Super Bowl och road trips.', 'Thanksgiving, the Super Bowl and road trips.'],
   questions: [
     // ---------- VANLIGA FRÅGOR ----------

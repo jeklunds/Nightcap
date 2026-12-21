@@ -5,6 +5,7 @@
   theme: { bg: '#120e0a', bg2: '#2a1d10', ink: '#fff6e8', a: '#f0394a', b: '#ffcc1f', c: '#ffffff', grid: 'rgba(255,204,31,.2)' },
   expert: ['Tysklandsexperten', 'The Germany Expert'],
   name: ['Tyskland', 'Germany'],
+  adj: ['tysk', 'German'],
   desc: ['Pretzels, Oktoberfest och Autobahn.', 'Pretzels, Oktoberfest and the Autobahn.'],
   questions: [
     // ---------- VANLIGA FRÅGOR ----------

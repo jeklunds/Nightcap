@@ -13,7 +13,7 @@ Harder questions are worth 1 to 3 points. The game keeps a leaderboard on the de
 
 - **Evening game**: 4 rounds of about 8 questions each, one question type per round. Takes about 40 minutes.
 - **Quick game**: 1 mixed round. Takes about 10 minutes.
-- **Culture Clash**: 3 mixed rounds where every question is about another player's home country, never your own. Each player (or team) picks a home country in the setup. Swedish, Australian, Finnish, Jewish/Israeli, German, American and Italian questions are included. Each question takes on the colours of its culture's flag, and the final screen hands out an expert award per culture.
+- **Culture Clash**: 3 mixed rounds where every question is about another player's home country, never your own. Each player (or team) picks a home country in the setup. Swedish, Australian, Finnish, Israeli, German, American and Italian questions are included. Each question takes on the colours of its culture's flag, and the final screen hands out an expert award per culture.
 
 All modes also work solo: enter one name and the phone is never passed on.
 

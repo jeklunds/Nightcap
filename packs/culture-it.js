@@ -5,6 +5,7 @@
   theme: { bg: '#06170e', bg2: '#0d3a22', ink: '#f6fff8', a: '#25c46f', b: '#ffffff', c: '#ff5d5d', grid: 'rgba(37,196,111,.2)' },
   expert: ['Italienexperten', 'The Italy Expert'],
   name: ['Italien', 'Italy'],
+  adj: ['italiensk', 'Italian'],
   desc: ['Pasta, espresso och la dolce vita.', 'Pasta, espresso and la dolce vita.'],
   questions: [
     // ---------- VANLIGA FRÅGOR ----------

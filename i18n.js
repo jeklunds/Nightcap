@@ -18,7 +18,7 @@ window.I18N = {
     teamA: 'Lag Blixt', teamB: 'Lag Kaos',
     round: 'Runda', of: 'av', question: 'Fråga',
     points: 'poäng', point: 'poäng', pts: 'p', pt: 'p',
-    passTo: 'Skicka telefonen till', ready: 'Visa frågan',
+    passTo: 'Skicka telefonen till', passAbout: a => `Fråga om ${a} kultur`, ready: 'Visa frågan',
     yourTurn: 'Din tur!',
     types: { classic: 'Vanliga frågor', order: 'Ordna i rätt ordning', number: 'Gissa siffran', compare: 'Vem eller vad är störst?', mixed: 'Blandat kaos' },
     typeHelp: {
@@ -87,7 +87,7 @@ window.I18N = {
     teamA: 'Team Thunder', teamB: 'Team Chaos',
     round: 'Round', of: 'of', question: 'Question',
     points: 'points', point: 'point', pts: 'pts', pt: 'pt',
-    passTo: 'Pass the phone to', ready: 'Show the question',
+    passTo: 'Pass the phone to', passAbout: a => `Question about ${a} culture`, ready: 'Show the question',
     yourTurn: 'Your turn!',
     types: { classic: 'Classic questions', order: 'Put it in order', number: 'Guess the number', compare: 'Which is bigger?', mixed: 'Mixed mayhem' },
     typeHelp: {
