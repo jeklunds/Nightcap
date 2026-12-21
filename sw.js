@@ -1,5 +1,5 @@
 // Nightcap: fungerar offline. Ändra VERSION när filer ändras så uppdateras cachen.
-const VERSION='nightcap-v1';
+const VERSION='nightcap-v3';
 const FILES=[
  "./",
  "index.html",
@@ -11,6 +11,9 @@ const FILES=[
  "packs/base-science.js",
  "packs/base-culture.js",
  "packs/base-more.js",
+ "packs/base-extra.js",
+ "packs/base-compare.js",
+ "packs/compare-more.js",
  "packs/oceanic.js",
  "packs/culture-se.js",
  "packs/culture-au.js",
