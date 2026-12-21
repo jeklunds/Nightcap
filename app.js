@@ -112,6 +112,16 @@
   const cultIcon = (c, cls) => { const fb = `<span class="${cls} fb">${flag(c)}</span>`; return `<img class="${cls}" src="img/med-${c}.webp" alt="" onerror="if(!this.dataset.l){this.dataset.l=1;this.classList.add('line');this.src='img/land-${c}.webp'}else{this.outerHTML=this.dataset.fb}" data-fb="${esc(fb)}">`; };
   const crown = `<svg class="crown" viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 L2 10 L18 22 L32 2 L46 22 L62 10 L60 40 Z" fill="var(--c)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="28" r="4" fill="var(--a)"/></svg>`;
 
+  // Namn på pallens skyltar: krymp texten tills den får plats
+  function fitPlates() {
+    const run = () => document.querySelectorAll('.plate span').forEach(el => {
+      const box = el.parentElement; let fs = Math.min(box.clientHeight * .92, box.clientWidth * .24);
+      el.style.fontSize = fs + 'px';
+      while (el.offsetWidth > box.clientWidth * .92 && fs > 6) { fs -= .5; el.style.fontSize = fs + 'px'; }
+    });
+    run(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+  }
+
   // ---------- Skärmar ----------
   const screens = {};
 
@@ -293,12 +303,14 @@
     if (!g.awards) g.awards = Engine.awards(g, titles());
     const aw = g.awards;
     const tie = st.length > 1 && st[0].score === st[1].score;
-    const podOrder = [st[1], st[0], st[2]].filter(Boolean);
-    const cls = p => p === st[0] ? 'p1' : p === st[1] ? 'p2' : 'p3';
+    // Pall: delad placering vid lika poäng (1, 1, 3 ...). Steg 2 till vänster, 1 i mitten, 3 till höger.
+    const rank = p => 1 + st.filter(o => o.score > p.score).length;
+    const on = r => st.filter(p => Math.min(rank(p), 3) === r && rank(p) <= 3);
+    const pods = [...on(2), ...on(1), ...on(3)];
+    const pall = `<div class="pall" style="--n:${Math.max(3, pods.length)}">${pods.map((p, k) => { const r = rank(p); return `<div class="pod r${r}" style="--d:${(r === 1 ? .5 : r === 2 ? .25 : 0) + k * .04}s"><span class="psc" style="color:var(--b1)">${p.score} ${p.score === 1 ? L().pt : L().pts}</span><div class="step"><img src="img/pall-${r}.webp" alt="" width="560" height="${[0, 740, 512, 444][r]}" onerror="this.remove()"><div class="plate"><span>${esc(p.name)}</span></div></div></div>`; }).join('')}</div>`;
     return `<div class="top"><span class="sp"></span>${muteBtn()}${langSw(1)}</div><div class="intro" style="flex:none"><div class="rn">${st.length === 1 ? L().yourScore : tie ? L().tie : L().winner}</div>
       <h2>${esc(st[0].name)}</h2><p style="color:var(--b);font-family:var(--title);font-size:20px">${esc(aw.titles[st[0].idx])}</p></div>
-      <div class="trophy"><img src="img/vinnare.webp" alt="" width="200" height="200" onerror="this.remove()"></div>
-      <div class="podium hide">${podOrder.map(p => `<div class="pod ${cls(p)}" style="--pc:${p.color}">${p === st[0] ? crown : ''}<div class="nm">${esc(p.name)}</div><div class="blk">${p.score}</div></div>`).join('')}</div>
+      ${pall}
       <div class="titlelist">${st.map((p, k) => `<div class="tl" style="animation-delay:${.9 + k * .12}s;--pc:${p.color}">${badge(p.score === st[0].score ? 0 : k === st.length - 1 ? 2 : [1, 4, 3, 5][k % 4])}<span class="t">${esc(aw.titles[p.idx])}<small>${esc(p.name)}, ${st.length > 1 ? L().place(st.filter(o => o.score > p.score).length + 1) + ', ' : ''}${p.score} ${p.score === 1 ? L().pt : L().pts}</small></span></div>`).join('')}</div>
       ${aw.list.length ? `<p class="lbl" style="margin:6px 0 -6px">${L().awards}</p><div class="titlelist">${aw.list.map((a, k) => { const p = g.players[a.who]; return `<div class="tl" style="animation-delay:${1.3 + k * .12}s;--pc:${p.color}">${a.key.startsWith('cult:') && cultIcon(a.key.slice(5), 'badge cult') || badge([3, 4, 5, 1][k % 4])}<span class="t">${esc(a.title)}<small>${esc(p.name)}</small>${a.key.startsWith('cult:') ? `<em class="why">${L().awardWhyCult(awardN(p, a.key), tx(cultures().find(c => c.culture === a.key.slice(5)).name))}</em>` : L().awardWhy[a.key] ? `<em class="why">${L().awardWhy[a.key](awardN(p, a.key))}</em>` : ''}</span></div>`; }).join('')}</div>` : ''}
       <div class="row" style="margin-top:8px"><button class="btn ghost" data-act="go" data-arg="home">${L().home}</button><button class="btn" data-act="again">${L().playAgain}</button></div>`;
@@ -428,6 +440,7 @@
     }
     const key = S.screen + (S.game ? S.game.phase + S.game.r + '.' + S.game.i : '');
     app.innerHTML = (screens[S.screen] || screens.home)() + modalHtml();
+    fitPlates();
     if (key !== lastKey) window.scrollTo(0, 0);
     lastKey = key;
     // Stapelanimationer
