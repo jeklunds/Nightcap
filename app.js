@@ -26,7 +26,9 @@
 
   const L = () => I18N[settings.lang];
   const tx = t => esc(Engine.text(t, settings.lang));
-  const fmt = n => new Intl.NumberFormat(settings.lang === 'sv' ? 'sv-SE' : 'en-GB', { maximumFractionDigits: 2 }).format(n);
+  const fmt = (n, yr) => new Intl.NumberFormat(settings.lang === 'sv' ? 'sv-SE' : 'en-GB', { maximumFractionDigits: 2, useGrouping: !yr }).format(n);
+  // Årtal ska skrivas utan tusentalsavgränsare (1997, inte 1 997)
+  const isYear = q => !tx(q.unit) && Number.isInteger(q.a) && q.a >= 1000 && q.a <= 2100;
 
   // ---------- Paket och frågor ----------
   const customPack = () => ({ id: 'custom', name: [I18N.sv.myPack, I18N.en.myPack], desc: [I18N.sv.myPackDesc, I18N.en.myPackDesc], questions: store.get('custom', []) });
@@ -241,8 +243,8 @@
         body = `<div class="card center"><div class="mouth" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p style="font-size:22px;margin:6px 0 0">${L().sayAloud}</p>${unit ? `<p class="unit" style="margin:6px 0 0">(${unit})</p>` : ''}</div>
         <button class="btn b" data-act="numReveal" style="margin-top:auto">${L().reveal}</button>`;
       } else {
-        body = `<div class="card"><p class="lbl center">${L().answerIs}</p><div class="big" data-count="${q.a}">${fmt(q.a)}</div>${unit ? `<div class="unit">${unit}</div>` : ''}</div>
-        <div class="tol">${q.tol ? `${L().within} <b>±${fmt(q.tol)}${unit ? ' ' + unit : ''}</b> (${fmt(q.a - q.tol)}–${fmt(q.a + q.tol)})` : L().exact}</div>
+        body = `<div class="card"><p class="lbl center">${L().answerIs}</p><div class="big" data-count="${q.a}" ${isYear(q) ? 'data-yr="1"' : ''}>${fmt(q.a, isYear(q))}</div>${unit ? `<div class="unit">${unit}</div>` : ''}</div>
+        <div class="tol">${q.tol ? `${L().within} <b>±${fmt(q.tol)}${unit ? ' ' + unit : ''}</b> (${fmt(q.a - q.tol, isYear(q))}–${fmt(q.a + q.tol, isYear(q))})` : L().exact}</div>
         <div class="row" style="margin-top:auto"><button class="btn badb" data-act="judge" data-arg="0">${L().judgeWrong}</button><button class="btn okb" data-act="judge" data-arg="1">${L().judgeRight}</button></div>`;
       }
     }
@@ -265,7 +267,7 @@
     } else if (q.type === 'order' && v.picked) {
       review = `<div class="opts locked">${q.items.map((it, k) => `<div class="opt ${v.picked[k] === k ? 'ok' : 'no'}" style="animation:none"><span class="k">${k + 1}</span><span>${tx(it.x)}</span>${it.v ? `<span class="v">${tx(it.v)}</span>` : ''}</div>`).join('')}</div>`;
     } else if (q.type === 'number') {
-      review = `<div class="card center"><p class="lbl">${L().answerIs}</p><div class="big" style="font-size:48px">${fmt(q.a)}</div>${q.unit ? `<div class="unit">${tx(q.unit)}</div>` : ''}</div>`;
+      review = `<div class="card center"><p class="lbl">${L().answerIs}</p><div class="big" style="font-size:48px">${fmt(q.a, isYear(q))}</div>${q.unit ? `<div class="unit">${tx(q.unit)}</div>` : ''}</div>`;
     }
     const lastInRound = g.i + 1 >= Engine.round(g).qs.length;
     const lastRound = g.r + 1 >= g.rounds.length;
@@ -434,7 +436,7 @@
     requestAnimationFrame(() => document.querySelectorAll('.fill[data-w]').forEach(el => { el.style.width = el.dataset.w + '%'; }));
     // Räkna upp siffran
     const c = document.querySelector('[data-count]');
-    if (c && !c.dataset.done) countUp(c, +c.dataset.count);
+    if (c && !c.dataset.done) countUp(c, +c.dataset.count, !!c.dataset.yr);
     // Konfetti
     const g = S.game;
     if (S.screen === 'game' && g) {
@@ -445,13 +447,13 @@
     }
   }
 
-  function countUp(el, to) {
+  function countUp(el, to, yr) {
     el.dataset.done = 1;
     const t0 = performance.now(), dur = 900;
     const dec = String(to).includes('.') ? String(to).split('.')[1].length : 0;
     const step = now => {
       const k = Math.min(1, (now - t0) / dur), e = 1 - (1 - k) ** 3;
-      el.textContent = fmt(+(to * e).toFixed(dec));
+      el.textContent = fmt(+(to * e).toFixed(dec), yr);
       if (k < 1) requestAnimationFrame(step);
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
