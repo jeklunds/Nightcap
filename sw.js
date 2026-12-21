@@ -1,5 +1,5 @@
 // Nightcap: fungerar offline. Ändra VERSION när filer ändras så uppdateras cachen.
-const VERSION='nightcap-v3';
+const VERSION='nightcap-v4';
 const FILES=[
  "./",
  "index.html",
@@ -38,6 +38,7 @@ const FILES=[
  "img/land-fi.webp",
  "img/land-il.webp",
  "img/land-se.webp",
+ "img/logo-nightcap.webp",
  "img/mark.webp",
  "img/med-au.webp",
  "img/med-fi.webp",
@@ -52,6 +53,7 @@ const FILES=[
  "fonts/atkinson-400i.ttf",
  "fonts/atkinson-700.ttf",
  "fonts/young-serif.ttf",
+ "icons/apple-touch-icon.png",
  "icons/icon-192.png",
  "icons/icon-512.png",
  "icons/icon-maskable.png"
