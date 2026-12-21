@@ -8,15 +8,18 @@ Appikonen måste tåla att klippas till cirkel eller rundad ruta av telefonen. D
 
 ---
 
-## Variant A: Mässingsmedaljong med glas
+## Variant A: Glaset och lågan
 
-Medaljongen är hjälten på startsidan och hela ikonen. Samma familj som landsmedaljongerna.
+Ingen rund mässingsmedaljong, så att den inte liknar landsbrickorna i Culture Clash. Här är hjälten själva glaset, ett riktigt tungt whiskyglas med ett ljus bakom, lysande bärnsten i stället för relief i metall.
 
 ### A1. Appikon
-A round embossed brass medallion with a thick raised rim, centred on a dark oiled walnut wood plank background that fills the entire square image edge to edge. In the middle of the medallion, in bas-relief, a heavy short whisky tumbler half full with a single small candle flame floating just above its rim, simple bold shapes, hand-chased details, warm gold brass with darker patina in the recesses. Lit by a single candle from below and slightly to the front, so the lower edges catch warm highlights and the upper edges fall into soft shadow, with a soft realistic shadow of the medallion on the wood. The medallion fills about 58 percent of the image width and sits exactly in the centre, wood grain runs vertically, no text, no letters, no logo, no border, no frame. Square image, 1024 x 1024.
+A heavy cut-crystal whisky tumbler half full of amber whisky, standing on a dark oiled walnut wood bar top that fills the entire square image edge to edge, the wood grain runs vertically. Behind the glass, out of focus, a single lit candle whose warm light glows through the whisky so the liquid shines like amber and throws a soft golden reflection on the wood in front of the glass. The glass edges catch warm highlights from below, deep soft shadows elsewhere, a few tiny warm reflections in the crystal, photorealistic but slightly stylised, handcrafted mood, no ice, no hands, no smoke, no text, no logo. The glass is exactly centred and fills about 50 percent of the image height, the background falls to near black towards all edges, even into the corners. Square image, 1024 x 1024.
 
 ### A2. Hjältebild till startsidan
-A large round embossed brass medallion with a thick raised rim, seen straight on, in the middle of the medallion in bas-relief a heavy short whisky tumbler half full with a single small candle flame floating just above its rim, simple bold shapes, hand-chased details, warm gold brass with darker patina in the recesses. Lit by a single candle from below and slightly to the front so the lower edges catch warm highlights and the upper edges fall into shadow, soft realistic shadows inside the relief, handcrafted look, no text, no letters, no flag. Centred, the medallion fills about 85 percent of the image width, pure solid black background, hex #000000. Square image, 1024 x 1024.
+A heavy cut-crystal whisky tumbler half full of amber whisky, seen straight from the front at a slightly low angle, a single small candle flame floating on the whisky surface as if reflected, warm candlelight from below and slightly to the front so the glass edges catch warm amber highlights and the whisky glows, deep soft shadows, a few tiny warm reflections in the crystal, photorealistic but slightly stylised, no ice, no hands, no smoke, no text, no coaster. Centred, the glass fills about 65 percent of the image width, pure solid black background, hex #000000. Square image, 1024 x 1024.
+
+### A3. Valfri bar-bakgrund till startsidan
+The top of a long polished dark walnut bar counter seen straight from the front, filling the lower third of the image, with a faint warm reflection of a candle glow on the wood, above it a plain dark wall in deep near-black brown fading to black, no glasses, no bottles, no people, no text, calm and low contrast so that a glass image and buttons can be placed on top. Portrait image, 1080 x 1920.
 
 ---
 
