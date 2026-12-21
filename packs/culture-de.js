@@ -48,7 +48,6 @@
     { type: 'number', c: 'food', d: 3, q: ['Ungefär hur många olika brödsorter finns det i Tyskland?', 'Roughly how many different types of bread are there in Germany?'], a: 3000, tol: 500, unit: ['sorter', 'types'] },
     { type: 'number', c: 'food', d: 3, q: ['Hur många liter öl dricker en tysk i snitt per år?', 'How many litres of beer does the average German drink per year?'], a: 90, tol: 12, unit: ['liter', 'litres'] },
     { type: 'number', c: 'misc', d: 2, q: ['Hur många besökare kommer ungefär till Oktoberfest varje år? (i miljoner)', 'Roughly how many visitors come to Oktoberfest each year? (in millions)'], a: 6.5, tol: 1, unit: ['miljoner', 'million'] },
-    { type: 'number', c: 'sport', d: 1, q: ['Hur många gånger har Tyskland vunnit herrarnas fotbolls-VM?', 'How many times has Germany won the men\u2019s football World Cup?'], a: 4, tol: 0, unit: ['gånger', 'times'] },
 
   ]
 });
