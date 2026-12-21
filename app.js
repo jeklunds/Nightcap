@@ -618,6 +618,8 @@
     }
   });
 
+  // Ingen långtrycksmeny utom i inmatningsfält
+  document.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea,select')) e.preventDefault(); });
   app.addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
     if (!b || b.tagName === 'INPUT') return;
