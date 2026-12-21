@@ -209,7 +209,7 @@
     const p = g.players[Engine.turn(g)];
     const pk = packById(q.pack);
     const qtext = tx(q.q);
-    const band = pk && pk.culture ? `<div class="band">${flag(pk.culture)}<span class="who"><b>${tx(pk.name)}</b></span></div>` : '';
+    const band = pk && pk.culture ? `<div class="cband">${flag(pk.culture)}<span>${L().passAbout(tx(pk.adj))}</span></div>` : '';
     return `${band}<div class="qcard${g.mode === 'clash' ? ' cc' : ''}"><div class="meta"><span class="player" style="--pc:${p.color}">${esc(p.name)}</span>${diff(q.d)}</div>
       <p class="q">${qtext}</p><span class="serial" aria-hidden="true">No ${String(g.r + 1)}-${String(g.i + 1).padStart(2, '0')}</span>${(pk && pk.id !== 'base') || q.c ? `<div class="tags">${q.c && L().cats[q.c] ? `<span class="cattag">${catIcon(q.c)}${L().cats[q.c]}</span>` : ''}${pk && pk.id !== 'base' && !pk.culture ? `<span class="packtag">${pk.culture ? flag(pk.culture) : ''}${tx(pk.name)}</span>` : ''}</div>` : ''}</div>`;
   }
