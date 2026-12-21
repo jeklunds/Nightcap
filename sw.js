@@ -1,7 +1,9 @@
 // Nightcap: fungerar offline. Ändra VERSION när filer ändras så uppdateras cachen.
-const VERSION='nightcap-v12';
+importScripts('version.js');
+const VERSION='nightcap-v'+self.NC_VERSION;
 const FILES=[
  "./",
+ "version.js",
  "index.html",
  "style.css",
  "manifest.webmanifest",
@@ -58,9 +60,18 @@ const FILES=[
  "icons/icon-512.png",
  "icons/icon-maskable.png"
 ];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+// Nätet först (max 4 s), cachen som reserv: nya filer syns direkt när det finns nät, och appen funkar ändå offline.
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
-  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||fetch(e.request).then(r=>{if(r.ok&&new URL(e.request.url).origin===location.origin){const cp=r.clone();caches.open(VERSION).then(c=>c.put(e.request,cp))}return r}).catch(()=>caches.match('index.html'))));
+  e.respondWith((async()=>{
+    try{
+      const r=await Promise.race([fetch(e.request,{cache:'no-cache'}),new Promise((_,no)=>setTimeout(no,4000))]);
+      if(r.ok&&new URL(e.request.url).origin===location.origin){const cp=r.clone();caches.open(VERSION).then(c=>c.put(e.request,cp))}
+      return r;
+    }catch(_){
+      return (await caches.match(e.request,{ignoreSearch:true}))||(await caches.match('index.html'));
+    }
+  })());
 });
