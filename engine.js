@@ -1,13 +1,13 @@
 // SPELMOTOR – bara regler och data, inget utseende.
 // Kan återanvändas senare (t.ex. för en version med flera telefoner).
 window.Engine = (() => {
-  const TYPES = ['classic', 'order', 'number', 'fake'];
+  const TYPES = ['classic', 'order', 'number', 'compare'];
   const COLORS = ['#d3a24d', '#7fb394', '#7f9bd0', '#cf8a86', '#aa9ad8', '#6fb3a8'];
 
   const text = (t, lang) => t == null ? '' : Array.isArray(t) ? (lang === 'en' ? (t[1] || t[0]) : t[0]) : String(t);
 
   const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-  const qid = (packId, q) => packId + ':' + q.type + ':' + hash(JSON.stringify([q.q, q.a, q.t, q.f, q.items]));
+  const qid = (packId, q) => packId + ':' + q.type + ':' + hash(JSON.stringify(q.b === undefined ? [q.q, q.a, q.t, q.f, q.items] : [q.q, q.a, q.t, q.f, q.items, q.b]));
 
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -30,12 +30,12 @@ window.Engine = (() => {
     if (q.type === 'classic') return q.q && q.a != null && Array.isArray(q.w) && q.w.length >= 1;
     if (q.type === 'order') return q.q && Array.isArray(q.items) && q.items.length >= 3;
     if (q.type === 'number') return q.q && typeof q.a === 'number';
-    if (q.type === 'fake') return Array.isArray(q.t) && q.t.length >= 2 && q.f;
+    if (q.type === 'compare') return q.q && q.a != null && q.b != null;
     return false;
   }
 
   function countByType(map) {
-    const c = { classic: 0, order: 0, number: 0, fake: 0 };
+    const c = { classic: 0, order: 0, number: 0, compare: 0 };
     for (const id in map) if (!map[id].cult) c[map[id].type]++;
     return c;
   }
@@ -107,7 +107,7 @@ window.Engine = (() => {
     }
     return {
       mode,
-      players: players.map((p, i) => ({ name: p.name, culture: p.culture || null, color: p.color || COLORS[i % COLORS.length], score: 0, roundScores: [], st: { right: 0, wrong: 0, streak: 0, best: 0, hard: 0, byType: { classic: 0, order: 0, number: 0, fake: 0 }, byCult: {} } })),
+      players: players.map((p, i) => ({ name: p.name, culture: p.culture || null, color: p.color || COLORS[i % COLORS.length], score: 0, roundScores: [], st: { right: 0, wrong: 0, streak: 0, best: 0, hard: 0, byType: { classic: 0, order: 0, number: 0, compare: 0 }, byCult: {} } })),
       rounds: rounds.filter(r => r.qs.length),
       r: 0, i: 0,
       phase: 'roundIntro',
@@ -128,7 +128,7 @@ window.Engine = (() => {
     if (!q) return null;
     let v = { id: q.id };
     if (q.type === 'classic') v.opts = shuffle([{ x: q.a, ok: true }].concat(q.w.slice(0, 3).map(x => ({ x, ok: false }))));
-    if (q.type === 'fake') v.opts = shuffle(q.t.slice(0, 3).map(x => ({ x, ok: false })).concat([{ x: q.f, ok: true }]));
+    if (q.type === 'compare') v.opts = shuffle([{ x: q.a, v: q.va, ok: true }, { x: q.b, v: q.vb, ok: false }]);
     if (q.type === 'order') {
       const idx = q.items.map((_, k) => k);
       let s = shuffle(idx), tries = 0;
@@ -147,7 +147,7 @@ window.Engine = (() => {
     const pts = correct ? q.d : 0;
     p.score += pts;
     const rs = p.roundScores; while (rs.length <= g.r) rs.push(0); rs[g.r] += pts;
-    if (correct) { p.st.right++; p.st.streak++; p.st.best = Math.max(p.st.best, p.st.streak); p.st.byType[q.type]++; if (q.d === 3) p.st.hard++; if (q.cult) { p.st.byCult = p.st.byCult || {}; p.st.byCult[q.cult] = (p.st.byCult[q.cult] || 0) + 1; } }
+    if (correct) { p.st.right++; p.st.streak++; p.st.best = Math.max(p.st.best, p.st.streak); p.st.byType[q.type] = (p.st.byType[q.type] || 0) + 1; if (q.d === 3) p.st.hard++; if (q.cult) { p.st.byCult = p.st.byCult || {}; p.st.byCult[q.cult] = (p.st.byCult[q.cult] || 0) + 1; } }
     else { p.st.wrong++; p.st.streak = 0; }
     g.last = { correct, pts, player: turn(g) };
     g.phase = 'result';
@@ -201,7 +201,7 @@ window.Engine = (() => {
     }
     for (const t of g.mode === 'clash' ? [] : TYPES) {
       if (!g.rounds.some(r => r.type === t || r.type === 'mixed')) continue;
-      const w = best(p => p.st.byType[t], 1);
+      const w = best(p => p.st.byType[t] || 0, 1);
       if (w != null) res.list.push({ title: titles[t], who: w, key: t });
     }
     const s = best(p => p.st.best, 3); if (s != null) res.list.push({ title: titles.streak, who: s, key: 'streak' });
