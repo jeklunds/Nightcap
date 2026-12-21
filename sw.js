@@ -1,5 +1,5 @@
 // Nightcap: fungerar offline. Ändra VERSION när filer ändras så uppdateras cachen.
-const VERSION='nightcap-v3';
+const VERSION='nightcap-v4';
 const FILES=[
  "./",
  "index.html",
