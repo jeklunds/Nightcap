@@ -74,8 +74,10 @@ window.Engine = (() => {
           // Jämna ut mellan kulturerna: välj den kultur spelaren fått minst av hittills
           const order = shuffle(targets).sort((a, b) => (given[pi][a] || 0) - (given[pi][b] || 0));
           let id = null;
-          for (const c of order) { [id] = pick(all.filter(q => q.cult === c), 1, seenSet, taken); if (id) { given[pi][c] = (given[pi][c] || 0) + 1; break; } }
-          if (!id) [id] = pick(all.filter(q => q.cult !== me), 1, seenSet, taken);
+          // Stigande svårighet: runda 1 = lätta (1 p), runda 2 = medel (2 p), runda 3 = svåra (3 p). Tar det slut tas närmaste svårighet.
+          const want = r + 1, near = list => { for (const d of [want, ...[1, 2, 3].filter(x => x !== want).sort((a, b) => Math.abs(a - want) - Math.abs(b - want))]) { const l = list.filter(q => q.d === d); if (l.some(q => !taken.has(q.id))) return l; } return list; };
+          for (const c of order) { [id] = pick(near(all.filter(q => q.cult === c)), 1, seenSet, taken); if (id) { given[pi][c] = (given[pi][c] || 0) + 1; break; } }
+          if (!id) [id] = pick(near(all.filter(q => q.cult !== me)), 1, seenSet, taken);
           if (!id) break;
           qs.push(id);
         }

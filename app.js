@@ -194,7 +194,7 @@
 
   phases.roundIntro = g => {
     const t = Engine.round(g).type;
-    return `${hud(g)}<div class="intro"><div class="rn">${L().round} ${g.r + 1} ${L().of} ${g.rounds.length}</div>${typeIcon(t)}<h2>${g.mode === 'clash' ? L().clash : L().types[t]}</h2><p>${g.mode === 'clash' ? L().clashHelp : L().typeHelp[t]}</p></div>
+    return `${hud(g)}<div class="intro"><div class="rn">${L().round} ${g.r + 1} ${L().of} ${g.rounds.length}</div>${g.mode === 'clash' ? `<div class="glyph" data-t="mixed"><span>${Math.min(g.r, 2) + 1}p</span></div>` : typeIcon(t)}<h2>${g.mode === 'clash' ? L().clashRounds[Math.min(g.r, 2)] : L().types[t]}</h2><p>${g.mode === 'clash' ? L().clashRoundHelp[Math.min(g.r, 2)] + (g.r === 0 ? ' ' + L().clashHelp : '') : L().typeHelp[t]}</p></div>
     <button class="btn" data-act="adv">${L().letsGo}</button>`;
   };
 
