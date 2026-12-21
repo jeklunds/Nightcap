@@ -133,10 +133,15 @@
     const clash = s.mode === 'clash';
     if (!s.cults) s.cults = []; if (!s.tcults) s.tcults = [];
     s.cults = s.cults.map(c => PILOT.includes(c) ? c : ''); s.tcults = s.tcults.map(c => PILOT.includes(c) ? c : '');
-    const cultSel = (i, team) => clash ? `<span class="flagbox">${flag((team ? s.tcults : s.cults)[i])}</span><select class="cult" data-inp="${team ? 'tcult' : 'cult'}" data-i="${i}" aria-label="${L().homeCult}">${[''].concat(cultures().map(p => p.culture)).map(c => `<option value="${c}" ${((team ? s.tcults : s.cults)[i] || '') === c ? 'selected' : ''}>${c ? tx(cultures().find(p => p.culture === c).name) : L().noCult}</option>`).join('')}</select>` : '';
+    const cultSel = (i, team) => {
+      if (!clash) return '';
+      const c = (team ? s.tcults : s.cults)[i] || '';
+      const pk = c && cultures().find(p => p.culture === c);
+      return `<button type="button" class="cultbtn${c ? ' set' : ''}" data-act="cultOpen" data-arg="${team ? 't' : 'p'}${i}" aria-haspopup="listbox" aria-label="${L().homeCult}"><span class="flagbox">${c ? flag(c) : '<i class="noflag"></i>'}</span><span class="cn">${pk ? tx(pk.name) : L().noCult}</span><svg class="chev" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.500 6 6.500 11 1.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    };
     const list = s.team
-      ? s.teams.map((n, i) => `<div class="prow"><span class="dot" style="color:${Engine.COLORS[i]}"></span><input type="text" id="team${i}" data-inp="team" data-i="${i}" value="${esc(n)}" placeholder="${i ? L().teamB : L().teamA}" maxlength="18" autocomplete="off">${cultSel(i, 1)}</div>`).join('')
-      : s.names.map((n, i) => `<div class="prow"><span class="dot" style="color:${Engine.COLORS[i]}"></span><input type="text" id="pl${i}" data-inp="name" data-i="${i}" value="${esc(n)}" placeholder="${L().namePh} ${i + 1}" maxlength="18" autocomplete="off">${cultSel(i)}${s.names.length > 1 ? `<button class="btn ghost icon" data-act="rmPlayer" data-arg="${i}" aria-label="${L().del}">&times;</button>` : ''}</div>`).join('');
+      ? s.teams.map((n, i) => `<div class="prow${clash ? ' cl' : ''}"><span class="dot" style="color:${Engine.COLORS[i]}"></span><input type="text" id="team${i}" data-inp="team" data-i="${i}" value="${esc(n)}" placeholder="${i ? L().teamB : L().teamA}" maxlength="18" autocomplete="off">${cultSel(i, 1)}</div>`).join('')
+      : s.names.map((n, i) => `<div class="prow${clash ? ' cl' : ''}"><span class="dot" style="color:${Engine.COLORS[i]}"></span><input type="text" id="pl${i}" data-inp="name" data-i="${i}" value="${esc(n)}" placeholder="${L().namePh} ${i + 1}" maxlength="18" autocomplete="off">${cultSel(i)}${s.names.length > 1 ? `<button class="btn ghost icon" data-act="rmPlayer" data-arg="${i}" aria-label="${L().del}">&times;</button>` : ''}</div>`).join('');
     return `<div class="top">${backBtn()}<h2 class="sp" style="font-size:24px">${L().who}</h2>${muteBtn()}</div>
     <div class="pill" style="align-self:flex-start">${modeName(s.mode)}</div>
     <div class="seg"><button data-act="team" data-arg="0" class="${s.team ? '' : 'on'}">${L().players}</button><button data-act="team" data-arg="1" class="${s.team ? 'on' : ''}">${L().teams}</button></div>
@@ -189,14 +194,14 @@
 
   phases.roundIntro = g => {
     const t = Engine.round(g).type;
-    return `${hud(g)}<div class="intro"><div class="rn">${L().round} ${g.r + 1} ${L().of} ${g.rounds.length}</div>${typeIcon(t)}<h2>${g.mode === 'clash' ? L().clash : L().types[t]}</h2><p>${g.mode === 'clash' ? L().clashHelp : L().typeHelp[t]}</p></div>
+    return `${hud(g)}<div class="intro"><div class="rn">${L().round} ${g.r + 1} ${L().of} ${g.rounds.length}</div>${g.mode === 'clash' ? `<div class="glyph" data-t="mixed"><span>${Math.min(g.r, 2) + 1}p</span></div>` : typeIcon(t)}<h2>${g.mode === 'clash' ? L().clashRounds[Math.min(g.r, 2)] : L().types[t]}</h2><p>${g.mode === 'clash' ? L().clashRoundHelp[Math.min(g.r, 2)] + (g.r === 0 ? ' ' + L().clashHelp : '') : L().typeHelp[t]}</p></div>
     <button class="btn" data-act="adv">${L().letsGo}</button>`;
   };
 
   phases.pass = g => {
     const p = g.players[Engine.turn(g)];
     const cq = g.mode === 'clash' ? Engine.currentQ(g, MAP) : null;
-    return `${hud(g)}<div class="pass" style="color:${p.color}">${(cq && cq.cult && cultIcon(cq.cult, 'pass-icon')) || '<div class="phone"></div>'}<p style="color:var(--ink);margin:0;font-size:20px">${L().passTo}</p><div class="who">${esc(p.name)}</div></div>
+    return `${hud(g)}<div class="pass" style="color:${p.color}">${cq && cq.cult ? `<div class="pass-flag">${flag(cq.cult)}</div><p class="pass-about">${L().passAbout(tx(cultures().find(c => c.culture === cq.cult).adj))}</p>` : '<div class="phone"></div>'}<p style="color:var(--ink);margin:0;font-size:20px">${L().passTo}</p><div class="who">${esc(p.name)}</div></div>
     <button class="btn" data-act="adv">${L().ready}</button>`;
   };
 
@@ -204,7 +209,7 @@
     const p = g.players[Engine.turn(g)];
     const pk = packById(q.pack);
     const qtext = tx(q.q);
-    const band = pk && pk.culture ? `<div class="band">${cultIcon(pk.culture, 'band-icon')}<span class="who">${flag(pk.culture)}<b>${tx(pk.name)}</b></span></div>` : '';
+    const band = pk && pk.culture ? `<div class="cband">${flag(pk.culture)}<span>${L().passAbout(tx(pk.adj))}</span></div>` : '';
     return `${band}<div class="qcard${g.mode === 'clash' ? ' cc' : ''}"><div class="meta"><span class="player" style="--pc:${p.color}">${esc(p.name)}</span>${diff(q.d)}</div>
       <p class="q">${qtext}</p><span class="serial" aria-hidden="true">No ${String(g.r + 1)}-${String(g.i + 1).padStart(2, '0')}</span>${(pk && pk.id !== 'base') || q.c ? `<div class="tags">${q.c && L().cats[q.c] ? `<span class="cattag">${catIcon(q.c)}${L().cats[q.c]}</span>` : ''}${pk && pk.id !== 'base' && !pk.culture ? `<span class="packtag">${pk.culture ? flag(pk.culture) : ''}${tx(pk.name)}</span>` : ''}</div>` : ''}</div>`;
   }
@@ -406,7 +411,12 @@
       <button class="btn ghost" data-act="statsReset">${L().statsReset}</button>`;
   };
 
-  const modalHtml = () => S.modal === 'reset' ? `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2 style="font-size:24px">${L().statsResetQ}</h2><button class="btn badb" data-act="statsResetYes">${L().statsResetYes}</button><button class="btn ghost" data-act="modalClose">${L().cancel}</button></div></div>` : S.modal === 'quit' ? `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2 style="font-size:26px">${L().quit}</h2><button class="btn badb" data-act="quitYes">${L().quitYes}</button><button class="btn ghost" data-act="modalClose">${L().quitNo}</button></div></div>` : '';
+  const cultSheet = () => {
+    const s = S.setup, [k, i] = [S.modal[5], +S.modal.slice(6)], cur = ((k === 't' ? s.tcults : s.cults) || [])[i] || '';
+    const opt = (c, name) => `<button type="button" role="option" aria-selected="${cur === c}" class="opt${cur === c ? ' on' : ''}" data-act="cultPick" data-arg="${c}"><span class="flagbox">${c ? flag(c) : '<i class="noflag"></i>'}</span><span class="cn">${name}</span>${cur === c ? '<span class="tick" aria-hidden="true">&#10003;</span>' : ''}</button>`;
+    return `<div class="modal sheet" data-act="modalClose" role="dialog" aria-modal="true" aria-label="${L().homeCult}"><div class="card" role="listbox" data-stop="1"><h2 style="font-size:22px">${L().homeCult}</h2>${cultures().map(p => opt(p.culture, tx(p.name))).join('')}${opt('', L().noCult)}</div></div>`;
+  };
+  const modalHtml = () => S.modal && S.modal.startsWith('cult:') ? cultSheet() : S.modal === 'reset' ? `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2 style="font-size:24px">${L().statsResetQ}</h2><button class="btn badb" data-act="statsResetYes">${L().statsResetYes}</button><button class="btn ghost" data-act="modalClose">${L().cancel}</button></div></div>` : S.modal === 'quit' ? `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2 style="font-size:26px">${L().quit}</h2><button class="btn badb" data-act="quitYes">${L().quitYes}</button><button class="btn ghost" data-act="modalClose">${L().quitNo}</button></div></div>` : '';
 
   // ---------- Rita ----------
   let lastKey = '';
@@ -538,7 +548,9 @@
     numReveal() { S.game.view.revealed = true; Sfx.reveal(); render(); },
     judge(v) { if (S.game.phase !== 'question') return; doAnswer(v === '1'); },
     quit() { S.modal = 'quit'; render(); },
-    modalClose() { S.modal = null; render(); },
+    cultOpen(arg) { S.modal = 'cult:' + arg; render(); },
+    cultPick(c) { const k = S.modal[5], i = +S.modal.slice(6); (k === 't' ? (S.setup.tcults = S.setup.tcults || []) : (S.setup.cults = S.setup.cults || []))[i] = c; S.modal = null; render(); },
+    modalClose(_, b, e) { if (e && e.target.closest('[data-stop]')) return; S.modal = null; render(); },
     quitYes() { S.modal = null; S.game = null; store.set('game', null); S.screen = 'home'; leaveHash(); render(); },
     resume() { const g = store.get('game', null); if (!g) return render(); rebuild(); S.game = g; S.screen = 'game'; S.modal = null; render(); },
     again() { S.game = null; startGame(); },

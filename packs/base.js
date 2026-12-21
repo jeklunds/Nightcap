@@ -95,7 +95,7 @@
     { type: 'number', c: 'geo', d: 2, q: ['Hur djup är Marianergraven på djupaste stället?', 'How deep is the Mariana Trench at its deepest point?'], a: 10935, tol: 1000, unit: ['meter', 'metres'] },
     { type: 'number', c: 'lang', d: 3, q: ['Ungefär hur många språk talas i världen?', 'Roughly how many languages are spoken in the world?'], a: 7100, tol: 1500, unit: ['språk', 'languages'] },
     { type: 'number', c: 'sci', d: 3, q: ['Hur varmt är det i solens kärna? (i miljoner grader)', 'How hot is the Sun\u2019s core? (in millions of degrees)'], a: 15, tol: 3, unit: ['miljoner °C', 'million °C'] },
-    { type: 'number', c: 'nat', d: 3, q: ['Hur mycket kan en blåvals tunga väga?', 'How much can a blue whale\u2019s tongue weigh?'], a: 2700, tol: 1000, unit: 'kg', fun: ['Ungefär lika mycket som en elefant!', 'About as much as an elephant!'] },
+    { type: 'number', c: 'nat', d: 3, q: ['Hur mycket kan en blåvals tunga väga?', 'How much can a blue whale\u2019s tongue weigh?'], a: 2700, tol: 1000, unit: 'kg', fun: ['Lika mycket som en mindre elefant!', 'As much as a small elephant!'] },
     { type: 'number', c: 'nat', d: 2, q: ['Hur fort kan en gepard springa som snabbast?', 'How fast can a cheetah run at top speed?'], a: 110, tol: 15, unit: 'km/h' },
     { type: 'number', c: 'sci', d: 1, q: ['Hur många liter blod har en vuxen människa?', 'How many litres of blood does an adult have?'], a: 5, tol: 1, unit: ['liter', 'litres'] },
     { type: 'number', c: 'film', d: 2, q: ['Hur många bilder per sekund visar en vanlig biofilm?', 'How many frames per second does a normal cinema film show?'], a: 24, tol: 2, unit: ['bilder/s', 'frames/s'] },

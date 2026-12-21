@@ -6,6 +6,7 @@ window.I18N = {
     evening: 'Kvällsomgång', eveningSub: '4 rundor, ca 40 minuter',
     quick: 'Snabbspel', quickSub: '1 blandad runda, ca 10 minuter',
     clash: 'Culture Clash', clashSub: 'Frågor om varandras hemländer, ca 25 minuter',
+    clashRounds: ['Uppvärmning', 'Skärpt läge', 'Finalen'], clashRoundHelp: ['Lätta frågor, 1 poäng styck.', 'Lite klurigare frågor, 2 poäng styck.', 'De svåra frågorna, 3 poäng styck.'],
     clashHelp: 'Alla får frågor om de andra spelarnas hemländer, aldrig om sitt eget.',
     clashHint: 'Välj varje spelares hemland. Du får frågor om de andras länder, aldrig om ditt eget.',
     awardWhyCult: (n, c) => `Flest rätt om ${c} (${n})`,
@@ -18,7 +19,7 @@ window.I18N = {
     teamA: 'Lag Blixt', teamB: 'Lag Kaos',
     round: 'Runda', of: 'av', question: 'Fråga',
     points: 'poäng', point: 'poäng', pts: 'p', pt: 'p',
-    passTo: 'Skicka telefonen till', ready: 'Visa frågan',
+    passTo: 'Skicka telefonen till', passAbout: a => `Fråga om ${a} kultur`, ready: 'Visa frågan',
     yourTurn: 'Din tur!',
     types: { classic: 'Vanliga frågor', order: 'Ordna i rätt ordning', number: 'Gissa siffran', compare: 'Vem eller vad är störst?', mixed: 'Blandat kaos' },
     typeHelp: {
@@ -75,6 +76,7 @@ window.I18N = {
     evening: 'Game night', eveningSub: '4 rounds, about 40 minutes',
     quick: 'Quick game', quickSub: '1 mixed round, about 10 minutes',
     clash: 'Culture Clash', clashSub: 'Questions about each other\u2019s home countries, about 25 minutes',
+    clashRounds: ['Warm-up', 'Getting serious', 'The finale'], clashRoundHelp: ['Easy questions, 1 point each.', 'Trickier questions, 2 points each.', 'The hard ones, 3 points each.'],
     clashHelp: 'Everyone gets questions about the other players\u2019 home countries, never their own.',
     clashHint: 'Pick each player\u2019s home country. You get questions about the others\u2019 countries, never your own.',
     awardWhyCult: (n, c) => `Most right about ${c} (${n})`,
@@ -87,7 +89,7 @@ window.I18N = {
     teamA: 'Team Thunder', teamB: 'Team Chaos',
     round: 'Round', of: 'of', question: 'Question',
     points: 'points', point: 'point', pts: 'pts', pt: 'pt',
-    passTo: 'Pass the phone to', ready: 'Show the question',
+    passTo: 'Pass the phone to', passAbout: a => `Question about ${a} culture`, ready: 'Show the question',
     yourTurn: 'Your turn!',
     types: { classic: 'Classic questions', order: 'Put it in order', number: 'Guess the number', compare: 'Which is bigger?', mixed: 'Mixed mayhem' },
     typeHelp: {
