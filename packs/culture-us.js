@@ -44,7 +44,7 @@
     // ---------- GISSA SIFFRAN ----------
     { type: 'number', c: 'misc', d: 1, q: ['Hur många stjärnor har USA:s flagga?', 'How many stars are on the US flag?'], a: 50, tol: 0, unit: ['stjärnor', 'stars'] },
     { type: 'number', c: 'misc', d: 2, q: ['Hur många ränder har USA:s flagga?', 'How many stripes are on the US flag?'], a: 13, tol: 0, unit: ['ränder', 'stripes'] },
-    { type: 'number', c: 'geo', d: 2, q: ['Hur många invånare har USA? (i miljoner)', 'How many people live in the USA? (in millions)'], a: 335, tol: 12, unit: ['miljoner', 'million'] },
+    {"type": "number", "c": "geo", "d": 2, "q": ["Hur många invånare har USA? (i miljoner)", "How many people live in the USA? (in millions)"], "a": 340, "tol": 12, "unit": ["miljoner", "million"]},
     { type: 'number', c: 'hist', d: 1, q: ['Vilket år landade den första människan på månen?', 'In which year did the first human land on the Moon?'], a: 1969, tol: 1, unit: '' },
     { type: 'number', c: 'geo', d: 3, q: ['Hur hög är Frihetsgudinnan inklusive piedestalen?', 'How tall is the Statue of Liberty including its pedestal?'], a: 93, tol: 8, unit: ['meter', 'metres'] },
     { type: 'number', c: 'food', d: 3, q: ['Hur många kalkoner äts ungefär på Thanksgiving? (i miljoner)', 'Roughly how many turkeys are eaten at Thanksgiving? (in millions)'], a: 46, tol: 8, unit: ['miljoner', 'million'] },

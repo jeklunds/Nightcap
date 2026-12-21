@@ -44,7 +44,6 @@
     // ---------- GISSA SIFFRAN ----------
     { type: 'number', c: 'geo', d: 2, q: ['Hur många länder gränsar Italien till, inklusive de små staterna?', 'How many countries border Italy, counting the tiny states?'], a: 6, tol: 0, unit: ['länder', 'countries'], fun: ['Frankrike, Schweiz, Österrike, Slovenien, San Marino och Vatikanstaten.', 'France, Switzerland, Austria, Slovenia, San Marino and Vatican City.'] },
     { type: 'number', c: 'geo', d: 2, q: ['Hur många invånare har Italien? (i miljoner)', 'How many people live in Italy? (in millions)'], a: 59, tol: 3, unit: ['miljoner', 'million'] },
-    { type: 'number', c: 'sport', d: 1, q: ['Hur många gånger har Italien vunnit herrarnas fotbolls-VM?', 'How many times has Italy won the men\u2019s football World Cup?'], a: 4, tol: 0, unit: ['gånger', 'times'] },
     { type: 'number', c: 'food', d: 3, q: ['Ungefär hur många olika pastaformer finns det?', 'Roughly how many different pasta shapes are there?'], a: 350, tol: 100, unit: ['former', 'shapes'] },
     { type: 'number', c: 'food', d: 3, q: ['Hur många kilo pasta äter en italienare i snitt per år?', 'How many kilos of pasta does the average Italian eat per year?'], a: 23, tol: 3, unit: 'kg' },
     { type: 'number', c: 'geo', d: 3, q: ['Hur många grader lutar Pisatornet ungefär?', 'Roughly how many degrees does the Leaning Tower of Pisa lean?'], a: 4, tol: 1, unit: ['grader', 'degrees'] },
