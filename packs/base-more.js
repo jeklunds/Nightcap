@@ -3,7 +3,6 @@
   addTo: 'base',
   questions: [
     // ---------- SPRÅK ----------
-    { type: 'classic', c: 'lang', d: 2, q: ['Vilket språk har flest personer som modersmål?', 'Which language has the most native speakers?'], a: ['Mandarin (kinesiska)', 'Mandarin Chinese'], w: [['Engelska', 'English'], ['Spanska', 'Spanish'], 'Hindi'] },
     { type: 'classic', c: 'lang', d: 2, q: ['Vilket språk talas i Katalonien vid sidan av spanska?', 'Which language is spoken in Catalonia alongside Spanish?'], a: ['Katalanska', 'Catalan'], w: [['Baskiska', 'Basque'], ['Galiciska', 'Galician'], ['Portugisiska', 'Portuguese']] },
     { type: 'classic', c: 'lang', d: 1, q: ['Vad betyder "bon appétit"?', 'What does "bon appétit" mean?'], a: ['Smaklig måltid', 'Enjoy your meal'], w: [['Tack för maten', 'Thanks for the meal'], ['God natt', 'Good night'], ['Skål', 'Cheers']] },
     { type: 'classic', c: 'lang', d: 1, q: ['Vad heter "tack" på italienska?', 'What is "thank you" in Italian?'], a: 'Grazie', w: ['Gracias', 'Merci', 'Obrigado'] },
@@ -12,11 +11,10 @@
     { type: 'classic', c: 'lang', d: 2, q: ['Vilket av dessa språk skrivs från höger till vänster?', 'Which of these languages is written right to left?'], a: ['Arabiska', 'Arabic'], w: [['Grekiska', 'Greek'], 'Hindi', ['Thailändska', 'Thai']] },
     { type: 'classic', c: 'lang', d: 2, q: ['Vilket språk talas av flest människor totalt, när man räknar in andraspråk?', 'Which language has the most speakers in total, counting second-language speakers?'], a: ['Engelska', 'English'], w: [['Mandarin', 'Mandarin'], ['Spanska', 'Spanish'], 'Hindi'] },
     { type: 'order', c: 'lang', d: 3, q: ['Ordna språken efter antal modersmålstalare, flest först', 'Order the languages by native speakers, most first'], items: [{ x: 'Mandarin', v: ['ca 940 miljoner', 'c. 940 million'] }, { x: ['Spanska', 'Spanish'], v: ['ca 485 miljoner', 'c. 485 million'] }, { x: ['Engelska', 'English'], v: ['ca 380 miljoner', 'c. 380 million'] }, { x: 'Hindi', v: ['ca 345 miljoner', 'c. 345 million'] }] },
-    { type: 'number', c: 'lang', d: 2, q: ['Hur många språk talas det ungefär i världen?', 'Roughly how many languages are spoken in the world?'], a: 7100, tol: 800, unit: ['språk', 'languages'] },
     { type: 'number', c: 'lang', d: 2, q: ['Hur många bokstäver har det grekiska alfabetet?', 'How many letters does the Greek alphabet have?'], a: 24, tol: 1, unit: ['bokstäver', 'letters'] },
 
     // ---------- MUSIK ----------
-    { type: 'classic', c: 'music', d: 2, q: ['Vem vann Eurovision för Sverige 2012 med "Euphoria"?', 'Who won Eurovision for Sweden in 2012 with "Euphoria"?'], a: 'Loreen', w: ['Zara Larsson', 'Robyn', 'Mans Zelmerlöw'] },
+    { type: 'classic', c: 'music', d: 2, q: ['Vem vann Eurovision för Sverige 2012 med "Euphoria"?', 'Who won Eurovision for Sweden in 2012 with "Euphoria"?'], a: 'Loreen', w: ['Zara Larsson', 'Robyn', 'Måns Zelmerlöw'] },
     { type: 'classic', c: 'music', d: 3, q: ['Vem komponerade symfonin "Eroica"?', 'Who composed the "Eroica" symphony?'], a: ['Beethoven', 'Beethoven'], w: ['Mozart', 'Bach', 'Haydn'] },
     { type: 'classic', c: 'music', d: 2, q: ['Vad heter Taylor Swifts turné som blev den mest inkomstbringande någonsin?', 'What is Taylor Swift\u2019s tour called that became the highest-grossing ever?'], a: 'The Eras Tour', w: ['Reputation Stadium Tour', 'Lover Fest', '1989 World Tour'] },
     { type: 'classic', c: 'music', d: 2, q: ['Vilket svenskt band gjorde "The Sign"?', 'Which Swedish group made "The Sign"?'], a: 'Ace of Base', w: ['Roxette', 'Europe', 'The Cardigans'] },
@@ -45,14 +43,11 @@
     { type: 'classic', c: 'hist', d: 2, q: ['Vilken svensk kung stupade i slaget vid Lützen 1632?', 'Which Swedish king fell at the Battle of Lützen in 1632?'], a: 'Gustav II Adolf', w: ['Karl XII', 'Gustav Vasa', 'Karl X Gustav'] },
     { type: 'classic', c: 'hist', d: 1, q: ['Vilken egyptisk drottning är känd för sin relation med Julius Caesar och Marcus Antonius?', 'Which Egyptian queen is known for her relationships with Julius Caesar and Mark Antony?'], a: 'Kleopatra', w: ['Nefertiti', 'Hatshepsut', 'Isis'] },
     { type: 'classic', c: 'hist', d: 1, q: ['Vem blev Sveriges första kvinnliga statsminister?', 'Who became Sweden\u2019s first female prime minister?'], a: 'Magdalena Andersson', w: ['Mona Sahlin', 'Anna Lindh', 'Maud Olofsson'] },
-    { type: 'classic', c: 'hist', d: 2, q: ['Vilket år gick Sverige med i EU?', 'In which year did Sweden join the EU?'], a: '1995', w: ['1986', '1991', '2000'] },
     { type: 'classic', c: 'hist', d: 2, q: ['Vem upptäckte penicillinet?', 'Who discovered penicillin?'], a: 'Alexander Fleming', w: ['Louis Pasteur', 'Marie Curie', 'Robert Koch'] },
     { type: 'classic', c: 'hist', d: 2, q: ['Vilken svensk drottning abdikerade 1654 och flyttade till Rom?', 'Which Swedish queen abdicated in 1654 and moved to Rome?'], a: 'Kristina', w: ['Ulrika Eleonora', 'Margareta', 'Lovisa Ulrika'] },
     { type: 'order', c: 'hist', d: 2, q: ['Ordna händelserna, äldst först', 'Order the events, oldest first'], items: [{ x: ['Pyramiden i Giza byggs', 'The Great Pyramid of Giza is built'], v: ['ca 2500 f.Kr.', 'c. 2500 BC'] }, { x: ['De första olympiska spelen i Grekland', 'The first Olympic Games in Greece'], v: ['776 f.Kr.', '776 BC'] }, { x: ['Västroms fall', 'Fall of the Western Roman Empire'], v: '476' }, { x: ['Columbus når Amerika', 'Columbus reaches the Americas'], v: '1492' }] },
     { type: 'order', c: 'hist', d: 1, q: ['Ordna händelserna, äldst först', 'Order the events, oldest first'], items: [{ x: ['Franska revolutionen börjar', 'The French Revolution begins'], v: '1789' }, { x: ['Första världskriget börjar', 'World War I begins'], v: '1914' }, { x: ['Människan landar på månen', 'Humans land on the Moon'], v: '1969' }, { x: ['Berlinmuren faller', 'The Berlin Wall falls'], v: '1989' }] },
-    { type: 'number', c: 'hist', d: 1, q: ['Vilket år föll Berlinmuren?', 'In which year did the Berlin Wall fall?'], a: 1989, tol: 0, unit: '' },
     { type: 'number', c: 'hist', d: 1, q: ['Vilket år började första världskriget?', 'In which year did World War I begin?'], a: 1914, tol: 0, unit: '' },
-    { type: 'number', c: 'hist', d: 3, q: ['Hur många år varade hundraårskriget mellan England och Frankrike?', 'How many years did the Hundred Years\u2019 War between England and France last?'], a: 116, tol: 5, unit: ['år', 'years'] },
 
     // ---------- FILM ----------
     { type: 'classic', c: 'film', d: 2, q: ['Vem regisserade Titanic (1997)?', 'Who directed Titanic (1997)?'], a: 'James Cameron', w: ['Steven Spielberg', 'Ridley Scott', 'Christopher Nolan'] },
@@ -70,7 +65,6 @@
     { type: 'classic', c: 'food', d: 1, q: ['Vilket land kommer sushi från?', 'Which country does sushi come from?'], a: ['Japan', 'Japan'], w: [['Kina', 'China'], ['Korea', 'Korea'], ['Thailand', 'Thailand']] },
     { type: 'classic', c: 'food', d: 1, q: ['Vilken ost används i en klassisk grekisk sallad?', 'Which cheese is used in a classic Greek salad?'], a: ['Fetaost', 'Feta'], w: ['Mozzarella', 'Parmesan', 'Brie'] },
     { type: 'classic', c: 'food', d: 1, q: ['Vad är huvudingrediensen i hummus?', 'What is the main ingredient in hummus?'], a: ['Kikärtor', 'Chickpeas'], w: [['Linser', 'Lentils'], ['Sojabönor', 'Soybeans'], ['Vita bönor', 'White beans']] },
-    { type: 'classic', c: 'food', d: 2, q: ['Vad mäter Scoville-skalan?', 'What does the Scoville scale measure?'], a: ['Hur stark chili är', 'How hot chili is'], w: [['Sötma i frukt', 'Sweetness of fruit'], ['Alkoholhalt', 'Alcohol content'], ['Salthalt', 'Saltiness']] },
     { type: 'classic', c: 'food', d: 2, q: ['Vilket land odlar mest kaffe?', 'Which country grows the most coffee?'], a: ['Brasilien', 'Brazil'], w: ['Colombia', 'Vietnam', ['Etiopien', 'Ethiopia']] },
     { type: 'classic', c: 'food', d: 1, q: ['Vad är tofu gjort av?', 'What is tofu made from?'], a: ['Sojabönor', 'Soybeans'], w: [['Ris', 'Rice'], ['Kikärtor', 'Chickpeas'], ['Mandel', 'Almonds']] },
     { type: 'classic', c: 'food', d: 2, q: ['Vilken dryck görs på agave?', 'Which drink is made from agave?'], a: 'Tequila', w: ['Rom', 'Vodka', 'Whisky'] },
@@ -80,7 +74,6 @@
     { type: 'classic', c: 'sport', d: 1, q: ['Vilket land vann fotbolls-VM 2022?', 'Which country won the 2022 football World Cup?'], a: ['Argentina', 'Argentina'], w: [['Frankrike', 'France'], ['Brasilien', 'Brazil'], ['Kroatien', 'Croatia']] },
     { type: 'classic', c: 'sport', d: 2, q: ['Vilken svensk tennisspelare vann elva Grand Slam-titlar på 1970- och 80-talen?', 'Which Swedish tennis player won eleven Grand Slam titles in the 1970s and 80s?'], a: 'Björn Borg', w: ['Stefan Edberg', 'Mats Wilander', 'Thomas Enqvist'] },
     { type: 'classic', c: 'sport', d: 2, q: ['Vem har vunnit flest OS-guld genom tiderna?', 'Who has won the most Olympic gold medals of all time?'], a: 'Michael Phelps', w: ['Usain Bolt', 'Carl Lewis', 'Mark Spitz'] },
-    { type: 'classic', c: 'sport', d: 1, q: ['Hur långt är ett maratonlopp?', 'How long is a marathon?'], a: '42,195 km', w: ['40 km', '45 km', '50 km'] },
     { type: 'classic', c: 'sport', d: 1, q: ['Hur många Grand Slam-turneringar spelas det i tennis varje år?', 'How many Grand Slam tournaments are played in tennis each year?'], a: '4', w: ['3', '5', '6'] },
     { type: 'order', c: 'sport', d: 2, q: ['Ordna sporterna efter antal spelare per lag på plan, flest först', 'Order the sports by players per team on court, most first'], items: [{ x: ['Fotboll', 'Football'], v: '11' }, { x: ['Handboll', 'Handball'], v: '7' }, { x: ['Volleyboll', 'Volleyball'], v: '6' }, { x: ['Basket', 'Basketball'], v: '5' }] },
     { type: 'number', c: 'sport', d: 3, q: ['Vilket år hölls sommar-OS i Stockholm?', 'In which year did Stockholm host the Summer Olympics?'], a: 1912, tol: 0, unit: '' },
@@ -89,7 +82,6 @@
     // ---------- ÖVRIGT, GEOGRAFI, NATUR, VETENSKAP ----------
     { type: 'classic', c: 'misc', d: 1, q: ['Hur många dagar har ett skottår?', 'How many days does a leap year have?'], a: '366', w: ['365', '364', '367'] },
     { type: 'classic', c: 'nat', d: 1, q: ['Vilket är det snabbaste landdjuret?', 'What is the fastest land animal?'], a: ['Geparden', 'The cheetah'], w: [['Lejonet', 'The lion'], ['Antilopen', 'The antelope'], ['Hästen', 'The horse']] },
-    { type: 'classic', c: 'nat', d: 2, q: ['Hur många hjärtan har en bläckfisk?', 'How many hearts does an octopus have?'], a: '3', w: ['1', '2', '4'] },
     { type: 'classic', c: 'nat', d: 1, q: ['Vilket är världens största däggdjur?', 'What is the world\u2019s largest mammal?'], a: ['Blåvalen', 'The blue whale'], w: [['Elefanten', 'The elephant'], ['Kaskeloten', 'The sperm whale'], ['Noshörningen', 'The rhinoceros']] },
     { type: 'classic', c: 'sci', d: 1, q: ['Vad heter vår galax?', 'What is our galaxy called?'], a: ['Vintergatan', 'The Milky Way'], w: ['Andromeda', ['Karlavagnen', 'The Big Dipper'], ['Orion', 'Orion']] },
   ]

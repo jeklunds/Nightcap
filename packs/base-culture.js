@@ -79,7 +79,7 @@
     // ---------- ALLMÄNT ----------
     { type: 'classic', c: 'misc', d: 2, q: ['Hur många minuter är ett dygn?', 'How many minutes are in a day?'], a: '1 440', w: ['1 240', '1 640', '2 400'] },
     { type: 'classic', c: 'misc', d: 1, q: ['Hur många kort finns i en kortlek utan jokrar?', 'How many cards are in a deck without jokers?'], a: '52', w: ['48', '54', '56'] },
-    { type: 'classic', c: 'misc', d: 2, q: ['Vem finns på den svenska 20-kronorssedeln?', 'Who is on the Swedish 20-krona note?'], a: 'Astrid Lindgren', w: ['Selma Lagerlöf', 'Greta Garbo', 'Evert Taube'] },
+    { type: 'classic', c: 'misc', d: 2, q: ['Vem finns på den svenska 100-kronorssedeln?', 'Who is on the Swedish 100-krona note?'], a: 'Greta Garbo', w: ['Selma Lagerlöf', 'Astrid Lindgren', 'Ingrid Bergman'] },
     { type: 'classic', c: 'misc', d: 1, q: ['Vilken färg sitter överst i ett trafikljus?', 'Which colour is at the top of a traffic light?'], a: ['Röd', 'Red'], w: [['Grön', 'Green'], ['Gul', 'Yellow'], ['Blå', 'Blue']] },
     { type: 'classic', c: 'misc', d: 2, q: ['Vad blir motsatta sidor på en tärning alltid tillsammans?', 'What do opposite sides of a die always add up to?'], a: '7', w: ['6', '8', '12'] },
     { type: 'classic', c: 'misc', d: 2, q: ['Vilket stjärntecken har den som föds på nyårsdagen?', 'What star sign is someone born on New Year\u2019s Day?'], a: ['Stenbocken', 'Capricorn'], w: [['Vattumannen', 'Aquarius'], ['Skytten', 'Sagittarius'], ['Fiskarna', 'Pisces']] },
