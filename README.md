@@ -61,6 +61,8 @@ Questions live in `packs/*.js`. Each file adds a pack to `window.QUIZ_PACKS`. A 
 
 Each question has a type (`classic`, `order`, `number` or `compare`), a difficulty `d` from 1 to 3, and a category `c` (`geo`, `hist`, `sci`, `nat`, `food`, `film`, `music`, `sport`, `tech`, `lang` or `misc`). Look at the existing questions in `packs/base.js` for the exact format of each type.
 
+Every question also has a topic tag `tag` (a string, or a list of strings), such as `'judisk-hogtid'` or `'planeter'`. The engine never puts two questions with the same tag in one round and allows at most two per game, so similar questions don't come in a row. The rule is soft: if the pool runs out, it gives way. Reuse an existing tag when a new question is about the same thing. The tag is not part of the question's id, so changing it doesn't reset seen questions or stats. Run `node tools/test-taggar.js` to check the rule.
+
 Players can also write their own questions in the app. Those are saved in the browser and can be copied out as text for backup.
 
 ## Saved data
