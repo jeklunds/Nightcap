@@ -270,15 +270,18 @@ Formatet: `[nr] typ/kategori/svårighet Fråga | svar` och sist fun fact (F:). T
 - Fakta: fårantalen uppdaterade (Australien ca 75 milj., Nya Zeeland ca 23 milj.).
   - Före: [7] c/nat/d2 Vilket land har flest får? | A: Australien (ca 70 miljoner) vs Nya Zeeland (ca 25 miljoner) || F: Nya Zeeland har fler får per person, men Australien har fler totalt.
   - Efter: [7] c/nat/d2 Vilket land har flest får? | A: Australien (ca 75 miljoner) vs Nya Zeeland (ca 23 miljoner) || F: Nya Zeeland har fler får per person, men Australien har fler totalt.
-- Judisk högtid igen, och fun fact var samma som en egen Israel-fråga (äpplen i honung). Bytt till Jerusalem mot Tel Aviv.
+- Judisk högtid igen, och fun fact var samma som en egen Israel-fråga (äpplen i honung). Bytt till Jaffa mot Tel Aviv.
   - Före: [13] c/misc/d2 Vilken högtid kommer först i den judiska kalendern? | A: Rosh Hashana (judiskt nyår) vs Hanukka (på vintern) || F: På Rosh Hashana äter man äpplen doppade i honung för ett sött nytt år.
-  - Efter: [13] c/misc/d2 Vilken stad har flest invånare? | A: Jerusalem (knappt 1 miljon) vs Tel Aviv (ca 0,5 miljoner) || F: Tel Aviv känns större, eftersom storstadsområdet runt den är Israels största.
+  - Efter: [13] c/misc/d2 Vilket är äldst? | A: Jaffa (över 3 000 år) vs Tel Aviv (grundat 1909) || F: Tel Aviv betyder ”vårens kulle”.
 - Fakta: folkmängd uppdaterad. Fun fact bytt från ett politiskt årtal.
   - Före: [14] c/geo/d3 Vilket land har flest invånare? | A: Sverige (ca 10,5 miljoner) vs Israel (ca 9,9 miljoner) || F: Israel grundades 1948.
   - Efter: [14] c/geo/d3 Vilket land har flest invånare? | A: Sverige (ca 10,6 miljoner) vs Israel (ca 10,1 miljoner) || F: Till ytan är Sverige ändå ungefär tjugo gånger större.
 - Judisk högtid igen. Bytt till Danmark mot Israel till ytan.
   - Före: [15] c/misc/d3 Vilken högtid varar längst? | A: Hanukka (8 dagar) vs Pesach (i Israel) (7 dagar) || F: Hanukkiahn, ljusstaken, har nio armar: åtta plus en hjälpljus.
   - Efter: [15] c/misc/d2 Vilket land är störst till ytan? | A: Danmark (ca 43 000 km²) vs Israel (ca 22 000 km²) || F: Från norr till söder är Israel ungefär 470 kilometer, ungefär som bilvägen Stockholm–Göteborg.
+- Fun fact (188 000 sjöar) blev svaret på en egen Finland-fråga.
+  - Före: [8] c/geo/d3 Vilket land har störst yta? | A: Finland (338 000 km²) vs Italien (301 000 km²) || F: Finland har omkring 188 000 sjöar.
+  - Efter: [8] c/geo/d3 Vilket land har störst yta? | A: Finland (338 000 km²) vs Italien (301 000 km²) || F: Finland är ändå ett av Europas glesast befolkade länder.
 
 ### culture-se.js
 
