@@ -118,20 +118,7 @@
   screens.home = () => {
     const tp = themePack();
     return `<div class="top"><span class="sp"></span>${muteBtn()}${langSw()}</div>
-    <div class="logo"><svg class="candle" viewBox="0 0 90 140" width="86" height="134" aria-hidden="true"><defs>
-<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffc766" stop-opacity=".55"/><stop offset="1" stop-color="#ffc766" stop-opacity="0"/></radialGradient>
-<linearGradient id="wax" x1="0" x2="1"><stop offset="0" stop-color="#b9a47c"/><stop offset=".35" stop-color="#efe2c2"/><stop offset=".7" stop-color="#d8c79f"/><stop offset="1" stop-color="#9c8a65"/></linearGradient>
-<linearGradient id="brs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2d78f"/><stop offset=".45" stop-color="#c9993f"/><stop offset=".6" stop-color="#8a6320"/><stop offset="1" stop-color="#d9b25f"/></linearGradient>
-<radialGradient id="fl" cx="50%" cy="72%" r="62%"><stop offset="0" stop-color="#fff6d0"/><stop offset=".35" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff8a1e"/></radialGradient></defs>
-<circle class="halo" cx="45" cy="36" r="40" fill="url(#glow)"/>
-<path d="M17 126c0-6 12-9 28-9s28 3 28 9c0 5-12 8-28 8s-28-3-28-8Z" fill="#2a1a06"/>
-<path d="M15 120c0-6 13-10 30-10s30 4 30 10c0 6-13 10-30 10s-30-4-30-10Z" fill="url(#brs)" stroke="#3a2608" stroke-width="1.5"/>
-<ellipse cx="45" cy="117" rx="22" ry="5" fill="#3a2608" opacity=".55"/>
-<path d="M30 112V52c0-3 7-5 15-5s15 2 15 5v60c0 4-7 6-15 6s-15-2-15-6Z" fill="url(#wax)" stroke="#5c4a2c" stroke-width="1.2"/>
-<ellipse cx="45" cy="51" rx="14" ry="4.500" fill="#f6ebcf" stroke="#8a7650" stroke-width="1"/>
-<path d="M36 52c0 9 1 13 3 13s2-5 2-9" fill="#efe2c2" stroke="#8a7650" stroke-width=".8"/>
-<path d="M45 51V43" stroke="#2b1a10" stroke-width="2" stroke-linecap="round"/>
-<g class="flame"><path d="M45 14c5 8 11 14 11 23 0 7-5 11-11 11s-11-4-11-11c0-6 3-9 6-13 1 3 2 4 4 5-1-5-1-10 1-15Z" fill="url(#fl)"/><path d="M45 30c3 5 6 8 6 13 0 4-3 6-6 6s-6-2-6-6c0-4 3-6 6-13Z" fill="#fff3c4" opacity=".9"/></g></svg><h1>Nightcap</h1><p>${L().tagline}</p>${tp ? `<span class="packtag">${tx(tp.name)}</span>` : ''}</div>
+    <div class="logo"><h1><img src="img/logo-nightcap.webp" alt="Nightcap" width="1000" height="387"></h1><p>${L().tagline}</p>${tp ? `<span class="packtag">${tx(tp.name)}</span>` : ''}</div>
     <div class="menu">
       ${store.get('game', null) ? `<button class="btn okb" data-act="resume"><span class="stack">${L().resume}<small>${esc(store.get('game').players.map(p => p.name + ' ' + p.score).join(', '))}</small></span><span aria-hidden="true">&#8635;</span></button>` : ''}
       <button class="btn" data-act="setup" data-arg="evening"><span class="stack">${L().evening}<small>${L().eveningSub}</small></span></button>

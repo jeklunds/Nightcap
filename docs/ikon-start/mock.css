@@ -1,0 +1,51 @@
+@import url(../../style.css);
+body{background:#120b06}
+.m-top{display:flex;justify-content:flex-end;gap:10px;opacity:.55;font:700 14px var(--body);padding-top:6px}
+.m-top span{padding:10px 14px;border-radius:99px;background:#0d0804;border:1px solid #000}
+.hero{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center}
+.wm{font-family:var(--title);color:transparent;background:var(--brass);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #2a1a06) drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.tag{color:var(--dim);font-size:17px;max-width:24ch;text-wrap:balance}
+/* A: medaljong */
+.va .hero{margin-top:34px;gap:14px}
+.medal{width:236px;height:236px;border-radius:50%;position:relative;background:var(--brass);
+ box-shadow:inset 0 3px 0 rgba(255,248,220,.8),inset 0 -5px 0 rgba(95,60,12,.6),0 6px 0 #2a1a06,0 22px 34px rgba(0,0,0,.7),0 0 70px rgba(255,160,60,.16)}
+.medal:before{content:"";position:absolute;inset:20px;border-radius:50%;background:radial-gradient(circle at 50% 80%,#a97c2c,#7d5a1e 70%);box-shadow:inset 0 6px 12px rgba(40,22,4,.75),0 2px 0 rgba(255,235,170,.5)}
+.medal svg{position:absolute;inset:34px;width:168px;height:168px;filter:drop-shadow(0 2px 0 rgba(255,235,170,.45)) drop-shadow(0 -2px 2px rgba(40,22,4,.7))}
+.va .wm{font-size:50px;margin-top:10px}
+/* B: ljuslåga */
+.vb #bg{background:radial-gradient(70% 38% at 50% 27%,rgba(255,150,50,.34),rgba(255,150,50,.08) 60%,transparent 78%),radial-gradient(120% 90% at 50% 40%,transparent 35%,rgba(0,0,0,.85)),url(../../img/tex-wood.webp) center/cover #0f0905}
+.vb .hero{margin-top:46px;gap:6px}
+.vb .flame{width:150px;height:230px;animation:fl 3.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes fl{50%{transform:scale(1.03,.97) skewX(-1.5deg)}}
+.vb .wm{font-size:44px;margin-top:2px;letter-spacing:.01em}
+.vb .tag{margin-top:2px}
+/* C: skinn */
+.vc #bg{background:url(../../img/tex-leather.webp) center/cover #21160e}
+.vc .cover{position:relative;margin-top:22px;padding:44px 20px 38px;border-radius:14px;text-align:center;background:linear-gradient(180deg,rgba(0,0,0,.0),rgba(0,0,0,.28)),url(../../img/tex-leather.webp) center/cover #2a1c11;box-shadow:inset 0 0 0 1px #000,inset 0 2px 0 rgba(255,220,160,.12),0 14px 28px rgba(0,0,0,.6)}
+.vc .cover:before{content:"";position:absolute;inset:12px;border-radius:8px;border:2px dashed rgba(216,173,85,.55)}
+.vc .mono{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:var(--brass);box-shadow:inset 0 2px 0 rgba(255,248,220,.8),inset 0 -3px 0 rgba(95,60,12,.6),0 3px 0 #2a1a06,0 8px 12px rgba(0,0,0,.6);font:400 46px/1 var(--title);color:#2b1a06;text-shadow:0 1px 0 rgba(255,240,190,.65)}
+.vc .wm{font-size:58px;line-height:1.05;padding-bottom:6px}
+.vc .rule{height:2px;width:120px;margin:12px auto;background:linear-gradient(90deg,transparent,#b98a38,transparent)}
+.vc .tag{margin:0 auto}
+.menu{display:flex;flex-direction:column;gap:14px;margin-top:auto}
+
+/* A (ny): glaset som sådant */
+.va #bg{background:radial-gradient(60% 34% at 50% 30%,rgba(255,150,50,.30),transparent 75%),radial-gradient(130% 90% at 50% 40%,transparent 40%,rgba(0,0,0,.75)),url(../../img/tex-wood.webp) center/cover #120b06}
+.va .hero{margin-top:30px;gap:8px}
+.glass-wrap{position:relative;width:260px;height:250px}
+.glass-wrap:before{content:"";position:absolute;left:-20px;right:-20px;bottom:6px;height:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent)}
+.glass-wrap:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;border-radius:2px;background:url(../../img/tex-wood.webp) center/cover;opacity:0}
+.glass{position:absolute;left:50px;top:20px;width:160px;height:190px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(255,160,60,.35))}
+.flm{position:absolute;left:112px;top:-8px;width:36px;height:56px;opacity:.0}
+.va .medal{display:none}
+/* riktiga bilder */
+.plaque{position:relative;width:236px;margin:14px auto 0;filter:drop-shadow(0 12px 16px rgba(0,0,0,.65))}
+.plaque img{display:block;width:100%;height:auto}
+.plaque .wm{position:absolute;left:0;right:0;bottom:15%;font-size:40px;text-align:center;line-height:1}
+.plaque.pb .wm{bottom:17%}
+.ri .tag{margin:12px auto 0}
+.ri .menu{margin-top:14px;gap:12px}
+.ri .btn{min-height:56px;padding:10px 22px;font-size:20px}
+.ri #bg{background:radial-gradient(95% 40% at 50% 104%,rgba(255,168,72,.30),transparent 72%),radial-gradient(130% 90% at 50% 40%,transparent 45%,rgba(0,0,0,.6)),url(../../img/tex-wood.webp) center/cover #1a110a}
+.lg{margin:46px -6px 0;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.lg img{display:block;width:100%;height:auto}
