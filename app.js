@@ -14,7 +14,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rnd = a => a[Math.floor(Math.random() * a.length)];
 
-  const DEF = { sound: true, lang: 'sv', types: { classic: true, order: true, number: true, fake: true }, packs: { base: true, oceanic: true, custom: true }, theme: 'oceanic' };
+  const DEF = { sound: true, lang: 'sv', types: { classic: true, order: true, number: true, compare: true }, packs: { base: true, oceanic: true, custom: true }, theme: 'oceanic' };
   const saved = store.get('settings', {});
   const settings = Object.assign({}, DEF, saved, { types: Object.assign({}, DEF.types, saved.types), packs: Object.assign({}, DEF.packs, saved.packs) });
   const saveSettings = () => store.set('settings', settings);
@@ -103,7 +103,7 @@
   const muteBtn = () => `<button class="btn ghost icon mute" data-act="sound" aria-label="${settings.sound ? L().soundOff : L().soundOn}" aria-pressed="${!settings.sound}">${SPK(settings.sound)}</button>`;
   const backBtn = (to = 'home') => `<button class="btn ghost icon" data-act="go" data-arg="${to}" aria-label="${L().back}">&#8592;</button>`;
   const diff = d => `<span class="diff" aria-label="${d} ${L().points}">${[1, 2, 3].map(k => `<b class="${k <= d ? 'on' : ''}"></b>`).join('')}<span>&nbsp;${d} ${d === 1 ? L().pt : L().pts}</span></span>`;
-  const GLYPH = { classic: '?', order: '1 2 3', number: '#', fake: '!?', mixed: '%' };
+  const GLYPH = { classic: '?', order: '1 2 3', number: '#', compare: 'vs', mixed: '%' };
   // Rundans symbol: tunn ring med tecken.
   const typeIcon = t => `<div class="glyph" data-t="${t}"><span>${GLYPH[t]}</span></div>`;
   // Märke vid titlar och utmärkelser: tunn ring med fyrspetsig stjärna
@@ -216,7 +216,7 @@
   function qHead(g, q) {
     const p = g.players[Engine.turn(g)];
     const pk = packById(q.pack);
-    const qtext = q.type === 'fake' ? (q.q ? tx(q.q) : L().pickFake) : tx(q.q);
+    const qtext = tx(q.q);
     const band = pk && pk.culture ? `<div class="band">${cultIcon(pk.culture, 'band-icon')}<span class="who">${flag(pk.culture)}<b>${tx(pk.name)}</b></span></div>` : '';
     return `${band}<div class="qcard${g.mode === 'clash' ? ' cc' : ''}"><div class="meta"><span class="player" style="--pc:${p.color}">${esc(p.name)}</span>${diff(q.d)}</div>
       <p class="q">${qtext}</p><span class="serial" aria-hidden="true">No ${String(g.r + 1)}-${String(g.i + 1).padStart(2, '0')}</span>${(pk && pk.id !== 'base') || q.c ? `<div class="tags">${q.c && L().cats[q.c] ? `<span class="cattag">${catIcon(q.c)}${L().cats[q.c]}</span>` : ''}${pk && pk.id !== 'base' && !pk.culture ? `<span class="packtag">${pk.culture ? flag(pk.culture) : ''}${tx(pk.name)}</span>` : ''}</div>` : ''}</div>`;
@@ -228,7 +228,9 @@
     if (!g.view || g.view.id !== q.id) Engine.prepare(g, MAP);
     const v = g.view;
     let body = '';
-    if (q.type === 'classic' || q.type === 'fake') {
+    if (q.type === 'compare') {
+      body = `<div class="opts duel">${v.opts.map((o, k) => `<button class="opt" data-act="pick" data-arg="${k}"><span class="k">${'AB'[k]}</span><span>${tx(o.x)}</span></button>`).join('<div class="vs" aria-hidden="true"><span>' + L().compareVs + '</span></div>')}</div>`;
+    } else if (q.type === 'classic') {
       body = `<div class="opts">${v.opts.map((o, k) => `<button class="opt" data-act="pick" data-arg="${k}"><span class="k">${'ABCD'[k]}</span><span>${tx(o.x)}</span></button>`).join('')}</div>`;
     } else if (q.type === 'order') {
       const all = v.picked.length === v.order.length;
@@ -261,9 +263,8 @@
     const lines = (last.correct ? RIGHT_LINES[settings.lang] : WRONG_LINES[settings.lang]).concat(extra ? extra[settings.lang] || [] : []);
     const quip = lines[last.quip % lines.length];
     let review = '';
-    if ((q.type === 'classic' || q.type === 'fake') && v.opts) {
-      review = `<div class="opts locked">${v.opts.map((o, k) => `<div class="opt ${o.ok ? 'ok' : k === v.chosen ? 'no' : 'dim'}"><span class="k">${'ABCD'[k]}</span><span>${tx(o.x)}</span></div>`).join('')}</div>`;
-      if (q.type === 'fake') review = `<p class="lbl center" style="margin:0">${L().fakeWas}:</p>` + review;
+    if ((q.type === 'classic' || q.type === 'compare') && v.opts) {
+      review = `<div class="opts locked${q.type === 'compare' ? ' duel' : ''}">${v.opts.map((o, k) => `<div class="opt ${o.ok ? 'ok' : k === v.chosen ? 'no' : 'dim'}"><span class="k">${'ABCD'[k]}</span><span>${tx(o.x)}</span>${o.v ? `<span class="v">${tx(o.v)}</span>` : ''}</div>`).join('')}</div>`;
     } else if (q.type === 'order' && v.picked) {
       review = `<div class="opts locked">${q.items.map((it, k) => `<div class="opt ${v.picked[k] === k ? 'ok' : 'no'}" style="animation:none"><span class="k">${k + 1}</span><span>${tx(it.x)}</span>${it.v ? `<span class="v">${tx(it.v)}</span>` : ''}</div>`).join('')}</div>`;
     } else if (q.type === 'number') {
@@ -312,7 +313,7 @@
   };
 
   // ----- Egna frågor -----
-  const blankEdit = () => ({ idx: -1, type: 'classic', d: 1, q: '', qen: '', a: '', w0: '', w1: '', w2: '', i0: '', i1: '', i2: '', i3: '', v0: '', v1: '', v2: '', v3: '', num: '', tol: '', unit: '', t0: '', t1: '', t2: '', f: '', fun: '' });
+  const blankEdit = () => ({ idx: -1, type: 'classic', d: 1, q: '', qen: '', a: '', w0: '', w1: '', w2: '', i0: '', i1: '', i2: '', i3: '', v0: '', v1: '', v2: '', v3: '', num: '', tol: '', unit: '', b: '', va: '', vb: '', fun: '' });
   const sv = t => Array.isArray(t) ? t[0] : (t == null ? '' : String(t));
   const en = t => Array.isArray(t) ? (t[1] || '') : '';
   function toEdit(q, idx) {
@@ -320,7 +321,7 @@
     if (q.type === 'classic') { e.a = sv(q.a); (q.w || []).forEach((w, k) => { e['w' + k] = sv(w); }); }
     if (q.type === 'order') (q.items || []).forEach((it, k) => { e['i' + k] = sv(it.x); e['v' + k] = sv(it.v); });
     if (q.type === 'number') { e.num = String(q.a); e.tol = String(q.tol || 0); e.unit = sv(q.unit); }
-    if (q.type === 'fake') { (q.t || []).forEach((t, k) => { e['t' + k] = sv(t); }); e.f = sv(q.f); }
+    if (q.type === 'compare') { e.a = sv(q.a); e.b = sv(q.b); e.va = sv(q.va); e.vb = sv(q.vb); }
     return e;
   }
   function fromEdit(e) {
@@ -331,7 +332,7 @@
     if (e.type === 'classic') { q.a = T(e.a); q.w = [e.w0, e.w1, e.w2].map(T).filter(Boolean); if (!q.q || !q.a || q.w.length < 3) return null; }
     if (e.type === 'order') { q.items = [0, 1, 2, 3].map(k => ({ x: T(e['i' + k]), v: T(e['v' + k]) })).filter(it => it.x).map(it => it.v ? it : { x: it.x }); if (!q.q || q.items.length < 3) return null; }
     if (e.type === 'number') { q.a = parseFloat(String(e.num).replace(',', '.')); q.tol = Math.abs(parseFloat(String(e.tol).replace(',', '.')) || 0); if (T(e.unit)) q.unit = T(e.unit); if (!q.q || isNaN(q.a)) return null; }
-    if (e.type === 'fake') { q.t = [e.t0, e.t1, e.t2].map(T).filter(Boolean); q.f = T(e.f); if (q.t.length < 3 || !q.f) return null; }
+    if (e.type === 'compare') { q.a = T(e.a); q.b = T(e.b); if (T(e.va)) q.va = T(e.va); if (T(e.vb)) q.vb = T(e.vb); if (!q.q || !q.a || !q.b) return null; }
     return q;
   }
   const fld = (k, label, opt = {}) => `<div class="field"><label for="ed_${k}">${label}</label>${opt.area ? `<textarea id="ed_${k}" data-inp="edit" data-k="${k}" rows="2">${esc(S.edit[k])}</textarea>` : `<input type="${opt.num ? 'text' : 'text'}" ${opt.num ? 'inputmode="decimal"' : ''} id="ed_${k}" data-inp="edit" data-k="${k}" value="${esc(S.edit[k])}" autocomplete="off">`}</div>`;
@@ -344,12 +345,12 @@
       if (e.type === 'classic') extra = fld('a', L().rightAns) + [0, 1, 2].map(k => fld('w' + k, `${L().wrongN} ${k + 1}`)).join('');
       if (e.type === 'order') extra = `<p class="lbl" style="margin:0">${L().itemsInOrder}</p>` + [0, 1, 2, 3].map(k => `<div class="row">${fld('i' + k, `${k + 1}. ${L().item}`)}${fld('v' + k, L().itemVal)}</div>`).join('');
       if (e.type === 'number') extra = `<div class="row">${fld('num', L().number, { num: 1 })}${fld('tol', L().tolerance, { num: 1 })}</div>` + fld('unit', L().unit);
-      if (e.type === 'fake') extra = [0, 1, 2].map(k => fld('t' + k, `${L().truths} ${k + 1}`, { area: 1 })).join('') + fld('f', L().fakeStmt, { area: 1 });
+      if (e.type === 'compare') extra = fld('a', L().cmpRight) + fld('va', L().cmpRightVal) + fld('b', L().cmpOther) + fld('vb', L().cmpOtherVal);
       return `<div class="top"><button class="btn ghost icon" data-act="editCancel" aria-label="${L().cancel}">&#8592;</button><h2 class="sp" style="font-size:24px">${e.idx >= 0 ? L().edit : L().newQ}</h2></div>
       <div class="card form">
         <div class="field"><label>${L().type}</label><div class="seg" style="flex-wrap:wrap">${Engine.TYPES.map(t => `<button data-act="editType" data-arg="${t}" class="${e.type === t ? 'on' : ''}" style="flex:1 1 45%">${L().types[t]}</button>`).join('')}</div></div>
         <div class="field"><label>${L().difficulty}</label><div class="seg">${[1, 2, 3].map(d => `<button data-act="editD" data-arg="${d}" class="${+e.d === d ? 'on' : ''}">${d}</button>`).join('')}</div></div>
-        ${fld('q', e.type === 'fake' ? L().pickFake + ' / ' + L().qText : L().qText, { area: 1 })}
+        ${fld('q', L().qText, { area: 1 })}
         ${fld('qen', L().qTextEn, { area: 1 })}
         ${extra}
         ${fld('fun', L().funFact, { area: 1 })}
@@ -360,7 +361,7 @@
     return `<div class="top">${backBtn()}<h2 class="sp" style="font-size:24px">${L().custom}</h2></div>
     <p style="margin:0;opacity:.85">${L().customIntro}</p>
     <button class="btn" data-act="editNew">+ ${L().newQ}</button>
-    <div class="clist">${list.length ? list.map((q, i) => `<div class="citem"><span class="tx">${esc(sv(q.q) || sv(q.f))}<small>${L().types[q.type]}, ${q.d} ${q.d === 1 ? L().pt : L().pts}</small></span><button class="btn ghost" style="width:auto" data-act="editOpen" data-arg="${i}">${L().edit}</button><button class="btn ghost icon" data-act="editDel" data-arg="${i}" aria-label="${L().del}">&times;</button></div>`).join('') : `<p class="center" style="opacity:.7">${L().noCustom}</p>`}</div>
+    <div class="clist">${list.length ? list.map((q, i) => `<div class="citem"><span class="tx">${esc(sv(q.q))}<small>${L().types[q.type] || q.type}, ${q.d} ${q.d === 1 ? L().pt : L().pts}</small></span><button class="btn ghost" style="width:auto" data-act="editOpen" data-arg="${i}">${L().edit}</button><button class="btn ghost icon" data-act="editDel" data-arg="${i}" aria-label="${L().del}">&times;</button></div>`).join('') : `<p class="center" style="opacity:.7">${L().noCustom}</p>`}</div>
     <div class="row"><button class="btn ghost" data-act="exportQ" ${list.length ? '' : 'disabled'}>${L().exportBtn}</button><button class="btn ghost" data-act="importToggle">${L().importBtn}</button></div>
     ${S.exportText ? `<textarea id="exportBox" readonly>${esc(S.exportText)}</textarea>` : ''}
     ${S.importOpen ? `<div class="card form"><textarea id="importBox" placeholder="${L().importPh}"></textarea><button class="btn b" data-act="importDo">${L().importDo}</button></div>` : ''}

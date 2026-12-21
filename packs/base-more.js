@@ -12,8 +12,6 @@
     { type: 'classic', c: 'lang', d: 2, q: ['Vilket språk talas av flest människor totalt, när man räknar in andraspråk?', 'Which language has the most speakers in total, counting second-language speakers?'], a: ['Engelska', 'English'], w: [['Mandarin', 'Mandarin'], ['Spanska', 'Spanish'], 'Hindi'] },
     { type: 'order', c: 'lang', d: 3, q: ['Ordna språken efter antal modersmålstalare, flest först', 'Order the languages by native speakers, most first'], items: [{ x: 'Mandarin', v: ['ca 940 miljoner', 'c. 940 million'] }, { x: ['Spanska', 'Spanish'], v: ['ca 485 miljoner', 'c. 485 million'] }, { x: ['Engelska', 'English'], v: ['ca 380 miljoner', 'c. 380 million'] }, { x: 'Hindi', v: ['ca 345 miljoner', 'c. 345 million'] }] },
     { type: 'number', c: 'lang', d: 2, q: ['Hur många bokstäver har det grekiska alfabetet?', 'How many letters does the Greek alphabet have?'], a: 24, tol: 1, unit: ['bokstäver', 'letters'] },
-    { type: 'fake', c: 'lang', d: 2, t: [['Ordet "robot" kommer från tjeckiskan.', 'The word "robot" comes from Czech.'], ['Ordet "tsunami" är japanskt.', 'The word "tsunami" is Japanese.'], ['Ordet "ombudsman" kommer från svenskan.', 'The word "ombudsman" comes from Swedish.']], f: ['Ordet "kiosk" kommer från kinesiskan.', 'The word "kiosk" comes from Chinese.'], fun: ['Det kommer från persiskan via turkiskan.', 'It comes from Persian via Turkish.'] },
-    { type: 'fake', c: 'lang', d: 2, t: [['Engelskan har lånat ordet "smorgasbord" från svenskan.', 'English borrowed "smorgasbord" from Swedish.'], ['Ordet "sauna" är finskt.', 'The word "sauna" is Finnish.'], ['"Safari" betyder "resa" på swahili.', '"Safari" means "journey" in Swahili.']], f: ['Ordet "pyjamas" kommer från kinesiskan.', 'The word "pyjamas" comes from Chinese.'], fun: ['Det kommer från hindi och urdu.', 'It comes from Hindi and Urdu.'] },
 
     // ---------- MUSIK ----------
     { type: 'classic', c: 'music', d: 2, q: ['Vem vann Eurovision för Sverige 2012 med "Euphoria"?', 'Who won Eurovision for Sweden in 2012 with "Euphoria"?'], a: 'Loreen', w: ['Zara Larsson', 'Robyn', 'Måns Zelmerlöw'] },
@@ -26,7 +24,6 @@
     { type: 'order', c: 'music', d: 2, q: ['Ordna låtarna efter utgivningsår, äldst först', 'Order the songs by release year, oldest first'], items: [{ x: 'Imagine', v: '1971' }, { x: 'Thriller', v: '1982' }, { x: 'Smells Like Teen Spirit', v: '1991' }, { x: 'Rolling in the Deep', v: '2010' }] },
     { type: 'order', c: 'music', d: 3, q: ['Ordna albumen efter utgivningsår, äldst först', 'Order the albums by release year, oldest first'], items: [{ x: 'Abbey Road', v: '1969' }, { x: 'The Dark Side of the Moon', v: '1973' }, { x: 'Rumours', v: '1977' }, { x: 'Nevermind', v: '1991' }] },
     { type: 'number', c: 'music', d: 3, q: ['Hur lång är Beethovens nionde symfoni ungefär?', 'Roughly how long is Beethoven\u2019s Ninth Symphony?'], a: 70, tol: 10, unit: ['minuter', 'minutes'] },
-    { type: 'fake', c: 'music', d: 2, t: [['Spotify grundades i Stockholm.', 'Spotify was founded in Stockholm.'], ['Mozart började komponera som barn.', 'Mozart began composing as a child.'], ['Eurovision startade 1956.', 'Eurovision started in 1956.']], f: ['Beethoven var döv från födseln.', 'Beethoven was deaf from birth.'], fun: ['Han tappade hörseln gradvis från ung vuxen ålder.', 'He lost his hearing gradually from early adulthood.'] },
 
     // ---------- TEKNIK ----------
     { type: 'classic', c: 'tech', d: 3, q: ['Vad står "Wi-Fi" för?', 'What does "Wi-Fi" stand for?'], a: ['Ingenting, det är bara ett varumärke', 'Nothing, it\u2019s just a brand name'], w: ['Wireless Fidelity', 'Wide Frequency', 'Wireless Fiber'] },
@@ -41,7 +38,6 @@
     { type: 'number', c: 'tech', d: 2, q: ['Vilket år lanserades den första iPhonen?', 'In which year was the first iPhone launched?'], a: 2007, tol: 1, unit: '' },
     { type: 'number', c: 'tech', d: 2, q: ['Vilket år lanserades YouTube?', 'In which year was YouTube launched?'], a: 2005, tol: 1, unit: '' },
     { type: 'number', c: 'tech', d: 2, q: ['Vilket år släpptes ChatGPT?', 'In which year was ChatGPT released?'], a: 2022, tol: 0, unit: '' },
-    { type: 'fake', c: 'tech', d: 2, t: [['Den första webbsidan lades ut 1991.', 'The first web page went online in 1991.'], ['Det första e-postmeddelandet skickades på 1970-talet.', 'The first email was sent in the 1970s.'], ['QWERTY är de första bokstäverna på tangentbordets översta bokstavsrad.', 'QWERTY is the first six letters on the top letter row of the keyboard.']], f: ['Den första datormusen var gjord av plast.', 'The first computer mouse was made of plastic.'], fun: ['Den var gjord av trä.', 'It was made of wood.'] },
 
     // ---------- HISTORIA ----------
     { type: 'classic', c: 'hist', d: 2, q: ['Vilken svensk kung stupade i slaget vid Lützen 1632?', 'Which Swedish king fell at the Battle of Lützen in 1632?'], a: 'Gustav II Adolf', w: ['Karl XII', 'Gustav Vasa', 'Karl X Gustav'] },
@@ -52,7 +48,6 @@
     { type: 'order', c: 'hist', d: 2, q: ['Ordna händelserna, äldst först', 'Order the events, oldest first'], items: [{ x: ['Pyramiden i Giza byggs', 'The Great Pyramid of Giza is built'], v: ['ca 2500 f.Kr.', 'c. 2500 BC'] }, { x: ['De första olympiska spelen i Grekland', 'The first Olympic Games in Greece'], v: ['776 f.Kr.', '776 BC'] }, { x: ['Västroms fall', 'Fall of the Western Roman Empire'], v: '476' }, { x: ['Columbus når Amerika', 'Columbus reaches the Americas'], v: '1492' }] },
     { type: 'order', c: 'hist', d: 1, q: ['Ordna händelserna, äldst först', 'Order the events, oldest first'], items: [{ x: ['Franska revolutionen börjar', 'The French Revolution begins'], v: '1789' }, { x: ['Första världskriget börjar', 'World War I begins'], v: '1914' }, { x: ['Människan landar på månen', 'Humans land on the Moon'], v: '1969' }, { x: ['Berlinmuren faller', 'The Berlin Wall falls'], v: '1989' }] },
     { type: 'number', c: 'hist', d: 1, q: ['Vilket år började första världskriget?', 'In which year did World War I begin?'], a: 1914, tol: 0, unit: '' },
-    { type: 'fake', c: 'hist', d: 2, t: [['Vikingarna hade inte horn på sina hjälmar.', 'Vikings did not wear horned helmets.'], ['Napoleon var ungefär lika lång som en genomsnittlig fransman på sin tid.', 'Napoleon was about as tall as the average Frenchman of his time.'], ['Kleopatra levde närmare vår tid än pyramiderna i Giza byggdes.', 'Cleopatra lived closer to our time than the Giza pyramids were built.']], f: ['Columbus var den förste européen som nådde Nordamerika.', 'Columbus was the first European to reach North America.'], fun: ['Vikingarna kom dit ca år 1000.', 'The Vikings arrived around the year 1000.'] },
 
     // ---------- FILM ----------
     { type: 'classic', c: 'film', d: 2, q: ['Vem regisserade Titanic (1997)?', 'Who directed Titanic (1997)?'], a: 'James Cameron', w: ['Steven Spielberg', 'Ridley Scott', 'Christopher Nolan'] },
@@ -65,7 +60,6 @@
     { type: 'order', c: 'film', d: 2, q: ['Ordna filmerna efter premiär, äldst först', 'Order the films by release, oldest first'], items: [{ x: 'Star Wars', v: '1977' }, { x: 'Jurassic Park', v: '1993' }, { x: 'Titanic', v: '1997' }, { x: 'Avatar', v: '2009' }] },
     { type: 'number', c: 'film', d: 1, q: ['Hur många Harry Potter-filmer finns det?', 'How many Harry Potter films are there?'], a: 8, tol: 0, unit: ['filmer', 'films'] },
     { type: 'number', c: 'film', d: 3, q: ['Hur många Oscars vann Titanic?', 'How many Oscars did Titanic win?'], a: 11, tol: 1, unit: 'Oscars' },
-    { type: 'fake', c: 'film', d: 2, t: [['Toy Story (1995) var den första helt datoranimerade långfilmen.', 'Toy Story (1995) was the first fully computer-animated feature film.'], ['Titanic vann 11 Oscars.', 'Titanic won 11 Oscars.'], ['Jurassic Park hade premiär 1993.', 'Jurassic Park premiered in 1993.']], f: ['Den första Star Wars-filmen som kom ut heter Episod I.', 'The first Star Wars film released is titled Episode I.'], fun: ['Den kom 1977 och heter Episod IV.', 'It came out in 1977 and is titled Episode IV.'] },
 
     // ---------- MAT OCH DRYCK ----------
     { type: 'classic', c: 'food', d: 1, q: ['Vilket land kommer sushi från?', 'Which country does sushi come from?'], a: ['Japan', 'Japan'], w: [['Kina', 'China'], ['Korea', 'Korea'], ['Thailand', 'Thailand']] },
@@ -75,7 +69,6 @@
     { type: 'classic', c: 'food', d: 1, q: ['Vad är tofu gjort av?', 'What is tofu made from?'], a: ['Sojabönor', 'Soybeans'], w: [['Ris', 'Rice'], ['Kikärtor', 'Chickpeas'], ['Mandel', 'Almonds']] },
     { type: 'classic', c: 'food', d: 2, q: ['Vilken dryck görs på agave?', 'Which drink is made from agave?'], a: 'Tequila', w: ['Rom', 'Vodka', 'Whisky'] },
     { type: 'order', c: 'food', d: 2, q: ['Ordna efter hur starka de är, svagast först', 'Order by heat, mildest first'], items: [{ x: 'Paprika', v: '0 SHU' }, { x: ['Jalapeño', 'Jalapeño'], v: ['ca 5 000 SHU', 'c. 5,000 SHU'] }, { x: 'Cayenne', v: ['ca 40 000 SHU', 'c. 40,000 SHU'] }, { x: 'Habanero', v: ['ca 200 000 SHU', 'c. 200,000 SHU'] }] },
-    { type: 'fake', c: 'food', d: 2, t: [['Tomater är botaniskt sett bär.', 'Botanically, tomatoes are berries.'], ['Bananer är en aning radioaktiva.', 'Bananas are slightly radioactive.'], ['Honung kan i praktiken hålla i flera tusen år.', 'Honey can in practice last for thousands of years.']], f: ['Jordnötter är botaniskt sett nötter.', 'Peanuts are botanically nuts.'], fun: ['De är baljväxter, släkt med bönor.', 'They are legumes, related to beans.'] },
 
     // ---------- SPORT ----------
     { type: 'classic', c: 'sport', d: 1, q: ['Vilket land vann fotbolls-VM 2022?', 'Which country won the 2022 football World Cup?'], a: ['Argentina', 'Argentina'], w: [['Frankrike', 'France'], ['Brasilien', 'Brazil'], ['Kroatien', 'Croatia']] },
@@ -85,7 +78,6 @@
     { type: 'order', c: 'sport', d: 2, q: ['Ordna sporterna efter antal spelare per lag på plan, flest först', 'Order the sports by players per team on court, most first'], items: [{ x: ['Fotboll', 'Football'], v: '11' }, { x: ['Handboll', 'Handball'], v: '7' }, { x: ['Volleyboll', 'Volleyball'], v: '6' }, { x: ['Basket', 'Basketball'], v: '5' }] },
     { type: 'number', c: 'sport', d: 3, q: ['Vilket år hölls sommar-OS i Stockholm?', 'In which year did Stockholm host the Summer Olympics?'], a: 1912, tol: 0, unit: '' },
     { type: 'number', c: 'sport', d: 2, q: ['Hur snabbt är världsrekordet på 100 meter för män?', 'What is the men\u2019s 100 metres world record time?'], a: 9.58, tol: 0.3, unit: ['sekunder', 'seconds'] },
-    { type: 'fake', c: 'sport', d: 1, t: [['Wimbledon spelas på gräs.', 'Wimbledon is played on grass.'], ['De moderna olympiska spelen startade 1896 i Aten.', 'The modern Olympic Games started in Athens in 1896.'], ['Fotbolls-VM spelas vart fjärde år.', 'The football World Cup is held every four years.']], f: ['Fotbollens första nedskrivna regler kommer från Brasilien.', 'The first written rules of football come from Brazil.'], fun: ['De skrevs i England 1863.', 'They were written in England in 1863.'] },
 
     // ---------- ÖVRIGT, GEOGRAFI, NATUR, VETENSKAP ----------
     { type: 'classic', c: 'misc', d: 1, q: ['Hur många dagar har ett skottår?', 'How many days does a leap year have?'], a: '366', w: ['365', '364', '367'] },
