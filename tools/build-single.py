@@ -5,7 +5,7 @@ import re,base64,glob,os,json
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd=lambda p:open(os.path.join(root,p),encoding='utf8').read()
 b64=lambda p:base64.b64encode(open(os.path.join(root,p),'rb').read()).decode()
-mime={'webp':'image/webp','png':'image/png','ttf':'font/ttf'}
+mime={'webp':'image/webp','png':'image/png','ttf':'font/ttf','woff2':'font/woff2'}
 uri=lambda p:f"data:{mime[p.rsplit('.',1)[1]]};base64,{b64(p)}"
 html=rd('index.html')
 css=rd('style.css')
