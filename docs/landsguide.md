@@ -76,15 +76,16 @@ Så blir det en plakett:
 - **Bredvid namnskylten** ligger hela varv ur `kant.webp`, så mönstret slutar rent även där, hur långt namnet än är.
 - **Namnet är vanlig text**, inte en bild. Svenska och engelska fungerar utan extra filer.
 - **Rörelsen är två bilder**: kroppen vrids kring en led ovanpå benen. Leden anges i procent av bilden. Ingen rörelse om telefonen är inställd på minskad rörelse.
-- **Långa frågor** (över 85 tecken, ungefär 20 av 702) får textstorlek 22 i stället för 25 och en mindre figur. Då ryms alla fyra svaren på 360 × 740.
+- **Långa frågor** (över 75 tecken, ungefär 100 av 718) får textstorlek 22 i stället för 25 och en mindre figur. Då ryms alla fyra svaren på 360 × 740.
 
-Tre värden hör till landet i sidan: **leden** som figuren vrids kring, **skyltens färg** (samma som fältet) och **luften** under frågan, som ska vara figurens höjd plus några pixlar. Nya Zeeland har 112, Sverige 124.
+Tre värden hör till landet i sidan: **leden** som figuren vrids kring, **skyltens färg** (samma som fältet) och **luften** under frågan, som ska vara figurens höjd plus några pixlar. Nya Zeeland har 112, Sverige och Japan 124.
 
 ### Penseldrag som redan finns
 
 - **Fjädrar och päls:** `fro` och `riktare` i `verkstad.js`, används i `nz.js`.
-- **Målad träyta:** samma sak med långa, breda drag och svag kontur, `maladyta` i `se.js`.
-- **Kurbitsblad:** `kblad` i `se.js`, runt i ytteränden och smalt in mot blomman. **Blommor:** `ros` i `se.js`. **Rad av runda blommor:** `slinga` i `se.js`.
+- **Målad yta**, trä eller porslin: `maladyta`, med landets tre toner.
+- **Blommor:** `ros`. **Kurbitsblad:** `kblad`. **Prickar:** `prick`. **Mjuka linjer:** `linje` med `kurva`.
+- **I landsfilerna:** rad av runda blommor (`slinga` i `se.js`), kattfläckar (`flack` i `jp.js`), körsbärsblomma (`horn` i `jp.js`).
 
 ### Fjädrar och päls
 
@@ -128,6 +129,8 @@ Plakett
 | Kurbitsbladen såg ut som taggar | Penseldrag med spetsen utåt | Rund ände utåt |
 | Gräset blev som små korvar i mässing | Varje strå fick en egen tråd | Smala saker ritas ihop till en form, och inget är smalare än 4 ritmått |
 | Örat slog i frågan när hästen gungade | Luften under frågan räknades efter kiwin | Luften räknas efter figurens höjd |
+| Ögon och mun blev kantiga | `linje` drar raka streck mellan punkterna | Skicka punkterna genom `kurva` först |
+| En fråga på 85 tecken blev 5 pixlar för hög | Gränsen för lång fråga låg på 85, och japanska namn är breda | Gränsen är 75 |
 | Lång fråga gjorde skärmen för hög | Samma textstorlek för alla | Klassen för långa frågor, se ovan |
 
 ## Logg
@@ -136,9 +139,9 @@ Plakett
 |---|---|---|---|---|---|---|---|
 | Nya Zeeland | svart, varmbrunt, rött | vit och mörk ormbunke | pohutukawa | kiwi | kiwin pickar | 104 kB | stilen godkänd, inte i appen än |
 | Sverige | djupblått, gult, rött | kurbits på gult | kanelbulle | dalahäst | hästen gungar | 92 kB | godkänd av Joel, inte i appen än |
-| Japan | svart, rött, guld | asanoha | inte bestämt | papperslykta | ljuset i lyktan | | ska ritas om i emalj |
+| Japan | mörkrött, vitt, guld | asanohastjärnor i rött på vitt | körsbärsblomma | lyckokatt | katten vinkar | 85 kB | Joel tittar |
 
-**Vad Japan lärde oss:** motivet fungerar, men 3D var fel väg. Hopsatta delar från en bildgenerator passar inte ihop i ljus och skala.
+**Vad Japan lärde oss:** ett land som börjar med flaggans färger, en leksak eller prydnad som symbol och en självklar rörelse går att rita på två omgångar. Glada slutna ögon är alltid trygga på en prydnad. En stor yta i vitt behöver nästan ingen skugga, annars ser den smutsig ut. Skriv inga tecken på språk vi inte kan läsa. Det första försöket i 3D är borttaget.
 
 **Vad Nya Zeeland lärde oss:** fråga om motivet först. Stil och form måste vara bestämda för alla länder innan nästa land börjar. En ritad plakett väger ungefär en sjättedel av 3D-versionen (694 kB) och går att rita om på en halv minut i stället för elva.
 
