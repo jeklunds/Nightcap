@@ -59,6 +59,7 @@ The repository includes an empty `.nojekyll` file so that GitHub Pages serves th
 | `sw.js`, `version.js` | Offline support. Bump the number in `version.js` for every release. |
 | `packs/` | Question content. See below. |
 | `tools/` | Tests, the pack register and the single-file build. Not part of the app. |
+| `tools/landstema/` | 3D workshop that renders the country coasters. Not used by the app yet. Read `docs/landsguide.md` before making a country. |
 | `img/` | Optional images (see `img/README.md`): home mark, winner picture, per-country icons. The app looks complete without them. |
 
 ## Question packs
