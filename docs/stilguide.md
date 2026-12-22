@@ -63,6 +63,14 @@ Två knappar bredvid varandra ligger i `.row` och får aldrig radbrytas. Behöve
 - Svarsskärmen visar alltid frågan överst (`.qmini`) så att man ser vad man svarade på.
 - Språk och ljud ligger i menyn (⋮) under spelet, inte i HUD:en.
 
+## Statistik
+
+- Listor med hårlinjer, som resten av spelet. Inga kort, inga diagramrutor.
+- Duellbrädet (`.pegs`) är sidans enda stora ornament: ett cribbagebräde i valnöt, en kolumn per möte, pinnen sitter på vinnarens rad. Övre raden har mässingspinnar och undre tennpinnar (samma silver som pallens andraplats). Det är duellens två färger överallt, och namn och siffra står alltid bredvid.
+- Andelar visas som tunna mässingslinjer (4 px) med siffran utskriven.
+- Små val och namnförslag är `.chip`: hårlinjekant, mässingskant när de är valda.
+- På resultatskärmen knackas kvällens pinne ned i brädet, en gång.
+
 ## Rörelse
 
 Rörelse svarar på något spelaren gör. Inget studsar eller pulserar av sig självt.

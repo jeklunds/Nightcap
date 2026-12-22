@@ -198,6 +198,10 @@ window.Engine = (() => {
     const rs = p.roundScores; while (rs.length <= g.r) rs.push(0); rs[g.r] += pts;
     if (correct) { p.st.right++; p.st.streak++; p.st.best = Math.max(p.st.best, p.st.streak); p.st.byType[q.type] = (p.st.byType[q.type] || 0) + 1; if (q.d === 3) p.st.hard++; if (q.cult) { p.st.byCult = p.st.byCult || {}; p.st.byCult[q.cult] = (p.st.byCult[q.cult] || 0) + 1; } }
     else { p.st.wrong++; p.st.streak = 0; }
+    // Till statistiken: rätt och antal per kategori (eller paket, om frågan saknar kategori) och på 3-poängsfrågor
+    const cat = q.c || (q.pack !== 'custom' && q.pack);
+    if (cat) { const m = p.st.cat = p.st.cat || {}, x = m[cat] = m[cat] || [0, 0]; x[0] += correct ? 1 : 0; x[1]++; }
+    if (q.d === 3) { const x = p.st.d3 = p.st.d3 || [0, 0]; x[0] += correct ? 1 : 0; x[1]++; }
     g.last = { correct, pts, player: turn(g) };
     g.phase = 'result';
     return g.last;

@@ -45,6 +45,7 @@ The repository includes an empty `.nojekyll` file so that GitHub Pages serves th
 | `index.html` | The page itself. Loads fonts, the content packs and the scripts. |
 | `engine.js` | Game rules only: picking questions, scoring, rounds and awards. Has no screen code, so it can be reused later, for example for a multi-phone version. |
 | `app.js` | All screens and interaction: menu, setup, game, results, leaderboard, settings and the custom question editor. |
+| `stats.js` | Statistics only: leaderboard, duels, records, titles and name matching, worked out from the saved games. No screen code and no storage. |
 | `i18n.js` | Interface text in Swedish and English, plus the funny titles and wrong-answer lines. |
 | `sfx.js` | Sound and vibration. Wood knocks, brass bells and a counter tick, made with Web Audio. There are no audio files. |
 | `style.css` | The look, "Klubbrummet": dark walnut, brass with carved mahogany edges like the logo, and a slate board for the question. Rules in `docs/stilguide.md`. |
@@ -67,4 +68,16 @@ Players can also write their own questions in the app. Those are saved in the br
 
 ## Saved data
 
-Everything is stored in the browser's `localStorage` under keys starting with `qor.`: settings, the last player setup, your own questions, seen questions, a game in progress and the leaderboard. Nothing is sent to a server.
+Everything is stored in the browser's `localStorage` under keys starting with `qor.`: settings, the last player setup, your own questions, seen questions, a game in progress, saved players (`qor.players`) and finished games (`qor.history`). Nothing is sent to a server.
+
+## Statistics
+
+Everything on the statistics page is worked out from `qor.history`, one entry per finished game. The format is described at the top of `stats.js`. Games saved before version 18 lack categories but count everywhere else.
+
+- The leaderboard ranks by share of games won, then by points per question. Totals never affect the ranking, so a new player can catch up. You are ranked after three nights played.
+- "Played together" counts only games where everyone picked took part, and compares only them.
+- Duels count only games where both players took part.
+- Solo games count towards right answers, streaks and categories, never as wins, nights or score records.
+- Teams have their own list.
+
+Run `node tools/test-statistik.js` to check the rules.
