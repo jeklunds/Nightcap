@@ -5,7 +5,7 @@ Nightcap is a party quiz game for one shared phone. Two to six players, or two t
 - **Classic questions**: pick the right answer out of four.
 - **Put in order**: tap the items in the right order.
 - **Guess the number**: say your answer out loud, then tap right or wrong.
-- **Which is bigger?**: two options, tap the right one (tallest, oldest, longest and so on).
+- **Clues**: three clues, from hard to easy. Answer after the first for 3 points, or ask for one more and play for 2, then 1. You get one try.
 
 Harder questions are worth more, 1 to 3 points (see Points below). The game keeps a leaderboard on the device, remembers which questions you have already seen, and works in Swedish and English.
 
@@ -18,6 +18,10 @@ Harder questions are worth more, 1 to 3 points (see Points below). The game keep
 All modes also work solo: enter one name and the phone is never passed on.
 
 Every player always gets equally many 1, 2 and 3 point questions and equally many of each question type. The engine deals in laps: one question to each player, all with the same difficulty and type. Unseen questions come first, then the ones seen longest ago.
+
+Which categories come up is chosen in the setup. The base game and Culture Clash have their own lists: science and geography do not exist in Culture Clash, where everything is about life in a country.
+
+The phone's back button (or the back gesture) goes one screen back at a time and closes the app only from the start page. In the middle of a game it asks first, and an unfinished game can always be picked up again.
 
 ## Running it
 
@@ -77,8 +81,11 @@ Packs are saved on the phone in their own cache, which survives new versions of 
 
 ### Adding or changing a question
 
-A text is a plain string or a pair `["Svenska", "English"]`. Each question has a `type` (`classic`, `order`, `number` or `compare`), points `d`, a category `c` (`geo`, `hist`, `sci`, `nat`, `food`, `film`, `music`, `sport`, `tech`, `lang` or `misc`), a topic `tag` and a `fun` fact. Copy an existing line of the same type for the exact format.
+A text is a plain string or a pair `["Svenska", "English"]`. Each question has a `type` (`classic`, `order`, `number` or `clues`), points `d`, a category `c`, a topic `tag` and a `fun` fact. Copy an existing line of the same type for the exact format.
 
+- Categories in the base game: `geo`, `hist`, `sci`, `nat`, `body`, `food`, `art`, `film`, `music`, `sport`, `tech`, `lang`, `faith` and `misc`. Use `misc` only when nothing else fits.
+- Categories in a country: `food`, `hist`, `lang`, `sport`, `trad`, `people`, `life` and `faith`.
+- A `clues` question has `clues`, three pairs of texts from hard to easy, plus `a` and three wrong answers `w`. `d` is always 3. The first clue should be possible to reason from, and the last should give it away to most people.
 - The id of a question is worked out from its text and answers. If you correct a question, put its old id in `was: ["pack:type:hash"]`. It then still counts as seen, and reports on the old version show as fixed.
 - The engine never puts two questions with the same tag in one round and allows at most two per game. The rule is soft: if the pool runs out, it gives way. Reuse an existing tag when a question is about the same thing.
 - **No copy-paste questions between countries.** "What is the highest mountain in X?" may exist once in total, not once per country. The content test stops questions that are phrased alike. Pairs that are fine anyway go in `tools/godkanda-par.txt` with a reason.
@@ -89,12 +96,12 @@ Points follow how hard the question is, but also how likely a pure guess is to b
 
 | Type | Points |
 | --- | --- |
-| Which is bigger? | 1, or 2 when the pair is hard to tell apart. Never 3. |
+| Clues | 3 after the first clue, 2 after the second, 1 after the third. |
 | Put in order | Two things give 1, three give at most 2, four give 2 or 3. |
 | Guess the number | At most 1 if 40 % or more of the reasonable guesses are accepted, at most 2 from 20 %, otherwise up to 3. |
 | Classic questions | 1 to 3 by difficulty. |
 
-The limits are in `maxPts` in `engine.js`. The goal per pack is about 35/40/25 per cent of 1, 2 and 3 points, not counting "Which is bigger?".
+The limits are in `maxPts` in `engine.js`. The goal per pack is about 35/40/25 per cent of 1, 2 and 3 points, not counting clues.
 
 ### Tests
 

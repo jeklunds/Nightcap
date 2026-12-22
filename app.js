@@ -315,7 +315,7 @@
   };
 
   // Ledtrådarna skrivs upp på tavlan en i taget. Siffran är vad ett rätt svar ger just där.
-  const clueList = (q, shown) => `<ol class="clues">${q.clues.map((c, k) => k < shown ? `<li class="${k === shown - 1 ? 'now' : ''}"><b>${Engine.CLUES - k}<i>${L().pts}</i></b><span>${tx(c)}</span></li>` : `<li class="wait" aria-hidden="true"><b>${Engine.CLUES - k}<i>${L().pts}</i></b><span></span></li>`).join('')}</ol>`;
+  const clueList = (q, shown) => `<ol class="clues">${q.clues.map((c, k) => k < shown ? `<li class="${k === shown - 1 ? 'now' : ''}"><b>${Engine.CLUES - k}<i>${k === Engine.CLUES - 1 ? L().pt : L().pts}</i></b><span>${tx(c)}</span></li>` : `<li class="wait" aria-hidden="true"><b>${Engine.CLUES - k}<i>${k === Engine.CLUES - 1 ? L().pt : L().pts}</i></b><span></span></li>`).join('')}</ol>`;
 
   function qHead(g, q) {
     const p = g.players[Engine.turn(g)];
