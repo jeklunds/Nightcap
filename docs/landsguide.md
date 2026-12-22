@@ -6,19 +6,8 @@ Varje land i Culture Clash får en egen plakett som frågan står i. Alla ritas 
 
 - **Rektangel för alla länder**, med lätt rundade hörn. Frågan står inuti. Inga runda underlägg. (Joel, 22 december 2026)
 - **Ritat, inte fotorealistiskt.** Det ska vara en snygg teckning som inte försöker se ut som ett riktigt djur eller föremål, men med textur och liv. Aldrig platta helfärgade former. (Joel, 22 december 2026)
-- **En och samma ritstil för alla länder.** Länderna skiljer sig i motiv, färger och kantmönster, inte i teknik.
-
-**Väntar på Joel: vilken av de två stilarna.** Båda finns ritade för Nya Zeeland.
-
-| | A: Handmålad emalj | B: Tryck på papp |
-|---|---|---|
-| Material | emaljfärg med penselstråk inom en tråd av mässing | svart bläck, papper och en färg till, med ojämnt tryck |
-| Färger | fria, dämpade | tre: svart, papper och landets färg |
-| Rörelse | mjuk, plus en glans som drar förbi | i steg, som tecknad film |
-| Storlek, Nya Zeeland | 109 kB | 146 kB |
-| Risk | kan likna en souvenirpin | länderna kan bli lika varandra, så landets färg måste väljas väl |
-
-När stilen är vald: ta bort den andra ur tabellen, `verkstad.js`, `press.py` och landsfilerna.
+- **Handmålad emalj är stilen för alla länder.** Målade penseldrag i dämpade färger, inom en tråd av mässing. Rörelsen är mjuk och en glans drar förbi. (Joel valde den framför ett tryck med bläck på papp, 22 december 2026. Trycket finns kvar i commit `d8ba524`.)
+- Länderna skiljer sig i motiv, färger, kantmönster och hörn, inte i teknik.
 
 ## Stegen
 
@@ -40,7 +29,7 @@ Inget läggs in i appen före steg 7.
 ```
 Land:            Nya Zeeland
 Känns igen på:   kiwi, vit ormbunke på svart
-Färger:          svart, papper, rost
+Färger:          svart, varmbrunt, lite rött
 Kantmönster:     ormbunksblad, vartannat vitt och vartannat mörkt
 Hörn:            pohutukawa, det röda julträdets blomma
 Rör sig vid rätt svar: kiwin pickar
@@ -63,7 +52,7 @@ tools/landstema/
   verkstad.js      penseldrag, linjer med varierande tjocklek, fjädrar. Lika för alla länder.
   lander/<kod>.js  landets teckning
   rita.js          ritar teckningen till arbete/<kod>/*.png
-  press.py         ger teckningen material: emalj och mässing (A) eller bläck och papper (B)
+  press.py         ger teckningen material: emalj och mässing
   visa.html        visar plaketten med kort, vanlig och lång fråga
 ```
 
@@ -73,10 +62,10 @@ En landsfil lämnar ifrån sig `LAND` med fyra delar:
 
 | Del | Vad |
 |---|---|
-| `kropp(stil)` | det som rör sig |
-| `ben(stil)` | det som står still. Ritas i samma ruta som kroppen, så att de passar ihop. |
-| `kant(stil)` | **ett varv** av kantmönstret, 84 × 30, och en mask för var mässingstråden går. Höger och vänster kant måste gå ihop. |
-| `horn(stil)` | hörnrutan, 30 × 30 |
+| `kropp()` | det som rör sig |
+| `ben()` | det som står still. Ritas i samma ruta som kroppen, så att de passar ihop. |
+| `kant()` | **ett varv** av kantmönstret, 84 × 30, och en mask för var mässingstråden går. Höger och vänster kant måste gå ihop. |
+| `horn()` | hörnrutan, 30 × 30 |
 
 Så blir det en plakett:
 
@@ -98,7 +87,8 @@ Motiv
 Teckning
 - [ ] Ser det ut som något någon har ritat, och inte som ett foto eller en 3D-modell?
 - [ ] Har linjerna olika tjocklek, och har varje yta variation?
-- [ ] Syns figuren tydligt mot det svarta fältet?
+- [ ] Syns figuren tydligt mot fältet?
+- [ ] Drar det åt souvenirpin? Då är färgerna för klara eller konturen för jämn.
 
 Plakett
 - [ ] Inga skarvar eller hack där mönstret upprepas. Titta på den inre linjen också.
@@ -115,8 +105,6 @@ Plakett
 | Japan blev fyrkantigt och Nya Zeeland runt | Guiden lät varje land välja form | Alltid rektangel |
 | Ett motiv fick göras om | Kean valdes utan att fråga | Motivkort och ja från Joel först |
 | Fjädrarna liknade kottefjäll | Korta, breda penseldrag med hård kontur | Långa och smala drag, svag kontur |
-| Bläcket såg darrigt ut | För stor förskjutning i trycket | Håll den låg, teckningen ska styra |
-| Vita prickar samlades på kiwin | För många hål i trycket | Bara enstaka hål |
 | Tvärstagen i ramen upprepades | De låg i den del som upprepas | Allt som bara ska synas i hörnen måste ligga i hörnrutan, 30 px |
 | Små hack i den inre linjen | Linjens rundade hörn nådde in i den del som upprepas | Hörnradien måste rymmas i hörnrutan |
 | Lång fråga gjorde skärmen för hög | Samma textstorlek för alla | Klassen för långa frågor, se ovan |
@@ -125,8 +113,8 @@ Plakett
 
 | Land | Färger | Kant | Hörn | Symbol | Rör sig | Storlek | Läget |
 |---|---|---|---|---|---|---|---|
-| Nya Zeeland | svart, papper, rost | vit och mörk ormbunke | pohutukawa | kiwi | kiwin pickar | A 109 kB, B 146 kB | Joel väljer stil |
-| Japan | svart, rött, guld | asanoha | inte bestämt | papperslykta | ljuset i lyktan | | ska ritas om i vald stil |
+| Nya Zeeland | svart, varmbrunt, rött | vit och mörk ormbunke | pohutukawa | kiwi | kiwin pickar | 109 kB | stilen godkänd, inte i appen än |
+| Japan | svart, rött, guld | asanoha | inte bestämt | papperslykta | ljuset i lyktan | | ska ritas om i emalj |
 
 **Vad Japan lärde oss:** motivet fungerar, men 3D var fel väg. Hopsatta delar från en bildgenerator passar inte ihop i ljus och skala.
 
