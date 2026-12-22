@@ -96,7 +96,7 @@
     us: '<rect width="24" height="16" fill="#fff"/>' + [0, 2, 4, 6, 8, 10, 12].map(k => `<rect y="${(k * 16 / 13).toFixed(2)}" width="24" height="${(16 / 13).toFixed(2)}" fill="#B22234"/>`).join('') + '<rect width="10.5" height="8.6" fill="#3C3B6E"/>' + [1, 2, 3, 4].map(r => [1, 2, 3, 4, 5].map(c => `<circle cx="${(c * 1.75).toFixed(2)}" cy="${(r * 1.7).toFixed(2)}" r=".45" fill="#fff"/>`).join('')).join(''),
     au: '<rect width="24" height="16" fill="#00247D"/><g stroke="#fff" stroke-width="1.8"><path d="M0 0L12 8M12 0L0 8"/></g><g stroke="#CF142B" stroke-width=".8"><path d="M0 0L12 8M12 0L0 8"/></g><path d="M6 0v8M0 4h12" stroke="#fff" stroke-width="3"/><path d="M6 0v8M0 4h12" stroke="#CF142B" stroke-width="1.6"/>' + star(6, 12.2, 2.6, '#fff') + star(18, 3.2, 1.2, '#fff') + star(14.6, 7, 1.2, '#fff') + star(21.2, 7, 1.2, '#fff') + star(18, 13, 1.2, '#fff') + star(19.4, 8.4, .7, '#fff')
   };
-  const flag = c => FLAGS[c] ? `<svg class="flag" viewBox="0 0 24 16" width="26" height="17" aria-hidden="true"><g>${FLAGS[c]}</g><rect width="24" height="16" fill="none" stroke="#000" stroke-opacity=".5"/></svg>` : '';
+  const flag = c => FLAGS[c] ? `<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><g>${FLAGS[c]}</g></svg>` : '';
   const modeName = m => m === 'quick' ? L().quick : m === 'clash' ? L().clash : L().evening;
   // ---------- Små byggbitar ----------
   const langSw = () => `<div class="lang" role="group" aria-label="${L().lang}">${['sv', 'en'].map(l => `<button data-act="lang" data-arg="${l}" class="${settings.lang === l ? 'on' : ''}" aria-pressed="${settings.lang === l}">${l === 'sv' ? 'Svenska' : 'English'}</button>`).join('')}</div>`;
@@ -119,8 +119,8 @@
   const typeIcon = t => `<div class="coin" data-t="${t}" aria-hidden="true"><span>${GLYPH[t]}</span></div>`;
   // Märke vid utmärkelser: fyrspetsig stjärna i ett mässingsmynt
   const badge = () => `<span class="badge"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2c.9 5.800 4.200 9.100 10 10-5.800.9-9.100 4.200-10 10-.9-5.800-4.200-9.100-10-10 5.800-.9 9.100-4.200 10-10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
-  // Landsmedaljong: img/med-<kod>.webp, annars img/land-<kod>.webp, annars flaggan
-  const cultIcon = (c, cls) => { const fb = `<span class="${cls} fb">${flag(c)}</span>`; return `<img class="${cls}" src="img/med-${c}.webp" alt="" onerror="if(!this.dataset.l){this.dataset.l=1;this.classList.add('line');this.src='img/land-${c}.webp'}else{this.outerHTML=this.dataset.fb}" data-fb="${esc(fb)}">`; };
+  // Landets flagga (inbyggd SVG, lika på alla telefoner och fungerar offline). cls styr storleken: med, medal, badge.
+  const cultIcon = (c, cls) => `<span class="cf ${cls}">${flag(c)}</span>`;
   const cultName = c => { const p = c && cultures().find(x => x.culture === c); return p ? tx(p.name) : ''; };
 
   // Namn ovanför pallsteg: stora, men krymper lite om ett enda långt ord inte får plats
@@ -194,7 +194,8 @@
     const free = S.setup.names.length < 6 || t || used.some(k => !k);
     let l = free ? suggest().filter(n => !used.includes(Stats.key(n))) : [];
     if (t) { const m = l.filter(n => Stats.key(n).startsWith(t)); if (m.length) l = m; else if (used.every(Boolean) && used.length >= 6) l = []; }
-    return l.length ? `<p class="chl">${L().savedPl}</p><div class="chips">${l.slice(0, 12).map(n => `<button type="button" class="chip" data-act="usePlayer" data-arg="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
+    const ed = S.chipEdit;
+    return l.length ? `<p class="chl"><span>${L().savedPl}</span><button type="button" class="lnk" data-act="chipEdit">${ed ? L().done : L().edit}</button></p><div class="chips">${l.slice(0, 12).map(n => ed ? `<button type="button" class="chip del" data-act="forgetAsk" data-arg="${esc(n)}" aria-label="${esc(L().forgetQ(n))}">${esc(n)}<i aria-hidden="true">&times;</i></button>` : `<button type="button" class="chip" data-act="usePlayer" data-arg="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
   }
 
   screens.settings = () => {
@@ -553,7 +554,8 @@
       ${ds.length ? `<p class="sect">${L().tabs.duels}</p><div class="drs">${ds.map(duelRow).join('')}</div>` : ''}
       ${held.length ? `<p class="sect">${L().titlesH}</p><div class="titlelist">${held.map(x => { const t = lifeTitle(x); return `<div class="tl">${x.id.startsWith('cat:') ? catMed(x.id.slice(4)).replace('class="ic"', 'class="badge"') : badge()}<span class="t">${esc(t.t)}<em class="why">${t.why}</em></span></div>`; }).join('')}</div>` : ''}
       <label class="toggle" style="border-top:1px solid var(--hair2)"><span class="txt">${L().suggestOn}<small>${L().suggestSub}</small></span><input type="checkbox" data-act="suggest" ${sv && !sv.off ? 'checked' : ''}></label>
-      <button class="btn ghost" data-act="rename">${L().rename}</button>`;
+      <button class="btn ghost" data-act="rename">${L().rename}</button>
+      <button class="btn ghost bad" data-act="forgetAsk" data-arg="${esc(a.name)}">${L().forget}</button>`;
   };
 
   // Resultatskärmen: nya rekord och hur duellerna står efter kvällen
@@ -588,9 +590,11 @@
   const dialog = (title, yesAct, yes, no) => `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${title}</h2><button class="btn ghost bad" data-act="${yesAct}">${yes}</button><button class="btn" data-act="modalClose">${no}</button></div></div>`;
   const nearDialog = () => { const x = S.near; return `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${L().nearQ(esc(x.hit))}</h2><p class="intro-p">${L().nearSub(esc(x.typed))}</p><button class="btn" data-act="nearYes">${L().nearYes(esc(x.hit))}</button><button class="btn ghost" data-act="nearNo">${L().nearNo(esc(x.typed))}</button></div></div>`; };
   const renameDialog = () => `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${L().rename}</h2><input type="text" id="renBox" data-inp="ren" value="${esc(S.ren.v)}" maxlength="18" autocomplete="off" aria-label="${L().namePh}"><p class="err" role="alert">${esc(S.ren.err || '')}</p><button class="btn" data-act="renameDo">${L().saveName}</button><button class="btn ghost" data-act="modalClose">${L().cancel}</button></div></div>`;
+  const forgetDialog = () => { const n = S.forget, g = Stats.gamesOf(hist(), n); return `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${L().forgetQ(esc(n))}</h2><p class="intro-p">${g ? L().forgetSub(esc(n), g) : L().forgetNone(esc(n))}</p><button class="btn ghost bad" data-act="forgetYes">${L().forgetYes(esc(n))}</button><button class="btn" data-act="modalClose">${L().cancel}</button></div></div>`; };
   const modalHtml = () => !S.modal ? '' : S.modal === 'near' ? nearDialog() : S.modal === 'rename' ? renameDialog()
     : S.modal === 'merge' ? `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${L().mergeQ(esc(S.ren.from), esc(S.ren.to))}</h2><p class="intro-p">${L().mergeSub}</p><button class="btn" data-act="mergeYes">${L().mergeYes}</button><button class="btn ghost" data-act="modalClose">${L().cancel}</button></div></div>`
     : S.modal.startsWith('cult:') ? cultSheet() : S.modal === 'menu' ? menuSheet()
+    : S.modal === 'forget' ? forgetDialog()
     : S.modal === 'reset' ? dialog(L().statsResetQ, 'statsResetYes', L().statsResetYes, L().cancel)
     : S.modal === 'quit' ? dialog(L().quit, 'quitYes', L().quitYes, L().quitNo) : '';
 
@@ -814,6 +818,18 @@
     numReveal() { S.game.view.revealed = true; render(); },
     judge(v) { if (S.game.phase !== 'question') return; doAnswer(v === '1'); },
     quit() { S.modal = 'quit'; render(); },
+    chipEdit() { S.chipEdit = !S.chipEdit; const c = document.getElementById('saved'); if (c) c.innerHTML = savedChips(); },
+    forgetAsk(n) { S.forget = n; S.modal = 'forget'; render(); },
+    forgetYes() {
+      const n = S.forget, k = Stats.key(n);
+      store.set('history', Stats.forget(hist(), n));
+      store.set('players', players().filter(p => Stats.key(p.n) !== k));
+      S.setup.names = S.setup.names.map(x => Stats.key(x) === k ? '' : x); store.set('setup', S.setup);
+      S.forget = null; S.modal = null; S.grp = null; S.chipEdit = false;
+      const was = S.screen === 'player'; if (was) { S.who = ''; S.trail = S.trail.filter(x => x.who !== k && !(x.duel && x.duel.includes(k))); }
+      if (was || S.screen === 'duel') { const x = S.trail.pop(); if (x) { delete x.y; Object.assign(S, x); } else S.screen = 'home'; }
+      render(); toast(L().forgotten);
+    },
     cultOpen(arg) { S.modal = 'cult:' + arg; render(); },
     cultPick(c) { const k = S.modal[5], i = +S.modal.slice(6); (k === 't' ? (S.setup.tcults = S.setup.tcults || []) : (S.setup.cults = S.setup.cults || []))[i] = c; S.modal = null; render(); },
     modalClose(_, b, e) { if (b.classList.contains('modal') && e.target.closest('[data-stop]')) return; S.modal = null; render(); },

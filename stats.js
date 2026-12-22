@@ -193,6 +193,10 @@ window.Stats = (() => {
   const rename = (h, from, to) => h.map(e => e.team || !e.p.some(p => key(p.n) === key(from) || key(p.n) === key(to)) ? e
     : Object.assign({}, e, { p: e.p.map(p => key(p.n) === key(from) || key(p.n) === key(to) ? Object.assign({}, p, { n: clean(to) }) : p) }));
 
+  // Ta bort en spelare ur alla sparade spel. Spel utan någon kvar försvinner; spel med fler kvar blir kvar för de andra.
+  const forget = (h, name) => h.map(e => e.p.some(p => key(p.n) === key(name)) ? Object.assign({}, e, { p: e.p.filter(p => key(p.n) !== key(name)) }) : e).filter(e => e.p.length);
+  const gamesOf = (h, name) => h.filter(e => e.p.some(p => key(p.n) === key(name))).length;
+
   // Liknar namnet någon som redan är sparad? (en bokstav fel, eller två i långa namn)
   function dist(a, b) {
     const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -210,5 +214,5 @@ window.Stats = (() => {
     return saved.map(s => ({ s, d: key(s).length < 4 ? 9 : dist(k, key(s)) })).filter(x => x.d <= max).sort((x, y) => x.d - y.d).map(x => x.s)[0] || null;
   }
 
-  return { clean, key, dayOf, guessTeam, normalize, build, together, duel, duels, titles, night, canMerge, rename, near, isNight, CAT_MIN, RANK_NIGHTS };
+  return { clean, key, dayOf, guessTeam, normalize, build, together, duel, duels, titles, night, canMerge, rename, forget, gamesOf, near, isNight, CAT_MIN, RANK_NIGHTS };
 })();

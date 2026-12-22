@@ -101,6 +101,13 @@ const two = [ev(D(1), [p('Daniela', 9), p('Joel', 5)]), ev(D(2), [p('Daniella', 
 eq('stavningar kan slås ihop', [S.canMerge(two, 'Daniela', 'Daniella'), S.build(S.rename(two, 'Daniela', 'Daniella')).by.daniella.wins], [true, 2]);
 eq('två som mötts kan inte slås ihop', S.canMerge(two, 'Joel', 'Daniella'), false);
 
+// --- Ta bort spelare ---
+const three = [ev(D(1), [p('Joel', 9), p('Daniella', 5)]), ev(D(2), [p('Daniella', 9)]), ev(D(3), [p('Joel', 4), p('Daniella', 7)])];
+const fg = S.forget(three, ' daniella');
+eq('borttagen spelare finns inte kvar', [S.build(fg).by.daniella, S.gamesOf(three, 'Daniella')], [undefined, 3]);
+eq('spel utan någon kvar försvinner, andra blir ensamspel', [fg.length, fg.map(e => e.p.length)], [2, [1, 1]]);
+eq('originalet ändras inte', three[0].p.length, 2);
+
 // --- Motorn sparar det statistiken behöver ---
 const map = { x: { id: 'x', pack: 'base', type: 'number', d: 3, c: 'geo', q: 'q', a: 1 }, y: { id: 'y', pack: 'oceanic', type: 'number', d: 1, q: 'q', a: 1 }, z: { id: 'z', pack: 'custom', type: 'number', d: 1, q: 'q', a: 1 } };
 const g = { players: [{ score: 0, roundScores: [], st: { right: 0, wrong: 0, streak: 0, best: 0, hard: 0, byType: {} } }], rounds: [{ qs: ['x', 'y', 'z'] }], r: 0, i: 0 };
