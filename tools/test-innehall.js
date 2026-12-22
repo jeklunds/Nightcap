@@ -3,7 +3,7 @@
 //      node tools/test-innehall.js --allt    visar också alla varningar
 //      node tools/test-innehall.js jp        visar allt om ett paket (land eller kategori)
 const fs = require('fs'), path = require('path');
-const { root, Engine: E, CATS, KINDS, load, merged } = require('./paket');
+const { root, Engine: E, CATS, LAND_CATS, KINDS, load, merged } = require('./paket');
 const arg = process.argv[2] || '', all = arg === '--allt', only = arg && !arg.startsWith('--') ? arg : '';
 const files = load(), lands = files.filter(p => p.kind === 'land');
 const nm = p => p.cat || p.culture || p.id;
@@ -14,7 +14,8 @@ const sv = t => t == null ? '' : String(Array.isArray(t) ? t[0] : t), en = t => 
 const low = s => s.toLowerCase().trim();
 
 // ---------- 1. Paketet och varje fråga för sig ----------
-const TEXTS = ['q', 'a', 'b', 'va', 'vb', 'unit', 'fun'];
+const TEXTS = ['q', 'a', 'unit', 'fun'];
+const hel = s => ` ${s.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 for (const p of files) {
   if (!p.id || !KINDS.includes(p.kind)) bad(p, 'paketet saknar id eller har okänd kind');
   if (p.kind === 'land') {
@@ -29,25 +30,33 @@ for (const p of files) {
     if (q.d > E.maxPts(q)) f(`ger ${q.d} poäng men får högst ge ${E.maxPts(q)} (${Math.round(100 * E.guess(q))} % chans på ren gissning)`);
     if (q.type === 'order' && q.items.length >= 4 && q.d < 2) f('fyra saker att ordna ska ge minst 2 poäng');
     if (!q.tag) f('saknar ämnestagg');
-    if (p.kind !== 'resa' && !CATS.includes(q.c)) f('saknar känd kategori');
+    if (p.kind === 'bas' && !CATS.includes(q.c)) f('saknar känd kategori');
+    // Culture Clash har egna kategorier, utan geografi och vetenskap
+    if (p.kind === 'land' && !LAND_CATS.includes(q.c)) f(`kategorin "${q.c}" finns inte i Culture Clash`);
     if (p.kind === 'bas' && q.c !== p.cat) f(`ligger i fel fil (${q.c})`);
     if (!q.fun) f('saknar fun fact');
     if (!Array.isArray(q.q)) f('frågan finns bara på ett språk');
-    const texts = TEXTS.map(k => q[k]).concat(q.w || [], (q.items || []).flatMap(i => [i.x, i.v]));
+    const texts = TEXTS.map(k => q[k]).concat(q.w || [], (q.items || []).flatMap(i => [i.x, i.v]), q.clues || []);
     for (const x of texts) if (Array.isArray(x) && (x.length !== 2 || x.some(s => !String(s).trim()))) f('en text saknar svenska eller engelska');
+    if (texts.some(x => Array.isArray(x) && x.join().length > 5 && /\p{L}/u.test(x[0]) !== /\p{L}/u.test(x[1] || ''))) f('en text har bokstäver på ena språket men inte på andra');
     if (texts.some(x => /  |\s[,.?!]|(?<!\.)\.\.(?!\.)|undefined/.test(sv(x) + '|' + en(x)))) f('slarvig text (dubbla mellanslag eller punkter)');
     if (q.type !== 'order' && !/\?["”)]?$|\)$|:$/.test(sv(q.q))) hint(p, `slutar inte med frågetecken: ${t}`);
-    if (q.type === 'classic') {
+    if (q.type === 'classic' || q.type === 'clues') {
       if (q.w.length !== 3) f('ska ha tre felsvar');
       for (const L of [sv, en]) if (new Set([q.a, ...q.w].map(x => low(L(x)))).size !== q.w.length + 1) f('två alternativ är lika');
-      const a = low(sv(q.a)), hel = s => ` ${s.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `; if (a.length > 3 && hel(low(sv(q.q))).includes(hel(a))) f('svaret står i frågan');
+      const a = low(sv(q.a)); if (a.length > 3 && hel(low(sv(q.q))).includes(hel(a))) f('svaret står i frågan');
+      for (const L of [sv, en]) for (const c of q.clues || []) if (low(L(q.a)).length > 2 && hel(low(L(c))).includes(hel(low(L(q.a))))) f('svaret står i en ledtråd');
       const len = q.w.map(x => sv(x).length); if (a.length > 24 && a.length > 1.8 * Math.max(...len)) hint(p, `rätt svar är mycket längre än de andra: ${t}`);
     }
     if (q.type === 'order' && new Set(q.items.map(i => low(sv(i.x)))).size !== q.items.length) f('samma sak två gånger');
     if (q.type === 'order' && p.kind === 'land' && q.items.some(i => !i.v)) f('ordna-frågan saknar värden');
     if (q.type === 'number' && !(q.tol >= 0)) f('saknar marginal (tol)');
     if (q.type === 'number' && q.a > 3 && q.tol >= q.a * .75 && q.a < 1000) hint(p, `mycket bred marginal: ${t}`);
-    if (q.type === 'compare' && (!q.va || !q.vb)) f('saknar värden (va, vb)');
+    if (q.type === 'clues') {
+      if (q.d !== 3) f('ledtrådar börjar alltid på 3 poäng (d: 3)');
+      if (q.clues.some(c => !Array.isArray(c))) f('en ledtråd finns bara på ett språk');
+      if (q.clues.some(c => sv(c).length > 100)) hint(p, `lång ledtråd: ${t} ${sv(q.a)}`);
+    }
     // Nya landspaket har källa på varje fråga
     if (p.src && !/^https?:\/\//.test(q.src || '')) f('saknar källa (src)');
   }
@@ -68,8 +77,8 @@ const STOP = new Set('vad vilken vilket vilka vem är var en ett och i på av f�
 const words = s => low(s).replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(w => w && !STOP.has(w) && !/^\d+$/.test(w) && !NAT.some(n => w.startsWith(n)));
 const stems = s => new Set(words(s).map(w => w.length > 5 ? w.slice(0, 5) : w));
 const jac = (a, b) => { if (!a.size || !b.size) return 0; let c = 0; for (const w of a) if (b.has(w)) c++; return c / (a.size + b.size - c); };
-const ansOf = q => q.type === 'order' ? q.items.map(i => sv(i.x)).join(' ') : q.type === 'compare' ? sv(q.a) + ' ' + sv(q.b) : q.type === 'number' ? '' : sv(q.a);
-const rows = qs.map(x => ({ x, t: stems(sv(x.q.q)), a: stems(ansOf(x.q)) }));
+const ansOf = q => q.type === 'order' ? q.items.map(i => sv(i.x)).join(' ') : q.type === 'number' ? '' : sv(q.a);
+const rows = qs.map(x => ({ x, t: stems([x.q.q, ...(x.q.clues || [])].map(sv).join(' ')), a: stems(ansOf(x.q)) }));
 const index = new Map();
 rows.forEach((r, i) => { for (const w of new Set([...r.t, ...r.a])) { const l = index.get(w); if (l) l.push(i); else index.set(w, [i]); } });
 // Par som är granskade och får vara lika. En rad per par: id | id | varför
@@ -83,7 +92,7 @@ rows.forEach((r, i) => {
     const o = rows[j], A = r.x, B = o.x, twoLands = A.p.kind === 'land' && B.p.kind === 'land' && A.p.id !== B.p.id;
     const t = jac(r.t, o.t), a = jac(r.a, o.a);
     // Mellan länder räcker det att frågan är ställd på samma sätt. Annars ska även svaret stämma.
-    const why = twoLands && t >= .6 ? 'samma frågeform' : t >= .5 && a >= .5 ? 'samma fråga och svar' : t >= .85 && A.q.type === B.q.type && A.q.type !== 'compare' && A.q.type !== 'order' && r.t.size > 2 ? 'nästan samma fråga' : '';
+    const why = twoLands && t >= .6 ? 'samma frågeform' : t >= .5 && a >= .5 ? 'samma fråga och svar' : t >= .85 && A.q.type === B.q.type && A.q.type !== 'order' && r.t.size > 2 ? 'nästan samma fråga' : '';
     if (!why) continue;
     const key = [A.id, B.id].sort().join('|');
     if (okPairs.has(key)) { used.add(key); continue; }
@@ -95,16 +104,19 @@ rows.forEach((r, i) => {
 for (const k of okPairs) if (!used.has(k)) hint({ id: 'godkanda-par.txt' }, 'paret behövs inte längre: ' + k);
 
 // ---------- 4. Svårighetsmix ----------
-console.log('\nSvårighet 1p / 2p / 3p, mål 35 / 40 / 25 (utan "Vem är störst?")');
+console.log('\nSvårighet 1p / 2p / 3p, mål 35 / 40 / 25 (utan ledtrådar)');
 for (const p of packs) {
-  // Tvåalternativsfrågorna kan aldrig ge 3 poäng, så mixen mäts på resten
-  const n = p.questions.length, rest = p.questions.filter(q => q.type !== 'compare');
+  // Ledtrådarna ger 3, 2 eller 1 efter hur spelaren gör, så mixen mäts på resten
+  const n = p.questions.length, rest = p.questions.filter(q => q.type !== 'clues');
   const pc = [1, 2, 3].map(d => Math.round(100 * rest.filter(q => q.d === d).length / rest.length)), off = pc.map((v, i) => Math.abs(v - [35, 40, 25][i]));
   const T = E.TYPES.map(t => p.questions.filter(q => q.type === t).length);
-  if (!only || nm(p) === only) console.log(`  ${(p.name ? sv(p.name) : 'Grundspelet').padEnd(15)}${String(n).padStart(5)} frågor   ${pc.join(' / ')}   ${T.join('+')} (vanliga, ordna, siffran, störst)`);
+  if (!only || nm(p) === only) console.log(`  ${(p.name ? sv(p.name) : 'Grundspelet').padEnd(15)}${String(n).padStart(5)} frågor   ${pc.join(' / ')}   ${T.join('+')} (vanliga, ordna, siffran, ledtrådar)`);
   if (n >= 40 && Math.max(...off) > 10) bad(p, `svårighetsmixen är sned (${pc.join('/')})`); else if (Math.max(...off) > 6) hint(p, `svårighetsmixen drar iväg (${pc.join('/')})`);
   // Culture Clash ska räcka till en hel kväll per land
-  if (p.kind === 'land') for (const d of [1, 2, 3]) if (p.questions.filter(q => q.d === d).length < 10) bad(p, `för få ${d}-poängsfrågor`);
+  if (p.kind !== 'land') continue;
+  for (const d of [1, 2, 3]) if (rest.filter(q => q.d === d).length < 10) bad(p, `för få ${d}-poängsfrågor`);
+  if (n - rest.length < 6) bad(p, 'för få frågor med ledtrådar');
+  for (const c of LAND_CATS) if (p.questions.filter(q => q.c === c).length < 5) bad(p, `för få frågor i kategorin "${c}"`);
 }
 console.log(`\n${qs.length} frågor i ${files.length} filer. ${fail ? fail + ' fel' : 'Inga fel'}, ${warn} varningar, ${pairs} liknande par.`);
 process.exit(fail ? 1 : 0);

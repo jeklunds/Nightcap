@@ -6,7 +6,9 @@ require(path.join(root, 'engine.js'));
 const Engine = window.Engine;
 
 // Ordningen i registret: grundspelets kategorier som i spelet, sedan resepaket, sedan länder i bokstavsordning
-const CATS = ['geo', 'hist', 'sci', 'nat', 'food', 'film', 'music', 'sport', 'tech', 'lang', 'misc'];
+const CATS = ['geo', 'hist', 'sci', 'nat', 'body', 'food', 'film', 'music', 'art', 'sport', 'tech', 'lang', 'faith', 'misc'];
+// Culture Clash har egna kategorier. Några delar namn och medaljong med grundspelet, och räknas ihop i statistiken.
+const LAND_CATS = ['food', 'hist', 'lang', 'sport', 'trad', 'people', 'life', 'faith'];
 const KINDS = ['bas', 'resa', 'land'];
 
 function files(dir = path.join(root, 'packs')) {
@@ -34,4 +36,4 @@ function save(p) {
   const H = JSON.stringify(head, null, 1).replace(/\n\}$/, '').replace(/\[\n\s+("(?:[^"\\]|\\.)*"),\n\s+("(?:[^"\\]|\\.)*")\n\s+\]/g, '[$1, $2]');
   fs.writeFileSync(path.join(root, file), H + ',\n "questions": [\n' + questions.map(q => '  ' + JSON.stringify(q)).join(',\n') + '\n ]\n}\n');
 }
-module.exports = { root, Engine, CATS, KINDS, load, merged, save };
+module.exports = { root, Engine, CATS, LAND_CATS, KINDS, load, merged, save };

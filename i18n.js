@@ -8,6 +8,7 @@ window.I18N = {
     quick: 'Snabbspel', quickSub: '1 blandad runda, ca 10 minuter',
     clash: 'Culture Clash', clashSub: 'Frågor om varandras hemländer, ca 25 minuter',
     clashRounds: ['Uppvärmning', 'Skärpt läge', 'Finalen'], clashRoundHelp: ['Lätta frågor, 1 poäng styck.', 'Lite klurigare frågor, 2 poäng styck.', 'De svåra frågorna, 3 poäng styck.'],
+    cluesLast: 'Sist kommer ledtrådar: 3 poäng för snabba svar, 2 eller 1 om du behöver fler.',
     clashHelp: 'Alla får frågor om de andra spelarnas hemländer, aldrig om sitt eget.',
     clashHint: 'Välj varje spelares hemland. Du får frågor om de andras länder, aldrig om ditt eget.',
     awardWhyCult: (n, c) => `Flest rätt om ${c} (${n})`,
@@ -22,12 +23,12 @@ window.I18N = {
     points: 'poäng', point: 'poäng', pts: 'p', pt: 'p',
     passTo: 'Skicka telefonen till', passAbout: a => `Fråga om ${a} kultur`, ready: 'Visa frågan',
     yourTurn: 'Din tur!',
-    types: { classic: 'Vanliga frågor', order: 'Ordna i rätt ordning', number: 'Gissa siffran', compare: 'Vem eller vad är störst?', mixed: 'Blandat kaos' },
+    types: { classic: 'Vanliga frågor', order: 'Ordna i rätt ordning', number: 'Gissa siffran', clues: 'Ledtrådar', mixed: 'Blandat kaos' },
     typeHelp: {
       classic: 'Välj rätt svar bland fyra alternativ.',
       order: 'Tryck på sakerna i rätt ordning. Allt måste stämma, och därför ger de 2 eller 3 poäng.',
       number: 'Säg ditt svar högt. Ju snävare marginal, desto fler poäng kan det ge.',
-      compare: 'Två alternativ, ett svar. Här går det att chansa, så de ger 1 eller 2 poäng.',
+      clues: 'Tre ledtrådar, den luddigaste först. Svara när du vill, men bara en gång. Tidigt svar ger 3 poäng, sedan 2, sedan 1.',
       mixed: 'Alla frågetyper huller om buller.'
     },
     letsGo: 'Kör!', next: 'Nästa', nextRound: 'Nästa runda', results: 'Resultat',
@@ -36,7 +37,7 @@ window.I18N = {
     wasRight: 'Rätt!', wasWrong: 'Fel',
     judgeRight: 'Jag var inom!', judgeWrong: 'Nej, miss',
     tapOrder: 'Tryck i ordning', undo: 'Ångra', check: 'Kolla svaret',
-    compareVs: 'eller', compareVals: 'Så här ligger det till',
+    nextClue: n => `En ledtråd till (${n} poäng)`,
     correct: 'Rätt!', wrong: 'Fel!', ptsTo: (n, w) => `+${n} poäng till ${w}`, noPts: w => `Inga poäng till ${w} den här gången`,
     menu: 'Meny', soundVib: 'Ljud och vibration', endGame: 'Avsluta spelet', close: 'Stäng', withPack: p => `Med paketet ${p}`,
     answering: (n, c) => c ? `${n} svarar, hemland ${c}` : `${n} svarar`, nextQ: 'Nästa fråga',
@@ -45,7 +46,7 @@ window.I18N = {
     winner: 'Kvällens vinnare', playAgain: 'Spela igen', home: 'Till start',
     awards: 'Utmärkelser',
     place: n => `${n}:${n === 1 || n === 2 ? 'a' : 'e'} plats`,
-    awardWhy: { classic: n => `Flest rätt på vanliga frågor (${n})`, order: n => `Flest rätt på ordna-frågor (${n})`, number: n => `Flest rätt på gissa siffran (${n})`, compare: n => `Flest rätt på störst-frågor (${n})`,
+    awardWhy: { classic: n => `Flest rätt på vanliga frågor (${n})`, order: n => `Flest rätt på ordna-frågor (${n})`, number: n => `Flest rätt på gissa siffran (${n})`, clues: n => `Flest rätt på ledtrådar (${n})`,
       streak: n => `Längsta svit i rad: ${n} rätt`, hard: n => `Flest rätt på svåra 3-poängsfrågor (${n})`, oops: n => `Flest fel svar, men glad i hågen (${n})` },
     quit: 'Avsluta spelet?', quitYes: 'Ja, avsluta', quitNo: 'Nej, spela vidare',
     lang: 'Språk', packs: 'Innehållspaket', qtypes: 'Frågetyper',
@@ -60,7 +61,7 @@ window.I18N = {
     rightAns: 'Rätt svar', wrongAns: 'Fel svar', wrongN: 'Fel svar',
     itemsInOrder: 'Saker i rätt ordning (första först)', item: 'Sak', itemVal: 'Visa efteråt (t.ex. årtal)',
     number: 'Rätt siffra', tolerance: 'Marginal (±)', unit: 'Enhet (valfritt)',
-    cmpRight: 'Rätt alternativ', cmpOther: 'Det andra alternativet', cmpRightVal: 'Värde för rätt (valfritt)', cmpOtherVal: 'Värde för det andra (valfritt)', funFact: 'Kul fakta efteråt (valfritt)',
+    clueN: (k, p) => `Ledtråd ${k} (rätt här ger ${p} p)`, funFact: 'Kul fakta efteråt (valfritt)',
     save: 'Spara frågan', saved: 'Sparad!', del: 'Ta bort', edit: 'Ändra', cancel: 'Avbryt',
     noCustom: 'Inga egna frågor än. Skriv den första!',
     exportBtn: 'Kopiera alla som text', importBtn: 'Klistra in frågor',
@@ -69,7 +70,7 @@ window.I18N = {
     badImport: 'Kunde inte läsa texten.', fillAll: 'Fyll i alla obligatoriska fält.',
     myPack: 'Mina frågor', myPackDesc: 'Frågor du skrivit själv.',
     basePack: 'Grundspelet', basePackDesc: 'Allmänna frågor om allt möjligt.',
-    catsPick: 'Kategorier i grundspelet', catsPickSub: 'Tryck för att ta bort eller lägga till en kategori.', needCat: 'Minst en kategori måste vara med.',
+    catsPick: 'Kategorier', catsBase: 'Vanliga spel', catsForBase: 'Gäller kvällsomgång och snabbspel. Tryck för att ta bort eller lägga till.', catsForClash: 'Gäller Culture Clash. Tryck för att ta bort eller lägga till.', catsNoBase: 'Grundspelet är avstängt. Slå på det under Innehållspaket för att välja kategorier.', pickCats: (n, m) => `Välj kategorier (${n} av ${m})`, catsPickSub: 'Tryck för att ta bort eller lägga till en kategori.', needCat: 'Minst en kategori måste vara med.',
     lands: 'Länder', pickLands: 'Välj vilka länder som är med', landsOn: (n, m) => `${n} av ${m} är med i Culture Clash`,
     landsIntro: 'Länder som är på sparas på telefonen och kommer med i Culture Clash, även utan nät.',
     onPhone: 'sparat på telefonen', toFetch: kb => `${kb} kB att hämta`, fetching: 'Hämtar…', fetchFail: 'Gick inte att hämta. Kolla nätet och försök igen.', fetchOnPick: 'Hämtas när du väljer landet',
@@ -79,7 +80,7 @@ window.I18N = {
     reports: 'Rapporterade frågor', reportsN: n => n === 1 ? '1 fråga vilar' : `${n} frågor`, reportsNone: 'Inga än',
     reportsIntro: 'De här frågorna kommer inte upp igen förrän de är rättade. Kopiera listan och skicka den till den som sköter frågorna.', reportsEmpty: 'Blir en fråga fel under spelet, tryck på "Rapportera frågan" under svaret. Då hamnar den här.',
     repOpen: 'Rapportera frågan', repDone: 'Rapporterad. Ångra', repTitle: 'Vad är fel med frågan?', repPh: 'Kommentar (valfritt)', repNote: 'Frågan vilar tills den är rättad. Poängen ändras inte.', repSave: 'Spara rapporten',
-    repSaved: 'Sparad. Frågan vilar nu.', repGone: 'Rapporten är borttagen.', repUndo: 'Ta bort rapporten', repRests: 'Vilar tills den är rättad', repFixed: 'Rättad och tillbaka i spelet', repCopy: 'Kopiera listan', repCopied: 'Kopierad!',
+    repSaved: 'Sparad. Frågan vilar nu.', repGone: 'Rapporten är borttagen.', repUndo: 'Ta bort rapporten', repRests: 'Vilar tills den är rättad', repFixed: 'Rättad och tillbaka i spelet', repRemoved: 'Borttagen ur spelet', repCopy: 'Kopiera listan', repCopied: 'Kopierad!',
     why: { wrong: 'Fel svar', unclear: 'Otydlig', similar: 'Lik en annan fråga', level: 'Fel svårighet', lang: 'Språkfel', dull: 'Tråkig' },
     vs: 'mot', mode: 'Läge', resume: 'Fortsätt spelet', exact: 'Bara exakt rätt svar ger poäng.', tooFew: 'Det finns för få frågor. Slå på ett paket eller lägg till fler egna frågor.', dupNames: 'Två spelare kan inte heta likadant.', stats: 'Statistik', statsEmpty: 'Här samlas topplista, dueller och rekord. Spela en kväll så börjar det.',
     statsSub: 'Topplista, dueller och rekord', teaser: (n, p) => `${n} toppar med ${p} vinster`,
@@ -124,7 +125,7 @@ window.I18N = {
       ownRun: v => [`${v} vinster i rad`, '']
     },
     statsReset: 'Nollställ statistiken', statsResetQ: 'Nollställa all statistik?', statsResetYes: 'Ja, börja om',
-    cats: { geo: 'Geografi', hist: 'Historia', sci: 'Vetenskap', nat: 'Natur och djur', food: 'Mat och dryck', film: 'Film och tv', music: 'Musik', sport: 'Sport', tech: 'Uppfinningar och teknik', lang: 'Språk och ord', misc: 'Allmänt' }, soundOn: 'Slå på ljud', soundOff: 'Stäng av ljud', sound: 'Ljudeffekter'
+    cats: { geo: 'Geografi', hist: 'Historia', sci: 'Vetenskap', nat: 'Natur och djur', food: 'Mat och dryck', film: 'Film och tv', music: 'Musik', sport: 'Sport', tech: 'Uppfinningar och teknik', lang: 'Språk och ord', art: 'Konst och litteratur', body: 'Kroppen och hälsa', faith: 'Tro och skrock', trad: 'Traditioner och högtider', people: 'Kända personer', life: 'Vardag och konstiga fakta', misc: 'Allmänt' }, soundOn: 'Slå på ljud', soundOff: 'Stäng av ljud', sound: 'Ljudeffekter'
   },
   en: {
     tagline: 'The party game where everyone is wrong sometimes',
@@ -133,6 +134,7 @@ window.I18N = {
     quick: 'Quick game', quickSub: '1 mixed round, about 10 minutes',
     clash: 'Culture Clash', clashSub: 'Questions about each other\u2019s home countries, about 25 minutes',
     clashRounds: ['Warm-up', 'Getting serious', 'The finale'], clashRoundHelp: ['Easy questions, 1 point each.', 'Trickier questions, 2 points each.', 'The hard ones, 3 points each.'],
+    cluesLast: 'Clues come last: 3 points for a quick answer, 2 or 1 if you need more.',
     clashHelp: 'Everyone gets questions about the other players\u2019 home countries, never their own.',
     clashHint: 'Pick each player\u2019s home country. You get questions about the others\u2019 countries, never your own.',
     awardWhyCult: (n, c) => `Most right about ${c} (${n})`,
@@ -147,12 +149,12 @@ window.I18N = {
     points: 'points', point: 'point', pts: 'pts', pt: 'pt',
     passTo: 'Pass the phone to', passAbout: a => `Question about ${a} culture`, ready: 'Show the question',
     yourTurn: 'Your turn!',
-    types: { classic: 'Classic questions', order: 'Put it in order', number: 'Guess the number', compare: 'Which is bigger?', mixed: 'Mixed mayhem' },
+    types: { classic: 'Classic questions', order: 'Put it in order', number: 'Guess the number', clues: 'Clues', mixed: 'Mixed mayhem' },
     typeHelp: {
       classic: 'Pick the right answer out of four.',
       order: 'Tap the things in the right order. Everything must be right, so they are worth 2 or 3 points.',
       number: 'Say your answer out loud. The tighter the margin, the more points it can give.',
-      compare: 'Two options, one answer. You can guess your way here, so they give 1 or 2 points.',
+      clues: 'Three clues, the vaguest first. Answer when you like, but only once. An early answer gives 3 points, then 2, then 1.',
       mixed: 'Every question type, all jumbled up.'
     },
     letsGo: 'Go!', next: 'Next', nextRound: 'Next round', results: 'Results',
@@ -161,7 +163,7 @@ window.I18N = {
     wasRight: 'Right!', wasWrong: 'Wrong',
     judgeRight: 'I was within!', judgeWrong: 'Nope, missed',
     tapOrder: 'Tap in order', undo: 'Undo', check: 'Check answer',
-    compareVs: 'or', compareVals: 'Here\u2019s how it stands',
+    nextClue: n => `One more clue (${n} ${n === 1 ? 'point' : 'points'})`,
     correct: 'Right!', wrong: 'Wrong!', ptsTo: (n, w) => `+${n} ${n === 1 ? 'point' : 'points'} to ${w}`, noPts: w => `No points for ${w} this time`,
     menu: 'Menu', soundVib: 'Sound and vibration', endGame: 'Quit the game', close: 'Close', withPack: p => `With the ${p} pack`,
     answering: (n, c) => c ? `${n} answers, home country ${c}` : `${n} answers`, nextQ: 'Next question',
@@ -170,7 +172,7 @@ window.I18N = {
     winner: 'Tonight\u2019s winner', playAgain: 'Play again', home: 'Home',
     awards: 'Awards',
     place: n => `${n}${['st', 'nd', 'rd'][n - 1] || 'th'} place`,
-    awardWhy: { classic: n => `Most right on regular questions (${n})`, order: n => `Most right on put-in-order (${n})`, number: n => `Most right on guess the number (${n})`, compare: n => `Most right on which-is-bigger (${n})`,
+    awardWhy: { classic: n => `Most right on regular questions (${n})`, order: n => `Most right on put-in-order (${n})`, number: n => `Most right on guess the number (${n})`, clues: n => `Most right on clues (${n})`,
       streak: n => `Longest streak: ${n} right in a row`, hard: n => `Most right on hard 3-point questions (${n})`, oops: n => `Most wrong answers, still smiling (${n})` },
     quit: 'Quit the game?', quitYes: 'Yes, quit', quitNo: 'No, keep playing',
     lang: 'Language', packs: 'Question packs', qtypes: 'Question types',
@@ -184,7 +186,7 @@ window.I18N = {
     rightAns: 'Right answer', wrongAns: 'Wrong answers', wrongN: 'Wrong answer',
     itemsInOrder: 'Things in the right order (first first)', item: 'Item', itemVal: 'Show afterwards (e.g. year)',
     number: 'Right number', tolerance: 'Margin (±)', unit: 'Unit (optional)',
-    cmpRight: 'Correct option', cmpOther: 'The other option', cmpRightVal: 'Value of the correct one (optional)', cmpOtherVal: 'Value of the other one (optional)', funFact: 'Fun fact afterwards (optional)',
+    clueN: (k, p) => `Clue ${k} (right here gives ${p})`, funFact: 'Fun fact afterwards (optional)',
     save: 'Save question', saved: 'Saved!', del: 'Delete', edit: 'Edit', cancel: 'Cancel',
     noCustom: 'No questions of your own yet. Write the first one!',
     exportBtn: 'Copy all as text', importBtn: 'Paste questions',
@@ -193,7 +195,7 @@ window.I18N = {
     badImport: 'Could not read that text.', fillAll: 'Fill in all required fields.',
     myPack: 'Your questions', myPackDesc: 'Questions you wrote yourself.',
     basePack: 'Base game', basePackDesc: 'General questions about everything.',
-    catsPick: 'Categories in the base game', catsPickSub: 'Tap to leave a category out or put it back.', needCat: 'At least one category must stay in.',
+    catsPick: 'Categories', catsBase: 'Regular games', catsForBase: 'For game nights and quick games. Tap to leave one out or put it back.', catsForClash: 'For Culture Clash. Tap to leave one out or put it back.', catsNoBase: 'The base game is off. Turn it on under Question packs to pick categories.', pickCats: (n, m) => `Choose categories (${n} of ${m})`, catsPickSub: 'Tap to leave a category out or put it back.', needCat: 'At least one category must stay in.',
     lands: 'Countries', pickLands: 'Choose which countries are in', landsOn: (n, m) => `${n} of ${m} are in Culture Clash`,
     landsIntro: 'Countries that are on are saved on the phone and take part in Culture Clash, even offline.',
     onPhone: 'saved on the phone', toFetch: kb => `${kb} kB to download`, fetching: 'Downloading…', fetchFail: 'Couldn\u2019t download. Check the connection and try again.', fetchOnPick: 'Downloads when you pick it',
@@ -203,7 +205,7 @@ window.I18N = {
     reports: 'Reported questions', reportsN: n => n === 1 ? '1 question on hold' : `${n} questions`, reportsNone: 'None yet',
     reportsIntro: 'These questions won\u2019t come up again until they are fixed. Copy the list and send it to whoever looks after the questions.', reportsEmpty: 'If a question turns out wrong during a game, tap "Report the question" below the answer. It ends up here.',
     repOpen: 'Report the question', repDone: 'Reported. Undo', repTitle: 'What\u2019s wrong with the question?', repPh: 'Comment (optional)', repNote: 'The question is on hold until it\u2019s fixed. The score doesn\u2019t change.', repSave: 'Save the report',
-    repSaved: 'Saved. The question is on hold.', repGone: 'Report removed.', repUndo: 'Remove the report', repRests: 'On hold until fixed', repFixed: 'Fixed and back in the game', repCopy: 'Copy the list', repCopied: 'Copied!',
+    repSaved: 'Saved. The question is on hold.', repGone: 'Report removed.', repUndo: 'Remove the report', repRests: 'On hold until fixed', repFixed: 'Fixed and back in the game', repRemoved: 'Removed from the game', repCopy: 'Copy the list', repCopied: 'Copied!',
     why: { wrong: 'Wrong answer', unclear: 'Unclear', similar: 'Like another question', level: 'Wrong difficulty', lang: 'Language error', dull: 'Dull' },
     vs: 'vs', mode: 'Mode', resume: 'Continue the game', exact: 'Only the exact answer scores.', tooFew: 'There are too few questions. Turn on a pack or add more of your own.', dupNames: 'Two players can\u2019t have the same name.', stats: 'Statistics', statsEmpty: 'Leaderboard, duels and records end up here. Play a game night to get started.',
     statsSub: 'Leaderboard, duels and records', teaser: (n, p) => `${n} is on top, winning ${p}`,
@@ -248,7 +250,7 @@ window.I18N = {
       ownRun: v => [`${v} wins in a row`, '']
     },
     statsReset: 'Reset the statistics', statsResetQ: 'Reset all statistics?', statsResetYes: 'Yes, start over',
-    cats: { geo: 'Geography', hist: 'History', sci: 'Science', nat: 'Nature and animals', food: 'Food and drink', film: 'Film and TV', music: 'Music', sport: 'Sport', tech: 'Inventions and tech', lang: 'Words and language', misc: 'General' }, soundOn: 'Turn sound on', soundOff: 'Turn sound off', sound: 'Sound effects'
+    cats: { geo: 'Geography', hist: 'History', sci: 'Science', nat: 'Nature and animals', food: 'Food and drink', film: 'Film and TV', music: 'Music', sport: 'Sport', tech: 'Inventions and tech', lang: 'Words and language', art: 'Art and literature', body: 'Body and health', faith: 'Faith and superstition', trad: 'Traditions and holidays', people: 'Famous people', life: 'Everyday life and odd facts', misc: 'General' }, soundOn: 'Turn sound on', soundOff: 'Turn sound off', sound: 'Sound effects'
   }
 };
 
@@ -283,14 +285,14 @@ window.TITLES = {
     winner: ['Quizmonarken', 'Hjärnkontorets chef', 'Allvetaren', 'Den Ostoppbara'],
     last: ['Hedersklantskallen', 'Modigaste gissaren', 'Förvirringens mästare', 'Glad i alla fall'],
     middle: ['Stabil mellanmjölk', 'Det tysta hotet', 'Nästan-vinnaren', 'Gissningarnas gud'],
-    order: 'Ordningsmonstret', number: 'Siffersvamlaren', compare: 'Måttstocken', classic: 'Frågesportsfanatikern',
+    order: 'Ordningsmonstret', number: 'Siffersvamlaren', clues: 'Spårhunden', classic: 'Frågesportsfanatikern',
     streak: 'Svitkungen', hard: 'Trepoängsjägaren', oops: 'Självförtroendets ambassadör'
   },
   en: {
     winner: ['Quiz Monarch', 'Head of the Brain Office', 'The Know-It-All', 'The Unstoppable'],
     last: ['Honorary Muddlehead', 'Bravest Guesser', 'Master of Confusion', 'Happy Anyway'],
     middle: ['Solidly Average', 'The Quiet Threat', 'Almost-Winner', 'God of Guesses'],
-    order: 'The Order Monster', number: 'The Number Muddler', compare: 'The Tape Measure', classic: 'Quiz Fanatic',
+    order: 'The Order Monster', number: 'The Number Muddler', clues: 'The Bloodhound', classic: 'Quiz Fanatic',
     streak: 'Streak King', hard: 'Three-Point Hunter', oops: 'Ambassador of Confidence'
   }
 };
@@ -307,7 +309,7 @@ window.STAT_TITLES = {
     regular: ['Stammisen', v => `Flest spelade kvällar (${v})`],
     second: ['Evig tvåa', v => `Tvåa i ${v} av spelen`],
     oops: ['Gissningarnas ambassadör', v => `Störst andel fel svar (${v}), glad ändå`],
-    cats: { geo: 'Den levande kartan', hist: 'Tidsresenären', sci: 'Laboratoriechefen', nat: 'Djurviskaren', food: 'Smakdomaren', film: 'Soffkritikern', music: 'Jukeboxen', sport: 'Läktarexperten', tech: 'Uppfinnarhjärnan', lang: 'Ordvrängaren', misc: 'Kuriosakabinettet', oceanic: 'Reseledaren' },
+    cats: { geo: 'Den levande kartan', hist: 'Tidsresenären', sci: 'Laboratoriechefen', nat: 'Djurviskaren', food: 'Smakdomaren', film: 'Soffkritikern', music: 'Jukeboxen', sport: 'Läktarexperten', tech: 'Uppfinnarhjärnan', lang: 'Ordvrängaren', art: 'Galleristen', body: 'Husläkaren', faith: 'Spågumman', trad: 'Ceremonimästaren', people: 'Skvallerkungen', life: 'Vardagsprofessorn', misc: 'Kuriosakabinettet', oceanic: 'Reseledaren' },
     catOther: c => `Experten på ${c}`, catWhy: (c, r, n) => `Bäst på ${c} (${r} av ${n} rätt)`
   },
   en: {
@@ -320,7 +322,7 @@ window.STAT_TITLES = {
     regular: ['The Regular', v => `Most nights played (${v})`],
     second: ['Forever Second', v => `Second in ${v} of games`],
     oops: ['Ambassador of Guesswork', v => `Highest share of wrong answers (${v}), still smiling`],
-    cats: { geo: 'The Living Map', hist: 'The Time Traveller', sci: 'Head of the Lab', nat: 'The Animal Whisperer', food: 'The Taste Judge', film: 'The Couch Critic', music: 'The Jukebox', sport: 'The Armchair Expert', tech: 'The Inventor\u2019s Mind', lang: 'The Wordsmith', misc: 'The Cabinet of Curiosities', oceanic: 'The Tour Guide' },
+    cats: { geo: 'The Living Map', hist: 'The Time Traveller', sci: 'Head of the Lab', nat: 'The Animal Whisperer', food: 'The Taste Judge', film: 'The Couch Critic', music: 'The Jukebox', sport: 'The Armchair Expert', tech: 'The Inventor\u2019s Mind', lang: 'The Wordsmith', art: 'The Curator', body: 'The House Doctor', faith: 'The Fortune Teller', trad: 'Master of Ceremonies', people: 'The Gossip Columnist', life: 'Professor of Everyday Life', misc: 'The Cabinet of Curiosities', oceanic: 'The Tour Guide' },
     catOther: c => `The ${c} Expert`, catWhy: (c, r, n) => `Best at ${c} (${r} of ${n} right)`
   }
 };

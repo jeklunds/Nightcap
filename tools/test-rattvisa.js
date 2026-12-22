@@ -5,7 +5,7 @@ const { Engine: E, merged } = require('./paket');
 const packs = merged();
 let fail = 0;
 const check = (name, ok, info) => { if (!ok) fail++; console.log((ok ? 'OK   ' : 'FEL  ') + name + (info ? '  ' + info : '')); };
-const types = { classic: true, order: true, number: true, compare: true };
+const types = { classic: true, order: true, number: true, clues: true };
 const on = Object.fromEntries(packs.map(p => [p.id, true]));
 const FULL = E.pool(packs, on);
 const lands = [...new Set(Object.values(FULL).map(q => q.cult).filter(Boolean))];
@@ -13,15 +13,15 @@ const table = (n, cults) => Array.from({ length: n }, (_, i) => ({ name: 'S' + i
 
 // Vad varje spelare fick, uträknat via samma turordning som spelet använder
 function dealt(g, map) {
-  const out = g.players.map(() => ({ d: [0, 0, 0], t: { classic: 0, order: 0, number: 0, compare: 0 }, c: {}, qs: [] }));
+  const out = g.players.map(() => ({ d: [0, 0, 0], t: { classic: 0, order: 0, number: 0, clues: 0 }, c: {}, qs: [] }));
   const x = { players: g.players, r: 0, i: 0 };
-  g.rounds.forEach((r, ri) => r.qs.forEach((id, i) => { x.r = ri; x.i = i; const o = out[E.turn(x)], q = map[id]; o.d[q.d - 1]++; o.t[q.type]++; const k = q.c || q.pack; o.c[k] = (o.c[k] || 0) + 1; o.qs.push(q); }));
+  g.rounds.forEach((r, ri) => r.qs.forEach((id, i) => { x.r = ri; x.i = i; const o = out[E.turn(x)], q = map[id]; o.t[q.type]++; if (q.type !== 'clues') o.d[q.d - 1]++; const k = q.c || q.pack; o.c[k] = (o.c[k] || 0) + 1; o.qs.push(q); }));
   return out;
 }
 const same = (l, f) => l.every(x => JSON.stringify(f(x)) === JSON.stringify(f(l[0])));
 
 for (const mode of ['evening', 'quick', 'clash']) {
-  let bad = 0, badT = 0, own = 0, short = 0, games = 0, dup = 0; const mix = [0, 0, 0];
+  let bad = 0, badT = 0, own = 0, short = 0, games = 0, dup = 0; let steps = 0; const mix = [0, 0, 0];
   for (let n = 1; n <= 6; n++) for (let k = 0; k < 25; k++) {
     const cu = mode === 'clash' ? E.shuffle(lands).slice(0, 1 + k % 4) : null;
     let seen = [];
@@ -33,13 +33,15 @@ for (const mode of ['evening', 'quick', 'clash']) {
       D.forEach((x, i) => { x.d.forEach((v, j) => { mix[j] += v; }); if (mode === 'clash' && x.qs.some(q => !q.cult || q.cult === g.players[i].culture)) own++; });
       const want = mode === 'evening' ? 4 * Math.max(2, Math.round(8 / n)) : mode === 'quick' ? Math.max(3, Math.round(12 / n)) : 3 * Math.max(2, Math.round(9 / n));
       if (D[0].qs.length !== want) short++;
+      // Culture Clash: lika många 1:or som 2:or, och lika många 3:or om ledtrådarna i sista rundan räknas dit när rundorna är korta
+      if (mode === 'clash') { const [a, b, c] = D[0].d; if (a !== b || (c !== a && c + D[0].t.clues !== a)) steps++; }
     }
   }
   const s = mix.reduce((a, b) => a + b), pc = mix.map(v => Math.round(100 * v / s));
-  check(`${mode}: alla får lika många 1p, 2p och 3p (1–6 spelare, ${games} spel)`, bad === 0, `(${bad} orättvisa)`);
+  check(`${mode}: alla får lika många 1p, 2p och 3p, och lika många med ledtrådar (1–6 spelare, ${games} spel)`, bad === 0, `(${bad} orättvisa)`);
   check(`${mode}: alla får lika många av varje frågetyp`, badT === 0, `(${badT} ojämna)`);
   check(`${mode}: fulla rundor utan upprepning`, short === 0 && dup === 0, `(${short} korta, ${dup} upprepade)`);
-  if (mode === 'clash') { check('clash: aldrig frågor om det egna landet', own === 0); check('clash: en tredjedel av varje svårighet', pc.every(v => Math.abs(v - 33) <= 1), pc.join('/')); }
+  if (mode === 'clash') { check('clash: aldrig frågor om det egna landet', own === 0); check('clash: lika mycket av varje svårighet', steps === 0, `(${steps} sneda)`); }
   else check(`${mode}: svårighetsmixen nära 35/40/25`, [35, 40, 25].every((m, i) => Math.abs(m - pc[i]) <= 7), pc.join('/'));
 }
 
@@ -72,12 +74,14 @@ for (const mode of ['evening', 'quick', 'clash']) {
 {
   let worst = 0, few = 99;
   for (let k = 0; k < 80; k++) for (const x of dealt(E.newGame({ mode: 'evening', players: table(2), types, map: E.pool(packs, { base: true }), seen: [] }), FULL)) { worst = Math.max(worst, ...Object.values(x.c)); few = Math.min(few, Object.keys(x.c).length); }
-  check('kategorierna sprids ut per spelare (16 frågor, 11 kategorier)', worst <= 3 && few >= 9, `(som mest ${worst} ur samma, som minst ${few} olika)`);
+  check('kategorierna sprids ut per spelare (16 frågor, 14 kategorier)', worst <= 3 && few >= 9, `(som mest ${worst} ur samma, som minst ${few} olika)`);
 }
 // Avstängda kategorier och rapporterade frågor
 {
   const m = E.pool(packs, on, { cats: { sport: false } }), v = Object.values(m);
   check('en avstängd kategori är borta i vanliga lägen men inte i Culture Clash', !v.some(q => !q.cult && q.c === 'sport') && v.some(q => q.cult && q.c === 'sport'));
+  const w = Object.values(E.pool(packs, on, { landCats: { sport: false } }));
+  check('en avstängd kategori i Culture Clash är kvar i vanliga lägen', w.some(q => !q.cult && q.c === 'sport') && !w.some(q => q.cult && q.c === 'sport'));
   const id = Object.keys(FULL)[5]; check('en rapporterad fråga kommer inte upp', !E.pool(packs, on, { block: [id] })[id]);
 }
 // Små pooler: slumpade, sneda och glesa. Alltid lika svårt för alla så länge vanliga rundor går att bygga.

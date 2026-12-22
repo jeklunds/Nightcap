@@ -63,6 +63,17 @@ Två knappar bredvid varandra ligger i `.row` och får aldrig radbrytas. Behöve
 - Svarsskärmen visar alltid frågan överst (`.qmini`) så att man ser vad man svarade på.
 - Språk och ljud ligger i menyn (⋮) under spelet, inte i HUD:en.
 
+## Ledtrådar
+
+- Alla tre raderna finns på tavlan från början. Väntande ledtrådar är streckade linjer, så att man ser att det finns fler.
+- Poängen står till vänster i mässing (3, 2, 1). Den ledtråd som gäller lyser, de äldre bleknar men går att läsa.
+- Svaren syns hela tiden. "En ledtråd till" är en skuren knapp mellan tavlan och svaren, aldrig mässing, för huvudvalet är att svara.
+- Alla fyra svar ska få plats på 360 × 740 när sista ledtråden är framme. Håll ledtrådarna under 100 tecken.
+
+## Bakåt
+
+Telefonens Back-knapp gör samma sak som ringen uppe till vänster: en skärm eller en ruta i taget. Nya skärmar och rutor ska alltid gå att backa ur.
+
 ## Statistik
 
 - Listor med hårlinjer, som resten av spelet. Inga kort, inga diagramrutor.
