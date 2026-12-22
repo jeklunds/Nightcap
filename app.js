@@ -1,12 +1,7 @@
 // GRÄNSSNITT – skärmar, knappar och animationer. Reglerna finns i engine.js.
 {
   const app = document.getElementById('app');
-  // Filer med addTo lägger sina frågor i ett befintligt paket (t.ex. grundspelet)
-  {
-    const P = window.QUIZ_PACKS || [];
-    for (const x of P.filter(p => p.addTo)) { const t = P.find(p => p.id === x.addTo && !p.addTo); if (t) t.questions = t.questions.concat(x.questions); }
-    window.QUIZ_PACKS = P.filter(p => !p.addTo);
-  }
+  // Paketen hämtas av loader.js. window.QUIZ_PACKS innehåller de paket som är laddade just nu.
   const store = {
     get(k, d) { try { const v = localStorage.getItem('qor.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('qor.' + k, JSON.stringify(v)); } catch (e) {} }
@@ -22,7 +17,7 @@
   let S = {
     screen: 'home', game: null, modal: null, edit: null, importOpen: false, err: '',
     setup: store.get('setup', { mode: 'evening', team: false, names: ['', ''], teams: ['', ''] }),
-    near: null, nearOk: [], ren: null, row: -1, tab: 'list', only: false, grp: null, who: null, duel: null, trail: []
+    dl: {}, cmap: null, near: null, nearOk: [], ren: null, row: -1, tab: 'list', only: false, grp: null, who: null, duel: null, trail: []
   };
 
   const L = () => I18N[settings.lang];
@@ -34,9 +29,9 @@
   // ---------- Paket och frågor ----------
   const customPack = () => ({ id: 'custom', name: [I18N.sv.myPack, I18N.en.myPack], desc: [I18N.sv.myPackDesc, I18N.en.myPackDesc], questions: store.get('custom', []) });
   const allPacks = () => (window.QUIZ_PACKS || []).filter(p => !p.culture).concat([customPack()]);
-  // Pilot: bara dessa länder kan väljas. Övriga landspaket (de, us, it) ligger kvar i repot men är dolda tills de behövs.
-  const PILOT = ['se', 'au', 'fi', 'il'];
-  const cultures = () => (window.QUIZ_PACKS || []).filter(p => p.culture && PILOT.includes(p.culture));
+  // Länder man kan spela med = de som är laddade (inbyggda eller nedladdade). Alla länder i listan finns i Loader.countries().
+  const cultures = () => (window.QUIZ_PACKS || []).filter(p => p.culture);
+  const ready = c => cultures().some(x => x.culture === c);
   let MAP = {};
   const rebuild = () => { MAP = Engine.pool(allPacks().concat(cultures()), Object.assign({}, settings.packs, ...cultures().map(p => ({ [p.id]: true })))); };
   const packById = id => allPacks().concat(cultures()).find(p => p.id === id);
@@ -48,7 +43,7 @@
   function applyTheme() {
     const p = neutral() ? (clashPack() || null) : (window.QUIZ_PACKS || []).find(p => p.id === settings.theme && p.theme && settings.packs[p.id]);
     const r = document.documentElement.style;
-    const t = p && (TONE[p.culture] || TONE[p.id]);
+    const t = p && (p.tone || TONE[p.culture] || TONE[p.id]);
     if (t) r.setProperty('--tone', t); else r.removeProperty('--tone');
     document.body.className = p && p.culture ? 'cc' : p ? 'tinted' : '';
     document.documentElement.lang = settings.lang;
@@ -86,17 +81,8 @@
     misc: ['.....##.....', '.....##.....', '....####....', '############', '.##########.', '..########..', '..########..', '.####..####.', '.##......##.']
   };
   const catIcon = c => PIX[c] ? `<img class="ic" src="img/cat-${c}.webp" alt="" width="30" height="30" onerror="this.remove()">` : '';
-  const star = (cx, cy, r, f) => { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .42 : r; pts.push((cx + rr * Math.cos(a)).toFixed(2) + ',' + (cy + rr * Math.sin(a)).toFixed(2)); } return `<polygon points="${pts.join(' ')}" fill="${f}"/>`; };
-  const FLAGS = {
-    se: '<rect width="24" height="16" fill="#006AA7"/><rect x="7" width="3.5" height="16" fill="#FECC00"/><rect y="6.25" width="24" height="3.5" fill="#FECC00"/>',
-    fi: '<rect width="24" height="16" fill="#fff"/><rect x="6.5" width="4" height="16" fill="#003580"/><rect y="6" width="24" height="4" fill="#003580"/>',
-    il: '<rect width="24" height="16" fill="#fff"/><rect y="1.5" width="24" height="2.4" fill="#0038B8"/><rect y="12.1" width="24" height="2.4" fill="#0038B8"/><g fill="none" stroke="#0038B8" stroke-width=".9"><polygon points="12,4.6 15.2,10.2 8.8,10.2"/><polygon points="12,11.4 8.8,5.8 15.2,5.8"/></g>',
-    de: '<rect width="24" height="5.34" fill="#000"/><rect y="5.33" width="24" height="5.34" fill="#DD0000"/><rect y="10.66" width="24" height="5.34" fill="#FFCE00"/>',
-    it: '<rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#CE2B37"/>',
-    us: '<rect width="24" height="16" fill="#fff"/>' + [0, 2, 4, 6, 8, 10, 12].map(k => `<rect y="${(k * 16 / 13).toFixed(2)}" width="24" height="${(16 / 13).toFixed(2)}" fill="#B22234"/>`).join('') + '<rect width="10.5" height="8.6" fill="#3C3B6E"/>' + [1, 2, 3, 4].map(r => [1, 2, 3, 4, 5].map(c => `<circle cx="${(c * 1.75).toFixed(2)}" cy="${(r * 1.7).toFixed(2)}" r=".45" fill="#fff"/>`).join('')).join(''),
-    au: '<rect width="24" height="16" fill="#00247D"/><g stroke="#fff" stroke-width="1.8"><path d="M0 0L12 8M12 0L0 8"/></g><g stroke="#CF142B" stroke-width=".8"><path d="M0 0L12 8M12 0L0 8"/></g><path d="M6 0v8M0 4h12" stroke="#fff" stroke-width="3"/><path d="M6 0v8M0 4h12" stroke="#CF142B" stroke-width="1.6"/>' + star(6, 12.2, 2.6, '#fff') + star(18, 3.2, 1.2, '#fff') + star(14.6, 7, 1.2, '#fff') + star(21.2, 7, 1.2, '#fff') + star(18, 13, 1.2, '#fff') + star(19.4, 8.4, .7, '#fff')
-  };
-  const flag = c => FLAGS[c] ? `<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><g>${FLAGS[c]}</g></svg>` : '';
+  // Flaggan ligger i landets paketdata (packs/countries/xx.js, fältet flag), så nya länder behöver ingen ny kod
+  const flag = c => { const e = Loader.country(c); return e && e.flag ? `<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><g>${e.flag}</g></svg>` : ''; };
   const modeName = m => m === 'quick' ? L().quick : m === 'clash' ? L().clash : L().evening;
   // ---------- Små byggbitar ----------
   const langSw = () => `<div class="lang" role="group" aria-label="${L().lang}">${['sv', 'en'].map(l => `<button data-act="lang" data-arg="${l}" class="${settings.lang === l ? 'on' : ''}" aria-pressed="${settings.lang === l}">${l === 'sv' ? 'Svenska' : 'English'}</button>`).join('')}</div>`;
@@ -121,7 +107,7 @@
   const badge = () => `<span class="badge"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2c.9 5.800 4.200 9.100 10 10-5.800.9-9.100 4.200-10 10-.9-5.800-4.200-9.100-10-10 5.800-.9 9.100-4.200 10-10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
   // Landets flagga (inbyggd SVG, lika på alla telefoner och fungerar offline). cls styr storleken: med, medal, badge.
   const cultIcon = (c, cls) => `<span class="cf ${cls}">${flag(c)}</span>`;
-  const cultName = c => { const p = c && cultures().find(x => x.culture === c); return p ? tx(p.name) : ''; };
+  const cultName = c => { const p = c && Loader.country(c); return p ? tx(p.name) : ''; };
 
   // Namn ovanför pallsteg: stora, men krymper lite om ett enda långt ord inte får plats
   function fitPlates() {
@@ -150,7 +136,7 @@
         ${cultures().length ? `<button class="mrow" data-act="setup" data-arg="clash"><span class="tx"><b>${L().clash}</b><small>${L().clashSub}</small></span>${ICO.chev}</button>` : ''}
         <button class="mrow" data-act="stats"><span class="tx"><b>${L().stats}</b><small>${esc(statsTeaser())}</small></span>${ICO.chev}</button>
       </div>
-      <div class="links"><button data-act="go" data-arg="custom">${L().custom}</button><button data-act="go" data-arg="settings">${L().settings}</button></div>
+      <div class="links"><button data-act="go" data-arg="custom">${L().custom}</button><button data-act="go" data-arg="countries">${L().countries}</button><button data-act="go" data-arg="settings">${L().settings}</button></div>
       <p class="ver">${L().version} ${window.NC_VERSION || '?'}</p>
     </nav>`;
   };
@@ -159,7 +145,7 @@
     const s = S.setup;
     const clash = s.mode === 'clash';
     if (!s.cults) s.cults = []; if (!s.tcults) s.tcults = [];
-    s.cults = s.cults.map(c => PILOT.includes(c) ? c : ''); s.tcults = s.tcults.map(c => PILOT.includes(c) ? c : '');
+    s.cults = s.cults.map(c => ready(c) ? c : ''); s.tcults = s.tcults.map(c => ready(c) ? c : '');
     const cultSel = (i, team) => {
       if (!clash) return '';
       const c = (team ? s.tcults : s.cults)[i] || '';
@@ -174,6 +160,7 @@
       ${!s.team && s.names.length < 6 ? `<button class="addrow" data-act="addPlayer">+ ${L().addPlayer}</button>` : ''}
       ${s.team ? '' : `<div id="saved">${savedChips()}</div>`}
       <p class="hint">${clash ? L().clashHint : s.team ? '' : L().soloHint}</p>
+      ${clash ? `<button type="button" class="lnk" data-act="go" data-arg="countries">${L().moreCountries}</button>` : ''}
     </div>
     <p class="err" role="alert">${esc(S.err)}</p>
     <button class="btn" data-act="start" style="margin-top:auto">${L().start}</button>`;
@@ -197,6 +184,34 @@
     const ed = S.chipEdit;
     return l.length ? `<p class="chl"><span>${L().savedPl}</span><button type="button" class="lnk" data-act="chipEdit">${ed ? L().done : L().edit}</button></p><div class="chips">${l.slice(0, 12).map(n => ed ? `<button type="button" class="chip del" data-act="forgetAsk" data-arg="${esc(n)}" aria-label="${esc(L().forgetQ(n))}">${esc(n)}<i aria-hidden="true">&times;</i></button>` : `<button type="button" class="chip" data-act="usePlayer" data-arg="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
   }
+
+  // ----- Länder: ladda ner länder inför resan (fungerar sedan utan nät) -----
+  const sizeTxt = b => b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + ' kB' : (b / 1048576).toFixed(1).replace('.', settings.lang === 'sv' ? ',' : '.') + ' MB';
+  const wantedC = () => store.get('countries', []);
+  function checkCached() {
+    if (S.cmap) return;
+    S.cmap = {};
+    Promise.all(Loader.countries().map(e => Loader.cached(e.culture).then(v => { S.cmap[e.culture] = v; }))).then(() => { if (S.screen === 'countries') render(); });
+  }
+  screens.countries = () => {
+    checkCached();
+    const all = Loader.countries().slice().sort((a, b) => Engine.text(a.name, settings.lang).localeCompare(Engine.text(b.name, settings.lang), settings.lang));
+    const nReady = all.filter(e => ready(e.culture)).length, nQ = all.filter(e => ready(e.culture)).reduce((n, e) => n + e.n, 0);
+    const todo = all.filter(e => !ready(e.culture));
+    const busy = Object.values(S.dl).includes('busy');
+    const row = e => {
+      const c = e.culture, rd = ready(c), st = S.dl[c];
+      const sub = e.core ? L().cBuiltin : rd ? (S.cmap && S.cmap[c] ? L().cOffline : L().cLoaded) : L().cSize(e.n, sizeTxt(e.bytes));
+      const btn = e.core ? '' : st === 'busy' ? `<button class="cbtn" disabled>${L().cBusy}</button>`
+        : rd ? `<button class="cbtn" data-act="cRemoveAsk" data-arg="${c}">${L().cRemove}</button>`
+        : `<button class="cbtn on" data-act="cGet" data-arg="${c}">${st === 'err' ? L().cRetry : L().cGet}</button>`;
+      return `<div class="mrow cn${rd ? ' rd' : ''}"><span class="medbox">${cultIcon(c, 'med')}</span><span class="tx"><b>${tx(e.name)}</b><small>${rd && !e.core ? e.n + ' ' + L().qcount + '. ' : ''}${sub}</small>${st === 'err' ? `<small class="bad">${L().cErr}</small>` : ''}</span>${btn}</div>`;
+    };
+    return `<div class="top">${backBtn()}<div class="ttl"><h2>${L().countries}</h2><p>${L().cSummary(nReady, all.length, nQ)}</p></div></div>
+    <p class="cnhint">${L().cHint}</p>
+    ${todo.length ? `<button class="btn ghost" data-act="cGetAll" ${busy ? 'disabled' : ''}>${L().cAll(todo.length, sizeTxt(todo.reduce((n, e) => n + e.bytes, 0)))}</button>` : ''}
+    <div class="rows">${all.map(row).join('')}</div>`;
+  };
 
   screens.settings = () => {
     const counts = {};
@@ -595,6 +610,7 @@
     : S.modal === 'merge' ? `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${L().mergeQ(esc(S.ren.from), esc(S.ren.to))}</h2><p class="intro-p">${L().mergeSub}</p><button class="btn" data-act="mergeYes">${L().mergeYes}</button><button class="btn ghost" data-act="modalClose">${L().cancel}</button></div></div>`
     : S.modal.startsWith('cult:') ? cultSheet() : S.modal === 'menu' ? menuSheet()
     : S.modal === 'forget' ? forgetDialog()
+    : S.modal && S.modal.startsWith('cremove:') ? dialog(L().cRemoveQ(cultName(S.modal.slice(8))), 'cRemoveYes', L().cRemove, L().cancel)
     : S.modal === 'reset' ? dialog(L().statsResetQ, 'statsResetYes', L().statsResetYes, L().cancel)
     : S.modal === 'quit' ? dialog(L().quit, 'quitYes', L().quitYes, L().quitNo) : '';
 
@@ -776,7 +792,7 @@
       if (i < 0) { if (s.names.length >= 6) return; i = s.names.push('') - 1; }
       s.names[i] = n; S.row = -1; S.err = '';
       const p = players().find(p => p.n === n);
-      if (p && p.cu && PILOT.includes(p.cu)) (s.cults = s.cults || [])[i] = p.cu;
+      if (p && p.cu && ready(p.cu)) (s.cults = s.cults || [])[i] = p.cu;
       render();
     },
     nearYes() { const x = S.near; S.setup.names = S.setup.names.map(n => Stats.key(n) === Stats.key(x.typed) ? x.hit : n); S.modal = null; startGame(); },
@@ -829,6 +845,20 @@
       const was = S.screen === 'player'; if (was) { S.who = ''; S.trail = S.trail.filter(x => x.who !== k && !(x.duel && x.duel.includes(k))); }
       if (was || S.screen === 'duel') { const x = S.trail.pop(); if (x) { delete x.y; Object.assign(S, x); } else S.screen = 'home'; }
       render(); toast(L().forgotten);
+    },
+    cGet(c) {
+      S.dl[c] = 'busy'; render();
+      Loader.download(c).then(() => { delete S.dl[c]; store.set('countries', [...new Set(wantedC().concat(c))]); if (S.cmap) S.cmap[c] = true; rebuild(); render(); toast(L().cDone(cultName(c))); })
+        .catch(() => { S.dl[c] = 'err'; render(); });
+    },
+    async cGetAll() {
+      for (const e of Loader.countries().filter(e => !ready(e.culture))) { acts.cGet(e.culture); await new Promise(r => { const t = setInterval(() => { if (S.dl[e.culture] !== 'busy') { clearInterval(t); r(); } }, 120); }); if (S.dl[e.culture] === 'err') break; }
+    },
+    cRemoveAsk(c) { S.modal = 'cremove:' + c; render(); },
+    cRemoveYes() {
+      const c = S.modal.slice(8); S.modal = null;
+      const g = store.get('game', null); if (g && g.mode === 'clash') { store.set('game', null); }
+      Loader.remove(c).then(() => { store.set('countries', wantedC().filter(x => x !== c)); if (S.cmap) S.cmap[c] = false; rebuild(); render(); });
     },
     cultOpen(arg) { S.modal = 'cult:' + arg; render(); },
     cultPick(c) { const k = S.modal[5], i = +S.modal.slice(6); (k === 't' ? (S.setup.tcults = S.setup.tcults || []) : (S.setup.cults = S.setup.cults || []))[i] = c; S.modal = null; render(); },
@@ -945,7 +975,11 @@
     rebuild();
     render();
   }
-  if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
+  // Hämta grundspelet och länderna först (från cachen går det på ett ögonblick), rita sedan
+  Loader.boot(store.get('countries', [])).then(r => {
+    if (r.failed.length) store.set('countries', store.get('countries', []).filter(c => !r.failed.includes(c)));
+    if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
+  });
 
   // ---------- Uppdatering: kolla efter ny version, ladda om själv på startsidan ----------
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

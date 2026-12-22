@@ -533,3 +533,14 @@ button.hs-row:active,.dr:active{background:rgba(184,149,95,.08)}
 .chip.del{display:inline-flex;align-items:center;gap:10px;box-shadow:inset 0 0 0 1px rgba(201,107,88,.55);color:var(--ink)}
 .chip.del i{font-style:normal;color:var(--oxb);font-size:21px;line-height:1}
 .btn.ghost.bad{color:var(--oxb)}
+
+/* ===== Länder (ladda ner inför resan) ===== */
+.cnhint{font-size:16px;color:var(--dim);line-height:1.4;margin:6px 0 4px}
+.mrow.cn{cursor:default}
+.mrow.cn:active{background:none}
+.mrow.cn .tx small.bad{color:var(--oxb)}
+.cbtn{flex:none;min-height:46px;min-width:104px;padding:0 16px;border-radius:12px;font:500 17px var(--body);color:var(--brass-hi);background:rgba(10,5,2,.3);box-shadow:inset 0 0 0 1px rgba(184,149,95,.5);transition:transform .12s var(--spring),background .15s}
+.cbtn:active{transform:scale(.97);background:rgba(184,149,95,.12)}
+.cbtn.on{color:#2a170a;background:linear-gradient(#d8b673,#b8955f);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 rgba(60,30,10,.7)}
+.cbtn:disabled{opacity:.55;pointer-events:none}
+.mrow.cn:not(.rd) .medbox{opacity:.72}

@@ -1,14 +1,11 @@
 // Testar att spelmotorn sprider ut frågor med samma ämnestagg.
 // Kör: node tools/test-taggar.js   (från repots rot)
 const fs = require('fs'), path = require('path');
-global.window = {};
-const root = path.join(__dirname, '..');
-for (const f of fs.readdirSync(path.join(root, 'packs'))) require(path.join(root, 'packs', f));
+const { root, loadPacks } = require('./lib-packs');
+const packs = loadPacks();
+global.window = global.window || {};
 require(path.join(root, 'engine.js'));
-const E = window.Engine, P = window.QUIZ_PACKS;
-// Samma sammanslagning som app.js gör: paket med addTo läggs in i sitt målpaket
-const packs = P.filter(p => !p.addTo).map(p => Object.assign({}, p, { questions: p.questions.slice() }));
-for (const x of P.filter(p => p.addTo)) { const t = packs.find(p => p.id === x.addTo); if (t) t.questions.push(...x.questions); }
+const E = window.Engine, P = packs;
 
 let fail = 0;
 const check = (name, ok, info) => { if (!ok) fail++; console.log((ok ? 'OK   ' : 'FEL  ') + name + (info ? '  ' + info : '')); };

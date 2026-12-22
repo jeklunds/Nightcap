@@ -19,26 +19,10 @@
 <canvas id="confetti" aria-hidden="true"></canvas>
 <main id="app"><p class="loading">Nightcap…</p></main>
 
-<!-- Innehåll: varje paket är en egen fil. Lägg till nya paket här. -->
+<!-- Innehåll: paketen listas i packs/registry.js (byggs med node tools/build-registry.js) och hämtas av loader.js vid behov. -->
 <script src="i18n.js"></script>
-<script src="packs/base.js"></script>
-<script src="packs/base-world.js"></script>
-<script src="packs/base-science.js"></script>
-<script src="packs/base-culture.js"></script>
-<script src="packs/base-more.js"></script>
-<script src="packs/base-extra.js"></script>
-<script src="packs/base-compare.js"></script>
-<script src="packs/compare-more.js"></script>
-<script src="packs/base-ny-1.js"></script>
-<script src="packs/base-ny-2.js"></script>
-<script src="packs/base-ny-3.js"></script>
-<script src="packs/oceanic.js"></script>
-<script src="packs/culture-se.js"></script>
-<script src="packs/culture-au.js"></script>
-<script src="packs/culture-fi.js"></script>
-<script src="packs/culture-il.js"></script>
-<script src="packs/culture-ny.js"></script>
-<!-- Dolda tills vidare (pilot = se, au, fi, il): culture-de.js, culture-us.js, culture-it.js. Lägg tillbaka raderna här och i PILOT i app.js för att visa dem. -->
+<script src="packs/registry.js"></script>
+<script src="loader.js"></script>
 <!-- Spelmotor (regler) och gränssnitt -->
 <script src="version.js"></script>
 <script src="engine.js"></script>

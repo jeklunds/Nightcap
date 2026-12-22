@@ -1,6 +1,10 @@
 // Nightcap: fungerar offline. Ändra VERSION när filer ändras så uppdateras cachen.
-importScripts('version.js');
+importScripts('version.js','packs/registry.js');
 const VERSION='nightcap-v'+self.NC_VERSION;
+// Nedladdade länder ligger i en egen cache som INTE rensas vid uppdatering (appen skriver dit, se loader.js)
+const PACK_CACHE='nightcap-packs';
+// Följer med appen: grundspelet och de inbyggda länderna. Resten laddas ner av användaren.
+const PACKS=self.NC_REGISTRY.packs.filter(p=>p.core).map(p=>p.file);
 const FILES=[
  "./",
  "version.js",
@@ -8,23 +12,8 @@ const FILES=[
  "style.css",
  "manifest.webmanifest",
  "i18n.js",
- "packs/base.js",
- "packs/base-world.js",
- "packs/base-science.js",
- "packs/base-culture.js",
- "packs/base-more.js",
- "packs/base-extra.js",
- "packs/base-compare.js",
- "packs/compare-more.js",
- "packs/base-ny-1.js",
- "packs/base-ny-2.js",
- "packs/base-ny-3.js",
- "packs/oceanic.js",
- "packs/culture-se.js",
- "packs/culture-au.js",
- "packs/culture-fi.js",
- "packs/culture-il.js",
- "packs/culture-ny.js",
+ "loader.js",
+ "packs/registry.js",
  "engine.js",
  "stats.js",
  "sfx.js",
@@ -62,15 +51,22 @@ const FILES=[
  "icons/icon-512.png",
  "icons/icon-maskable.png"
 ];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.concat(PACKS).map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!==PACK_CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // Nätet först (max 4 s), cachen som reserv: nya filer syns direkt när det finns nät, och appen funkar ändå offline.
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   e.respondWith((async()=>{
     try{
       const r=await Promise.race([fetch(e.request,{cache:'no-cache'}),new Promise((_,no)=>setTimeout(no,4000))]);
-      if(r.ok&&new URL(e.request.url).origin===location.origin){const cp=r.clone();caches.open(VERSION).then(c=>c.put(e.request,cp))}
+      if(r.ok&&new URL(e.request.url).origin===location.origin){
+        const cp=r.clone(),cp2=r.clone();
+        // länder man inte valt att ladda ner ska inte råka bli kvar i den vanliga cachen
+        const u=new URL(e.request.url).pathname;
+        if(!u.includes('/packs/countries/')||PACKS.some(f=>u.endsWith('/'+f)))caches.open(VERSION).then(c=>c.put(e.request,cp));
+        // är filen ett nedladdat land, håll den färsk där också
+        caches.open(PACK_CACHE).then(async c=>{if(await c.match(e.request,{ignoreSearch:true}))c.put(e.request,cp2)});
+      }
       return r;
     }catch(_){
       return (await caches.match(e.request,{ignoreSearch:true}))||(await caches.match('index.html'));
