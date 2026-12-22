@@ -243,7 +243,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
   box-shadow:inset 0 2px 0 rgba(255,240,205,.55),inset 0 -3px 0 rgba(80,50,20,.45),inset 0 0 0 7px rgba(0,0,0,.06),0 0 0 2px #1a0c05,0 0 0 8px var(--mah),0 0 0 9px #1a0c05,0 14px 24px rgba(0,0,0,.6);
   animation:coin .7s var(--spring) both}
 .coin[data-t=order]{font-size:22px;letter-spacing:.04em}
-.coin[data-t=compare]{font-size:26px}
+.coin[data-t=clues]{font-size:22px;letter-spacing:.04em}
 @keyframes coin{from{opacity:0;transform:rotateY(80deg) scale(.8)}}
 .intro .coin{margin-bottom:12px}
 .pass{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
@@ -286,6 +286,19 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .slate .qpack{margin-top:12px;font-size:14.5px;font-style:italic;color:#a9b1ad}
 
 /* Svarsalternativ: en lista med mässingslinjer, nära tummen */
+.clues{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid rgba(240,235,224,.16)}
+.clues li{display:flex;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid rgba(240,235,224,.10);font-size:18.5px;line-height:1.28;color:var(--chalk);min-height:43px}
+.clues li:last-child{border-bottom:0;padding-bottom:0}
+.clues b{flex:none;width:26px;font:400 20px var(--title);color:var(--brass-hi)}
+.clues b i{font:400 14px var(--body);margin-left:1px;color:#a9b1ad}
+.clues li:not(.now):not(.wait) b{opacity:.45}
+.clues li.wait b{opacity:.45}
+.clues li.wait span{flex:1;align-self:center;height:1px;background:repeating-linear-gradient(90deg,rgba(240,235,224,.22) 0 5px,transparent 5px 10px)}
+.clues li.now span{animation:chalk .45s var(--ease) both}
+@keyframes chalk{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -2% 0 0)}}
+.has-clues{justify-content:flex-start}
+.has-clues .q{font-size:clamp(21px,6vw,25px)}
+.btn.clue{margin-top:2px}
 .opts{margin-top:auto;border-top:1px solid var(--hair);padding-top:0}
 .opt{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 6px;border-bottom:1px solid var(--hair);text-align:left;font-size:19.5px;line-height:1.25;color:var(--ink);overflow:hidden;
   animation:optin .4s var(--ease) both;transition:background .2s}
@@ -311,9 +324,6 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .hint-o{font-size:16px;color:var(--dim);text-align:center;margin-top:auto}
 .hint-o+.opts{margin-top:8px}
 /* Vem/vilken störst: två stora rader */
-.duel .opt{min-height:92px;font-size:22px;font-weight:500}
-.duel .opt .k{width:40px;height:40px;font-size:19px}
-.duel .vs{display:flex;align-items:center;justify-content:center;height:30px;border-bottom:1px solid var(--hair);font-style:italic;font-size:15px;color:var(--dim)}
 /* Facit */
 .opts.locked .opt{pointer-events:none;animation:none}
 .opt.ok{background:linear-gradient(90deg,rgba(127,174,150,.20),rgba(127,174,150,.02));color:#f3f6ee}
@@ -505,7 +515,6 @@ button.hs-row:active,.dr:active{background:rgba(184,149,95,.08)}
   .slate .cat{margin-bottom:8px}
   .slate .q{font-size:clamp(22px,6.4vw,26px)}
   .opt{min-height:56px}
-  .duel .opt{min-height:74px}
   .cband .med{width:44px;height:44px}
   .btn{min-height:56px}
 }

@@ -1,5 +1,5 @@
 // Skapas av tools/register.js. Ändra inte för hand.
-self.NC_REGISTER={h:'ddfc4571',packs:[
+self.NC_REGISTER={h:'ddfc4571',landCats:["food","hist","lang","sport","trad","people","life","faith"],packs:[
 {"file":"packs/bas/geo.json","kind":"bas","id":"base","cat":"geo","std":true,"langs":["sv","en"],"n":74,"d":[25,38,11],"types":{"classic":29,"order":11,"number":11,"compare":23},"kb":29,"h":"5ab019c0"},
 {"file":"packs/bas/hist.json","kind":"bas","id":"base","cat":"hist","std":true,"langs":["sv","en"],"n":74,"d":[22,43,9],"types":{"classic":38,"order":12,"number":10,"compare":14},"kb":32,"h":"57360fc4"},
 {"file":"packs/bas/sci.json","kind":"bas","id":"base","cat":"sci","std":true,"langs":["sv","en"],"n":74,"d":[21,43,10],"types":{"classic":35,"order":9,"number":18,"compare":12},"kb":30,"h":"25335d1c"},

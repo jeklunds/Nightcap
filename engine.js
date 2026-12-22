@@ -1,23 +1,24 @@
 // SPELMOTOR – bara regler och data, inget utseende.
 // Kan återanvändas senare (t.ex. för en version med flera telefoner).
 window.Engine = (() => {
-  const TYPES = ['classic', 'order', 'number', 'compare'];
+  const TYPES = ['classic', 'order', 'number', 'clues'];
+  const CLUES = 3;                                     // antal ledtrådar, och poängen efter den första
   const COLORS = ['#d3a24d', '#7fb394', '#7f9bd0', '#cf8a86', '#aa9ad8', '#6fb3a8'];
 
   const text = (t, lang) => t == null ? '' : Array.isArray(t) ? (lang === 'en' ? (t[1] || t[0]) : t[0]) : String(t);
 
   const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-  const qid = (packId, q) => packId + ':' + q.type + ':' + hash(JSON.stringify(q.b === undefined ? [q.q, q.a, q.t, q.f, q.items] : [q.q, q.a, q.t, q.f, q.items, q.b]));
+  const qid = (packId, q) => packId + ':' + q.type + ':' + hash(JSON.stringify(q.clues ? [q.q, q.a, q.clues] : [q.q, q.a, q.t, q.f, q.items]));
 
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // Poäng efter gissningschans: ingen fråga får ge mer än vad en ren chansning förtjänar.
-  // Två alternativ: högst 2. Ordna: en mindre än antalet saker (2 saker 1 p, 3 saker 2 p, 4 saker 3 p).
+  // Två alternativ (bara i egna frågor): högst 2. Ordna: en mindre än antalet saker (3 saker 2 p, 4 saker 3 p).
+  // Ledtrådar har fyra alternativ och ger 3, 2 eller 1 efter hur många ledtrådar man tagit (se worth).
   // Gissa siffran: ju bredare marginal, desto lägre tak. Vanliga frågor med fyra alternativ får ge 3.
   // guess = hur stor del av de rimliga gissningarna som godkänns. Rimligt är 0–100 för procent,
   // ett spann på 200 år för årtal och annars allt från noll till dubbla svaret.
   function guess(q) {
-    if (q.type === 'compare') return 1 / 2;
     if (q.type === 'order') return 1 / q.items.reduce((a, _, i) => a * (i + 1), 1);
     if (q.type !== 'number') return 1 / (q.w.length + 1);
     const unit = text(q.unit, 'sv'), whole = Number.isInteger(q.a) ? 1 : 0, hit = 2 * (q.tol || 0) + whole;
@@ -25,22 +26,42 @@ window.Engine = (() => {
     return Math.min(1, hit / (/%|procent/.test(unit) ? 100 : 2 * Math.abs(q.a) + whole || 1));
   }
   function maxPts(q) {
-    if (q.type === 'compare') return 2;
+    if (q.type === 'classic' && q.w.length < 2) return 2;
     if (q.type === 'order') return Math.max(1, Math.min(3, q.items.length - 1));
     if (q.type === 'number') return guess(q) >= .4 ? 1 : guess(q) >= .2 ? 2 : 3;
     return 3;
   }
 
+  // Vad frågan ger just nu. Ledtrådar: 3 poäng efter den första, sedan ett mindre för varje ny ledtråd.
+  const worth = (q, view) => q.type === 'clues' ? CLUES + 1 - ((view && view.shown) || 1) : q.d;
+
+  // "Vem eller vad är störst?" fanns till och med version 20. Egna frågor av den typen och spel som var igång
+  // blir vanliga frågor med två alternativ, så att inget går förlorat.
+  function modern(q) {
+    if (!q || q.type !== 'compare') return q;
+    const { b, va, vb, ...rest } = q, both = l => [q.a, va, b, vb].map(t => text(t, l));
+    const line = l => { const [x, vx, y, vy] = both(l); return vx && vy ? `${x}: ${vx}. ${y}: ${vy}.` : ''; };
+    const fun = l => [line(l), text(q.fun, l)].filter(Boolean).join(' ');
+    return Object.assign(rest, { type: 'classic', w: [b], d: Math.min(q.d, 2) }, fun('sv') ? { fun: [fun('sv'), fun('en')] } : {});
+  }
+  function modernGame(g) {
+    for (const id in g.bank || {}) g.bank[id] = modern(g.bank[id]);
+    for (const r of g.rounds) if (r.type === 'compare') r.type = 'classic';
+    for (const p of g.players) { const t = p.st.byType; if (t.compare) t.classic = (t.classic || 0) + t.compare; delete t.compare; }
+    return g;
+  }
+
   // Plocka ihop alla frågor från påslagna paket.
-  // cats: { sport: false } stänger av en kategori i de vanliga lägena. block: fråge-id som inte ska komma upp (rapporterade).
-  function pool(packs, enabled, { cats = {}, block } = {}) {
+  // cats: { sport: false } stänger av en kategori i de vanliga lägena, landCats gör samma sak i Culture Clash.
+  // block: fråge-id som inte ska komma upp (rapporterade).
+  function pool(packs, enabled, { cats = {}, landCats = {}, block } = {}) {
     const map = {}, no = new Set(block || []);
     for (const p of packs) {
       if (!enabled[p.id]) continue;
       for (const q of p.questions) {
         if (!valid(q)) continue;
         const id = qid(p.id, q);
-        if (no.has(id) || (!p.culture && q.c && cats[q.c] === false)) continue;
+        if (no.has(id) || (q.c && (p.culture ? landCats : cats)[q.c] === false)) continue;
         map[id] = Object.assign({}, q, { id, d: Math.min(q.d, maxPts(q)), pack: p.id, cult: p.culture || null });
       }
     }
@@ -61,12 +82,13 @@ window.Engine = (() => {
     if (q.type === 'classic') return q.q && q.a != null && Array.isArray(q.w) && q.w.length >= 1;
     if (q.type === 'order') return q.q && Array.isArray(q.items) && q.items.length >= 3;
     if (q.type === 'number') return q.q && typeof q.a === 'number';
-    if (q.type === 'compare') return q.q && q.a != null && q.b != null;
+    if (q.type === 'clues') return q.q && q.a != null && Array.isArray(q.w) && q.w.length >= 1 && Array.isArray(q.clues) && q.clues.length === CLUES;
     return false;
   }
 
+  const blank = () => Object.fromEntries(TYPES.map(t => [t, 0]));
   function countByType(map) {
-    const c = { classic: 0, order: 0, number: 0, compare: 0 };
+    const c = blank();
     for (const id in map) if (!map[id].cult) c[map[id].type]++;
     return c;
   }
@@ -173,8 +195,9 @@ window.Engine = (() => {
   const seat = (got, r) => got.map((_, i) => got[(i + r) % got.length].id);
 
   // Svårigheter för varven i varje runda, så att hela spelet landar nära målmixen.
-  // can = vilka svårigheter varje runda har frågor för. "Störst" saknar 3-poängare och "ordna" saknar 1-poängare,
-  // så de lägger i stället fler av det de har och väger upp varandra.
+  // can = vilka svårigheter varje runda har frågor för. "Ordna" saknar 1-poängare,
+  // så den lägger i stället fler av det den har och de andra väger upp.
+  // Ledtrådar står utanför mixen: där bestämmer spelaren själv om det blir 3, 2 eller 1 poäng.
   function mixPlan(can, per) {
     const N = can.length * per, out = can.map(() => []);
     const put = (d, k) => {
@@ -199,6 +222,9 @@ window.Engine = (() => {
     if (!on.length) on = TYPES.filter(has);
     let cx = context(mine, seen, n);
     const rounds = [];
+    // Blandade rundor: ledtrådarna kommer sist i rundan (CLUE), så att den som ligger efter kan ta igen det
+    const CLUE = 'ledtråd', plain = on.filter(t => t !== 'clues'), mixed = plain.length ? plain : on;
+    const both = plain.length && on.includes('clues'), tail = k => Array(k).fill(CLUE);
     const levels = ts => [1, 2, 3].filter(d => ts.some(t => cx.by[t][d].length >= n));
 
     // Culture Clash: bara frågor om de andras hemkulturer, aldrig om den egna.
@@ -212,7 +238,9 @@ window.Engine = (() => {
       cx.tags.round = {};
       const qs = []; let last = null;
       for (const d of ds) {
-        const got = lap(cx, Object.assign({ d, last, oks }, opt, { any: opt.any && qs.length < 3 * n }));
+        // Räcker inte ledtrådarna till alla blir det en vanlig fråga i stället
+        const got = (d === CLUE && lap(cx, { d: 3, last, oks, types: ['clues'], step: 0 }))
+          || lap(cx, Object.assign({ d: d === CLUE ? opt.spare : d, last, oks }, opt, { any: opt.any && qs.length < 3 * n }));
         if (!got) break;
         last = got[0].type;
         qs.push(...seat(got, r));
@@ -221,18 +249,23 @@ window.Engine = (() => {
     };
 
     if (clash) {
-      // 3 blandade rundor med stigande svårighet: 1, 2 och 3 poäng
+      // 3 blandade rundor med stigande svårighet: 1, 2 och 3 poäng, och ledtrådar sist i varje.
+      // Med många spelare är rundorna korta. Då hoppar den första över ledtrådarna.
       const per = Math.max(2, Math.round(9 / n));
-      for (let r = 0; r < 3; r++) rounds.push({ type: 'mixed', qs: fill(r, Array(per).fill(r + 1), { types: on, step: 1e6 }) });
+      for (let r = 0; r < 3; r++) {
+        const k = !both ? 0 : per > 2 ? Math.round(per / 4.5) : r ? 1 : 0;
+        rounds.push({ type: 'mixed', qs: fill(r, [...Array(per - k).fill(r + 1), ...tail(k)], { types: mixed, step: 1e6, spare: r + 1 }) });
+      }
     } else if (mode === 'quick') {
       const per = Math.max(3, Math.round(12 / n));
-      rounds.push({ type: 'mixed', qs: fill(0, mixPlan([levels(on)], per)[0], { types: on, step: 5 }) });
+      const k = both ? Math.round(per / 5) || 1 : 0;
+      rounds.push({ type: 'mixed', qs: fill(0, [...mixPlan([levels(mixed)], per - k)[0], ...tail(k)], { types: mixed, step: 5, spare: 2 }) });
     } else if (on.length) {
       let order = shuffle(on);
       while (order.length < 4) order.push(on[Math.floor(Math.random() * on.length)]);
       order = order.slice(0, 4);
-      const per = Math.max(2, Math.round(8 / n)), plan = mixPlan(order.map(t => levels([t])), per);
-      order.forEach((t, r) => rounds.push({ type: t, qs: fill(r, plan[r], { types: [t], step: 5 }) }));
+      const per = Math.max(2, Math.round(8 / n)), rest = order.filter(t => t !== 'clues'), plan = mixPlan(rest.map(t => levels([t])), per);
+      order.forEach((t, r) => rounds.push({ type: t, qs: fill(r, t === 'clues' ? Array(per).fill(3) : plan.shift(), { types: [t], step: 5 }) }));
     }
     // För få frågor för vanliga rundor (t.ex. bara några egna frågor): gör en blandad runda av det som finns.
     // Bara här, och bara för de tre första varven, får spelarna olika svåra frågor om det inte går på annat sätt.
@@ -244,7 +277,7 @@ window.Engine = (() => {
     const left = rounds.filter(r => r.qs.length);
     return {
       mode,
-      players: players.map((p, i) => ({ name: p.name, culture: p.culture || null, color: p.color || COLORS[i % COLORS.length], score: 0, roundScores: [], st: { right: 0, wrong: 0, streak: 0, best: 0, hard: 0, byType: { classic: 0, order: 0, number: 0, compare: 0 }, byCult: {} } })),
+      players: players.map((p, i) => ({ name: p.name, culture: p.culture || null, color: p.color || COLORS[i % COLORS.length], score: 0, roundScores: [], st: { right: 0, wrong: 0, streak: 0, best: 0, hard: 0, byType: blank(), byCult: {} } })),
       rounds: left,
       r: 0, i: 0,
       phase: 'roundIntro',
@@ -264,8 +297,8 @@ window.Engine = (() => {
     const q = currentQ(g, map);
     if (!q) return null;
     let v = { id: q.id };
-    if (q.type === 'classic') v.opts = shuffle([{ x: q.a, ok: true }].concat(q.w.slice(0, 3).map(x => ({ x, ok: false }))));
-    if (q.type === 'compare') v.opts = shuffle([{ x: q.a, v: q.va, ok: true }, { x: q.b, v: q.vb, ok: false }]);
+    if (q.type === 'clues') v.shown = 1;
+    if (q.type === 'classic' || q.type === 'clues') v.opts = shuffle([{ x: q.a, ok: true }].concat(q.w.slice(0, 3).map(x => ({ x, ok: false }))));
     if (q.type === 'order') {
       const idx = q.items.map((_, k) => k);
       let s = shuffle(idx), tries = 0;
@@ -277,19 +310,23 @@ window.Engine = (() => {
     return v;
   }
 
+  // Nästa ledtråd: mer att gå på, ett poäng mindre
+  function clue(g) { if (g.view.shown < CLUES) g.view.shown++; return g.view.shown; }
+
   // Registrera svar. correct = true/false
   function answer(g, map, correct) {
     const q = currentQ(g, map);
     const p = g.players[turn(g)];
-    const pts = correct ? q.d : 0;
+    const pts = correct ? worth(q, g.view) : 0;
+    const hard = q.d === 3 && q.type !== 'clues';
     p.score += pts;
     const rs = p.roundScores; while (rs.length <= g.r) rs.push(0); rs[g.r] += pts;
-    if (correct) { p.st.right++; p.st.streak++; p.st.best = Math.max(p.st.best, p.st.streak); p.st.byType[q.type] = (p.st.byType[q.type] || 0) + 1; if (q.d === 3) p.st.hard++; if (q.cult) { p.st.byCult = p.st.byCult || {}; p.st.byCult[q.cult] = (p.st.byCult[q.cult] || 0) + 1; } }
+    if (correct) { p.st.right++; p.st.streak++; p.st.best = Math.max(p.st.best, p.st.streak); p.st.byType[q.type] = (p.st.byType[q.type] || 0) + 1; if (hard) p.st.hard++; if (q.cult) { p.st.byCult = p.st.byCult || {}; p.st.byCult[q.cult] = (p.st.byCult[q.cult] || 0) + 1; } }
     else { p.st.wrong++; p.st.streak = 0; }
     // Till statistiken: rätt och antal per kategori (eller paket, om frågan saknar kategori) och på 3-poängsfrågor
     const cat = q.c || (q.pack !== 'custom' && q.pack);
     if (cat) { const m = p.st.cat = p.st.cat || {}, x = m[cat] = m[cat] || [0, 0]; x[0] += correct ? 1 : 0; x[1]++; }
-    if (q.d === 3) { const x = p.st.d3 = p.st.d3 || [0, 0]; x[0] += correct ? 1 : 0; x[1]++; }
+    if (hard) { const x = p.st.d3 = p.st.d3 || [0, 0]; x[0] += correct ? 1 : 0; x[1]++; }
     g.last = { correct, pts, player: turn(g) };
     g.phase = 'result';
     return g.last;
@@ -351,5 +388,5 @@ window.Engine = (() => {
     return res;
   }
 
-  return { TYPES, COLORS, MIX, guess, maxPts, tagsOf, text, qid, aliases, migrateIds, shuffle, pool, valid, countByType, newGame, round, turn, currentQ, prepare, answer, advance, standings, awards };
+  return { TYPES, CLUES, COLORS, MIX, guess, maxPts, worth, modern, modernGame, clue, tagsOf, text, qid, aliases, migrateIds, shuffle, pool, valid, countByType, newGame, round, turn, currentQ, prepare, answer, advance, standings, awards };
 })();

@@ -8,9 +8,13 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rnd = a => a[Math.floor(Math.random() * a.length)];
 
-  const DEF = { sound: true, lang: 'sv', types: { classic: true, order: true, number: true, compare: true }, packs: { base: true, oceanic: true, custom: true }, cats: {}, lands: {}, theme: 'oceanic' };
+  const DEF = { sound: true, lang: 'sv', types: { classic: true, order: true, number: true, clues: true }, packs: { base: true, oceanic: true, custom: true }, cats: {}, landCats: {}, lands: {}, theme: 'oceanic' };
   const saved = store.get('settings', {});
-  const settings = Object.assign({}, DEF, saved, { types: Object.assign({}, DEF.types, saved.types), packs: Object.assign({}, DEF.packs, saved.packs), cats: Object.assign({}, saved.cats), lands: Object.assign({}, saved.lands) });
+  const settings = Object.assign({}, DEF, saved, { types: Object.assign({}, DEF.types, saved.types), packs: Object.assign({}, DEF.packs, saved.packs), cats: Object.assign({}, saved.cats), landCats: Object.assign({}, saved.landCats), lands: Object.assign({}, saved.lands) });
+  // "Vem eller vad är störst?" togs bort i version 21. Hade man bara den på slås alla frågetyper på.
+  if (settings.types.compare && !['classic', 'order', 'number'].some(t => settings.types[t])) settings.types = Object.assign({}, DEF.types);
+  delete settings.types.compare;
+  if (store.get('custom', []).some(q => q && q.type === 'compare')) store.set('custom', store.get('custom', []).map(Engine.modern));
   const saveSettings = () => store.set('settings', settings);
 
   let S = {
@@ -36,7 +40,10 @@
   const landOf = c => c ? META['culture-' + c] || null : null;
   // Ett land som är på ligger på telefonen och är med i spelet. Nya länder som följer med från början är på tills man stänger av dem.
   const landOn = p => settings.lands[p.culture] !== undefined ? settings.lands[p.culture] : !!p.std;
-  const catOn = c => settings.cats[c] !== false;
+  // Kategorierna väljs för sig i de vanliga lägena och i Culture Clash (clash = true)
+  const LAND_CATS = self.NC_REGISTER.landCats;
+  const catsIn = clash => clash ? LAND_CATS : Lib.by('bas').map(p => p.cat);
+  const catOn = (c, clash) => settings[clash ? 'landCats' : 'cats'][c] !== false;
   const enabled = () => Object.assign({}, settings.packs, Object.fromEntries(cultures().map(p => [p.id, landOn(p)])));
 
   // Rapporterade frågor: { id, r: skäl, c: kommentar, t: tid, q: fråga, a: svar, p: paket }. De vilar tills de är rättade.
@@ -45,7 +52,7 @@
   function rebuild() {
     const packs = Lib.packs();
     ALIAS = Engine.aliases(packs);
-    MAP = Engine.pool(packs.concat([customPack()]), enabled(), { cats: settings.cats, block: reports().map(r => r.id) });
+    MAP = Engine.pool(packs.concat([customPack()]), enabled(), { cats: settings.cats, landCats: settings.landCats, block: reports().map(r => r.id) });
   }
   // Ett pågående spel bär med sig sina egna frågor, så att det går att fortsätta vad som än ändras under tiden
   const bank = g => g.bank || MAP;
@@ -91,21 +98,9 @@
     return Object.assign({}, base, extra ? { winner: extra.winner || base.winner, last: extra.last || base.last } : {});
   }
 
-  // Pixelikoner (kategori) och flaggor (kultur), ritade som små SVG:er så att de funkar överallt
-  const PIX = {
-    geo: ['....####....', '..##.##.##..', '.#..#..#..#.', '.#..#..#..#.', '############', '.#..#..#..#.', '.#..#..#..#.', '..##.##.##..', '....####....'],
-    hist: ['############', '.##########.', '..#.#..#.#..', '..#.#..#.#..', '..#.#..#.#..', '..#.#..#.#..', '..#.#..#.#..', '.##########.', '############'],
-    sci: ['....####....', '....#..#....', '....#..#....', '...#....#...', '..#......#..', '.#..####..#.', '.#.######.#.', '.#.######.#.', '..########..'],
-    nat: ['.....##.....', '...######...', '..########..', '.##########.', '..########..', '.##########.', '############', '.....##.....', '.....##.....'],
-    food: ['..########..', '.##########.', '############', '............', '############', '############', '............', '############', '.##########.'],
-    film: ['############', '#.##.##.##.#', '############', '#..........#', '#..........#', '#..........#', '############', '#.##.##.##.#', '############'],
-    music: ['....######..', '....######..', '....#....#..', '....#....#..', '....#....#..', '..###..###..', '.####.####..', '..##...##...'],
-    sport: ['.##########.', '.#.######.#.', '###.####.###', '###.####.###', '.#..####..#.', '..#.####.#..', '....####....', '.....##.....', '...######...'],
-    tech: ['...######...', '..#......#..', '.#........#.', '.#........#.', '.#........#.', '..#......#..', '...#....#...', '...######...', '...######...', '....####....'],
-    lang: ['############', '#..........#', '#..........#', '#..........#', '############', '...##.......', '..##........', '.##.........'],
-    misc: ['.....##.....', '.....##.....', '....####....', '############', '.##########.', '..########..', '..########..', '.####..####.', '.##......##.']
-  };
-  const catIcon = c => PIX[c] ? `<img class="ic" src="img/cat-${c}.webp" alt="" width="30" height="30" onerror="this.remove()">` : '';
+  // Kategorier med egen medaljong i img/cat-<kod>.webp
+  const MEDALS = new Set(['geo', 'hist', 'sci', 'nat', 'food', 'film', 'music', 'sport', 'tech', 'lang', 'misc', 'art', 'body', 'faith', 'trad', 'people', 'life']);
+  const catIcon = c => MEDALS.has(c) ? `<img class="ic" src="img/cat-${c}.webp" alt="" width="30" height="30" onerror="this.remove()">` : '';
   // Flaggan ligger i landets paketfil och följer med i registret, så att nya länder inte kräver någon ändring här
   const flag = c => { const p = landOf(c); return p && p.flag ? `<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><g>${p.flag}</g></svg>` : ''; };
   const modeName = m => m === 'quick' ? L().quick : m === 'clash' ? L().clash : L().evening;
@@ -125,7 +120,7 @@
   const popBtn = () => `<button class="ring" data-act="pop" aria-label="${L().back}">${ICO.back}</button>`;
   const menuBtn = () => `<button class="ring" data-act="menu" aria-label="${L().menu}">${ICO.more}</button>`;
   const diff = d => `<span class="diff" aria-label="${d} ${L().points}">${[1, 2, 3].map(k => `<b class="${k <= d ? 'on' : ''}"></b>`).join('')}<span>${d} ${d === 1 ? L().pt : L().pts}</span></span>`;
-  const GLYPH = { classic: '?', order: '1 2 3', number: '#', compare: 'vs', mixed: '%' };
+  const GLYPH = { classic: '?', order: '1 2 3', number: '#', clues: '3 2 1', mixed: '%' };
   // Rundans symbol: mässingsmynt med mahognykant
   const typeIcon = t => `<div class="coin" data-t="${t}" aria-hidden="true"><span>${GLYPH[t]}</span></div>`;
   // Märke vid utmärkelser: fyrspetsig stjärna i ett mässingsmynt
@@ -186,6 +181,7 @@
       ${s.team ? '' : `<div id="saved">${savedChips()}</div>`}
       <p class="hint">${clash ? L().clashHint : s.team ? '' : L().soloHint}</p>
       ${clash ? `<button type="button" class="lnk left" data-act="lands">${L().pickLands}</button>` : ''}
+      ${clash || settings.packs.base ? `<button type="button" class="lnk left" data-act="catsOpen">${L().pickCats(catsIn(clash).filter(c => catOn(c, clash)).length, catsIn(clash).length)}</button>` : ''}
     </div>
     <p class="err" role="alert">${esc(S.err)}</p>
     <button class="btn" data-act="start" style="margin-top:auto" ${S.busy ? 'disabled' : ''}>${S.busy ? L().fetching : L().start}</button>`;
@@ -221,7 +217,9 @@
     <div class="card"><p class="lbl">${L().packs}</p>
       ${list.map(p => `<label class="toggle"><span class="txt">${tx(p.name)}${p.tone ? `<i class="tonedot" style="--t:${p.tone}"></i>` : ''}<small>${tx(p.desc)} ${fmt(p.n)} ${L().qcount}.</small></span><input type="checkbox" data-act="pack" data-arg="${p.id}" ${settings.packs[p.id] ? 'checked' : ''}></label>`).join('')}
     </div>
-    ${settings.packs.base ? `<div class="card"><p class="lbl">${L().catsPick}</p><p class="note">${L().catsPickSub}</p><div class="chips pad">${bas.map(p => `<button class="chip" data-act="cat" data-arg="${p.cat}" aria-pressed="${catOn(p.cat)}">${L().cats[p.cat]}</button>`).join('')}</div></div>` : ''}
+    <div class="card"><p class="lbl">${L().catsPick}</p>
+      <div class="seg" role="group"><button data-act="catMode" data-arg="0" class="${catClash() ? '' : 'on'}" aria-pressed="${!catClash()}">${L().catsBase}</button><button data-act="catMode" data-arg="1" class="${catClash() ? 'on' : ''}" aria-pressed="${catClash()}">${L().clash}</button></div>
+      ${catClash() || settings.packs.base ? `<p class="note">${L().catsPickSub}</p>${catChips(catClash())}` : `<p class="note">${L().catsNoBase}</p>`}</div>
     <div class="card rowsonly">
       <button class="mrow" data-act="lands"><span class="tx"><b>${L().lands}</b><small>${L().landsOn(on.length, cultures().length)}</small></span>${ICO.chev}</button>
       <button class="mrow" data-act="reportsOpen"><span class="tx"><b>${L().reports}</b><small>${reps.length ? L().reportsN(reps.length) : L().reportsNone}</small></span>${ICO.chev}</button>
@@ -233,6 +231,11 @@
     <p class="err" role="alert">${esc(S.err)}</p>
     <button class="btn ghost" data-act="resetSeen">${L().resetSeen}</button>`;
   };
+
+  // Kategorival. Visar det läge man är på väg att spela, men går att byta.
+  const catClash = () => S.catMode == null ? S.setup.mode === 'clash' : S.catMode;
+  const catChips = clash => `<div class="chips pad">${catsIn(clash).map(c => `<button class="chip" data-act="cat" data-arg="${clash ? 'clash' : 'base'}:${c}" aria-pressed="${catOn(c, clash)}">${L().cats[c]}</button>`).join('')}</div>`;
+  const catSheet = () => { const clash = S.setup.mode === 'clash'; return `<div class="modal sheet" data-act="modalClose" role="dialog" aria-modal="true" aria-label="${L().catsPick}"><div class="card" data-stop="1"><h2>${L().catsPick}</h2><p class="note">${clash ? L().catsForClash : L().catsForBase}</p>${catChips(clash)}<button class="btn" data-act="modalClose">${L().done}</button></div></div>`; };
 
   // ----- Länder: på = sparat på telefonen och med i Culture Clash -----
   const landInfo = p => S.getting && S.getting[p.culture] === 1 ? L().fetching
@@ -258,7 +261,7 @@
   // ----- Rapporterade frågor -----
   screens.reports = () => {
     const l = reports();
-    const row = (r, i) => { const fixed = ALIAS[r.id]; return `<div class="citem"><span class="tx">${esc(r.q)}<small>${L().why[r.r] || ''}${r.c ? `: ${esc(r.c)}` : ''}</small><small class="${fixed ? 'fixed' : ''}">${fixed ? L().repFixed : L().repRests}</small></span><button class="ring sm" data-act="repDel" data-arg="${i}" aria-label="${L().repUndo}">${ICO.x}</button></div>`; };
+    const row = (r, i) => { const fixed = ALIAS[r.id]; return `<div class="citem"><span class="tx">${esc(r.q)}<small>${L().why[r.r] || ''}${r.c ? `: ${esc(r.c)}` : ''}</small><small class="${fixed ? 'fixed' : ''}">${fixed ? L().repFixed : /:compare:/.test(r.id) ? L().repRemoved : L().repRests}</small></span><button class="ring sm" data-act="repDel" data-arg="${i}" aria-label="${L().repUndo}">${ICO.x}</button></div>`; };
     return `<div class="top">${popBtn()}<div class="ttl"><h2>${L().reports}</h2></div></div>
     <p class="intro-p">${l.length ? L().reportsIntro : L().reportsEmpty}</p>
     ${l.length ? `<div class="clist">${l.map(row).reverse().join('')}</div>
@@ -310,15 +313,18 @@
     <button class="btn" data-act="adv">${L().ready}</button>`;
   };
 
+  // Ledtrådarna skrivs upp på tavlan en i taget. Siffran är vad ett rätt svar ger just där.
+  const clueList = (q, shown) => `<ol class="clues">${q.clues.map((c, k) => k < shown ? `<li class="${k === shown - 1 ? 'now' : ''}"><b>${Engine.CLUES - k}<i>${L().pts}</i></b><span>${tx(c)}</span></li>` : `<li class="wait" aria-hidden="true"><b>${Engine.CLUES - k}<i>${L().pts}</i></b><span></span></li>`).join('')}</ol>`;
+
   function qHead(g, q) {
     const p = g.players[Engine.turn(g)];
     const pk = packById(q.pack);
     const cat = q.c && L().cats[q.c] ? `<p class="cat">${catIcon(q.c)}${L().cats[q.c]}</p>` : '';
     const packNote = pk && pk.id !== 'base' && !pk.culture ? `<p class="qpack">${tx(pk.name)}</p>` : '';
     const head = pk && pk.culture
-      ? `<div class="cband">${cultIcon(pk.culture, 'med')}<span class="tx"><b>${tx(pk.name)}</b><small>${L().answering(esc(p.name), cultName(p.culture))}</small></span>${diff(q.d)}</div>`
-      : `<div class="qwho"><span class="dot" style="--pc:${p.color}"></span><span class="n">${esc(p.name)}</span><span class="sp"></span>${diff(q.d)}</div>`;
-    return `${head}<div class="slate">${cat}<p class="q">${tx(q.q)}</p>${packNote}</div>`;
+      ? `<div class="cband">${cultIcon(pk.culture, 'med')}<span class="tx"><b>${tx(pk.name)}</b><small>${L().answering(esc(p.name), cultName(p.culture))}</small></span>${diff(Engine.worth(q, g.view))}</div>`
+      : `<div class="qwho"><span class="dot" style="--pc:${p.color}"></span><span class="n">${esc(p.name)}</span><span class="sp"></span>${diff(Engine.worth(q, g.view))}</div>`;
+    return `${head}<div class="slate${q.type === 'clues' ? ' has-clues' : ''}">${cat}<p class="q">${tx(q.q)}</p>${q.type === 'clues' ? clueList(q, g.view.shown) : ''}${packNote}</div>`;
   }
 
   phases.question = g => {
@@ -327,10 +333,8 @@
     if (!g.view || g.view.id !== q.id) { Engine.prepare(g, bank(g)); markSeen(q.id); }
     const v = g.view;
     let body = '';
-    if (q.type === 'compare') {
-      body = `<div class="opts duel">${v.opts.map((o, k) => `<button class="opt" data-act="pick" data-arg="${k}"><span class="k">${'AB'[k]}</span><span class="t">${tx(o.x)}</span></button>`).join(`<div class="vs" aria-hidden="true">${L().compareVs}</div>`)}</div>`;
-    } else if (q.type === 'classic') {
-      body = `<div class="opts">${v.opts.map((o, k) => `<button class="opt" data-act="pick" data-arg="${k}"><span class="k">${'ABCD'[k]}</span><span class="t">${tx(o.x)}</span></button>`).join('')}</div>`;
+    if (q.type === 'classic' || q.type === 'clues') {
+      body = `${v.shown < Engine.CLUES ? `<button class="btn ghost clue" data-act="clue">${L().nextClue(Engine.CLUES - v.shown)}</button>` : ''}<div class="opts">${v.opts.map((o, k) => `<button class="opt" data-act="pick" data-arg="${k}"><span class="k">${'ABCD'[k]}</span><span class="t">${tx(o.x)}</span></button>`).join('')}</div>`;
     } else if (q.type === 'order') {
       const all = v.picked.length === v.order.length;
       body = `<p class="hint-o">${L().tapOrder}</p><div class="opts">${v.order.map(ix => {
@@ -363,8 +367,8 @@
     const quip = lines[last.quip % lines.length];
     const mark = k => k ? '<span class="m" aria-hidden="true">&#10003;</span>' : '<span class="m" aria-hidden="true">&#10005;</span>';
     let review = '';
-    if ((q.type === 'classic' || q.type === 'compare') && v.opts) {
-      review = `<div class="opts locked${q.type === 'compare' ? ' duel' : ''}">${v.opts.map((o, k) => `<div class="opt ${o.ok ? 'ok' : k === v.chosen ? 'no' : 'dim'}"><span class="k">${'ABCD'[k]}</span><span class="t">${tx(o.x)}</span>${o.v ? `<span class="v">${tx(o.v)}</span>` : o.ok ? mark(1) : k === v.chosen ? mark(0) : ''}</div>`).join('')}</div>`;
+    if ((q.type === 'classic' || q.type === 'clues') && v.opts) {
+      review = `<div class="opts locked">${v.opts.map((o, k) => `<div class="opt ${o.ok ? 'ok' : k === v.chosen ? 'no' : 'dim'}"><span class="k">${'ABCD'[k]}</span><span class="t">${tx(o.x)}</span>${o.v ? `<span class="v">${tx(o.v)}</span>` : o.ok ? mark(1) : k === v.chosen ? mark(0) : ''}</div>`).join('')}</div>`;
     } else if (q.type === 'order' && v.picked) {
       review = `<div class="opts locked">${q.items.map((it, k) => `<div class="opt ${v.picked[k] === k ? 'ok' : 'no'}"><span class="k">${k + 1}</span><span class="t">${tx(it.x)}</span>${it.v ? `<span class="v">${tx(it.v)}</span>` : ''}</div>`).join('')}</div>`;
     } else if (q.type === 'number') {
@@ -421,15 +425,15 @@
   };
 
   // ----- Egna frågor -----
-  const blankEdit = () => ({ idx: -1, type: 'classic', d: 1, q: '', qen: '', a: '', w0: '', w1: '', w2: '', i0: '', i1: '', i2: '', i3: '', v0: '', v1: '', v2: '', v3: '', num: '', tol: '', unit: '', b: '', va: '', vb: '', fun: '' });
+  const blankEdit = () => ({ idx: -1, type: 'classic', d: 1, q: '', qen: '', a: '', w0: '', w1: '', w2: '', i0: '', i1: '', i2: '', i3: '', v0: '', v1: '', v2: '', v3: '', num: '', tol: '', unit: '', c0: '', c1: '', c2: '', fun: '' });
   const sv = t => Array.isArray(t) ? t[0] : (t == null ? '' : String(t));
   const en = t => Array.isArray(t) ? (t[1] || '') : '';
   function toEdit(q, idx) {
     const e = blankEdit(); e.idx = idx; e.type = q.type; e.d = q.d; e.q = sv(q.q); e.qen = en(q.q); e.fun = sv(q.fun);
-    if (q.type === 'classic') { e.a = sv(q.a); (q.w || []).forEach((w, k) => { e['w' + k] = sv(w); }); }
+    if (q.type === 'classic' || q.type === 'clues') { e.a = sv(q.a); (q.w || []).forEach((w, k) => { e['w' + k] = sv(w); }); }
     if (q.type === 'order') (q.items || []).forEach((it, k) => { e['i' + k] = sv(it.x); e['v' + k] = sv(it.v); });
     if (q.type === 'number') { e.num = String(q.a); e.tol = String(q.tol || 0); e.unit = sv(q.unit); }
-    if (q.type === 'compare') { e.a = sv(q.a); e.b = sv(q.b); e.va = sv(q.va); e.vb = sv(q.vb); }
+    if (q.type === 'clues') q.clues.forEach((c, k) => { e['c' + k] = sv(c); });
     return e;
   }
   function fromEdit(e) {
@@ -437,10 +441,10 @@
     const q = { type: e.type, d: +e.d };
     if (T(e.q)) q.q = T(e.qen) ? [T(e.q), T(e.qen)] : T(e.q);
     if (T(e.fun)) q.fun = T(e.fun);
-    if (e.type === 'classic') { q.a = T(e.a); q.w = [e.w0, e.w1, e.w2].map(T).filter(Boolean); if (!q.q || !q.a || q.w.length < 3) return null; }
+    if (e.type === 'classic') { q.a = T(e.a); q.w = [e.w0, e.w1, e.w2].map(T).filter(Boolean); if (!q.q || !q.a || !q.w.length) return null; }
     if (e.type === 'order') { q.items = [0, 1, 2, 3].map(k => ({ x: T(e['i' + k]), v: T(e['v' + k]) })).filter(it => it.x).map(it => it.v ? it : { x: it.x }); if (!q.q || q.items.length < 3) return null; }
     if (e.type === 'number') { q.a = parseFloat(String(e.num).replace(',', '.')); q.tol = Math.abs(parseFloat(String(e.tol).replace(',', '.')) || 0); if (T(e.unit)) q.unit = T(e.unit); if (!q.q || isNaN(q.a)) return null; }
-    if (e.type === 'compare') { q.a = T(e.a); q.b = T(e.b); if (T(e.va)) q.va = T(e.va); if (T(e.vb)) q.vb = T(e.vb); if (!q.q || !q.a || !q.b) return null; }
+    if (e.type === 'clues') { q.clues = [e.c0, e.c1, e.c2].map(T); q.a = T(e.a); q.w = [e.w0, e.w1, e.w2].map(T).filter(Boolean); if (!q.q || !q.a || !q.w.length || q.clues.some(c => !c)) return null; q.d = Engine.CLUES; }
     q.d = Math.min(q.d, Engine.maxPts(q));
     return q;
   }
@@ -454,11 +458,11 @@
       if (e.type === 'classic') extra = fld('a', L().rightAns) + [0, 1, 2].map(k => fld('w' + k, `${L().wrongN} ${k + 1}`)).join('');
       if (e.type === 'order') extra = `<p class="field-h">${L().itemsInOrder}</p>` + [0, 1, 2, 3].map(k => `<div class="row">${fld('i' + k, `${k + 1}. ${L().item}`)}${fld('v' + k, L().itemVal)}</div>`).join('');
       if (e.type === 'number') extra = `<div class="row">${fld('num', L().number, { num: 1 })}${fld('tol', L().tolerance, { num: 1 })}</div>` + fld('unit', L().unit);
-      if (e.type === 'compare') extra = fld('a', L().cmpRight) + fld('va', L().cmpRightVal) + fld('b', L().cmpOther) + fld('vb', L().cmpOtherVal);
+      if (e.type === 'clues') extra = [0, 1, 2].map(k => fld('c' + k, L().clueN(k + 1, Engine.CLUES - k))).join('') + fld('a', L().rightAns) + [0, 1, 2].map(k => fld('w' + k, `${L().wrongN} ${k + 1}`)).join('');
       return `<div class="top"><button class="ring" data-act="editCancel" aria-label="${L().cancel}">${ICO.back}</button><div class="ttl"><h2>${e.idx >= 0 ? L().edit : L().newQ}</h2></div></div>
       <div class="card form">
         <div class="field"><label>${L().type}</label><div class="seg" style="flex-wrap:wrap">${Engine.TYPES.map(t => `<button data-act="editType" data-arg="${t}" class="${e.type === t ? 'on' : ''}" style="flex:1 1 45%">${L().types[t]}</button>`).join('')}</div></div>
-        <div class="field"><label>${L().difficulty}</label><div class="seg">${(e.type === 'compare' ? [1, 2] : [1, 2, 3]).map(d => `<button data-act="editD" data-arg="${d}" class="${Math.min(+e.d, e.type === 'compare' ? 2 : 3) === d ? 'on' : ''}">${d}</button>`).join('')}</div></div>
+        ${e.type === 'clues' ? '' : `<div class="field"><label>${L().difficulty}</label><div class="seg">${[1, 2, 3].map(d => `<button data-act="editD" data-arg="${d}" class="${+e.d === d ? 'on' : ''}">${d}</button>`).join('')}</div></div>`}
         ${fld('q', L().qText, { area: 1 })}
         ${fld('qen', L().qTextEn, { area: 1 })}
         ${extra}
@@ -470,7 +474,7 @@
     return `<div class="top">${backBtn()}<div class="ttl"><h2>${L().custom}</h2></div></div>
     <p class="intro-p">${L().customIntro}</p>
     <button class="btn" data-act="editNew">+ ${L().newQ}</button>
-    <div class="clist">${list.length ? list.map((q, i) => `<div class="citem"><span class="tx">${esc(sv(q.q))}<small>${L().types[q.type] || q.type}, ${q.d} ${q.d === 1 ? L().pt : L().pts}</small></span><button class="btn ghost" data-act="editOpen" data-arg="${i}">${L().edit}</button><button class="ring sm" data-act="editDel" data-arg="${i}" aria-label="${L().del}">${ICO.x}</button></div>`).join('') : `<p class="center intro-p" style="padding:18px 0">${L().noCustom}</p>`}</div>
+    <div class="clist">${list.length ? list.map((q, i) => `<div class="citem"><span class="tx">${esc(sv(q.q))}<small>${L().types[q.type] || q.type}, ${q.type === 'clues' ? '1–3' : q.d} ${L().pts}</small></span><button class="btn ghost" data-act="editOpen" data-arg="${i}">${L().edit}</button><button class="ring sm" data-act="editDel" data-arg="${i}" aria-label="${L().del}">${ICO.x}</button></div>`).join('') : `<p class="center intro-p" style="padding:18px 0">${L().noCustom}</p>`}</div>
     <div class="stackbtns"><button class="btn ghost" data-act="exportQ" ${list.length ? '' : 'disabled'}>${L().exportBtn}</button><button class="btn ghost" data-act="importToggle">${L().importBtn}</button></div>
     ${S.exportText ? `<textarea id="exportBox" readonly>${esc(S.exportText)}</textarea>` : ''}
     ${S.importOpen ? `<div class="card form"><textarea id="importBox" placeholder="${L().importPh}"></textarea><button class="btn" data-act="importDo">${L().importDo}</button></div>` : ''}
@@ -503,7 +507,7 @@
   const dec = v => v == null ? '–' : new Intl.NumberFormat(settings.lang === 'sv' ? 'sv-SE' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
   // Kategori, eller paketets namn för frågor utan kategori (t.ex. Oceanic)
   const catLabel = c => L().cats[c] || (packById(c) ? tx(packById(c).name) : esc(c));
-  const catMed = c => catIcon(PIX[c] ? c : 'misc');
+  const catMed = c => catIcon(MEDALS.has(c) ? c : 'misc');
   const trophy = cls => `<img class="${cls}" src="img/cat-trophy.webp" alt="">`;
   function lifeTitle(x) {
     const T = STAT_TITLES[settings.lang], cat = x.id.startsWith('cat:') ? x.id.slice(4) : null;
@@ -657,6 +661,7 @@
   const modalHtml = () => !S.modal ? '' : S.modal === 'near' ? nearDialog() : S.modal === 'rename' ? renameDialog()
     : S.modal === 'merge' ? `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${L().mergeQ(esc(S.ren.from), esc(S.ren.to))}</h2><p class="intro-p">${L().mergeSub}</p><button class="btn" data-act="mergeYes">${L().mergeYes}</button><button class="btn ghost" data-act="modalClose">${L().cancel}</button></div></div>`
     : S.modal.startsWith('cult:') ? cultSheet() : S.modal === 'menu' ? menuSheet()
+    : S.modal === 'cats' ? catSheet()
     : S.modal === 'rep' ? repSheet()
     : S.modal === 'forget' ? forgetDialog()
     : S.modal === 'reset' ? dialog(L().statsResetQ, 'statsResetYes', L().statsResetYes, L().cancel)
@@ -669,7 +674,6 @@
     applyTheme();
     if (S.screen === 'game' && S.game) {
       if (S.game.phase === 'final') store.set('game', null); else store.set('game', S.game);
-      if (location.hash !== '#game') location.hash = 'game';
     }
     const g = S.game;
     const key = S.screen + (S.screen === 'stats' ? S.tab : S.screen === 'player' ? S.who : S.screen === 'duel' ? S.duel : '') + (S.screen === 'game' && g ? g.phase + g.r + '.' + g.i : '') + (S.edit ? 'e' : '');
@@ -692,6 +696,7 @@
       if (g.phase === 'final' && !g.fx) { g.fx = 1; setTimeout(() => confetti(46), 900); }
       if (g.phase === 'final') dropPeg();
     }
+    sync();
   }
 
   // Kvällens pinne knackas ner i duellbrädet först när brädet syns på skärmen, och bara en gång per spel
@@ -788,10 +793,11 @@
   async function launch(s, roster) {
     if (S.busy) return;
     const homes = roster.map(p => p.culture).filter(Boolean), want = filesFor(s.mode, homes);
-    S.err = '';
+    S.err = ''; S.from = S.screen;
     if (want.some(p => !Lib.ready(p))) { S.busy = true; render(); }
     const bad = await Lib.need(want);
     S.busy = false;
+    if (S.screen !== S.from) return render();   // man hann gå tillbaka medan frågorna hämtades
     // Ett valt hemland som inte gick att hämta stoppar starten. Saknas något annat spelar vi med det som finns.
     const miss = bad.filter(p => homes.includes(p.culture));
     const stop = m => { S.screen = 'setup'; S.game = null; S.err = m; render(); };
@@ -830,7 +836,7 @@
   }
 
   const acts = {
-    go(to) { parts = []; if (S.screen === 'game' || S.trail.length) leaveHash(); S.trail = []; S.screen = to; S.err = ''; S.edit = null; S.exportText = ''; S.importOpen = false; render(); },
+    go(to) { parts = []; S.trail = []; if (S.screen === 'game') S.game = null; S.screen = to; S.err = ''; S.edit = null; S.exportText = ''; S.importOpen = false; render(); },
     // Statistikens sidor: varje steg in läggs på spåret, tillbaka går ett steg ut
     push(to, set) { S.trail.push({ screen: S.screen, tab: S.tab, who: S.who, duel: S.duel, y: scrollY }); parts = []; Object.assign(S, set); S.screen = to; render(); },
     lands() { S.find = ''; S.err = ''; acts.push('lands', {}); Lib.scan().then(() => { if (S.screen === 'lands') render(); }); },
@@ -889,6 +895,7 @@
       if (g.phase === 'final') Sfx.buzz([20, 60, 20, 60, 90]);
       render();
     },
+    clue() { const g = S.game; if (g.phase !== 'question' || S.lock) return; Engine.clue(g); Sfx.pass(); render(); },
     // Det valda svaret lyser till ett ögonblick innan facit visas
     pick(k, b) {
       const g = S.game; if (g.phase !== 'question' || S.lock) return;
@@ -926,7 +933,7 @@
     cultOpen(arg) { S.find = ''; S.modal = 'cult:' + arg; render(); },
     cultPick(c) { const k = S.modal[5], i = +S.modal.slice(6); (k === 't' ? (S.setup.tcults = S.setup.tcults || []) : (S.setup.cults = S.setup.cults || []))[i] = c; S.modal = null; S.err = ''; if (c && !landOn(landOf(c))) settings.lands[c] = true, saveSettings(); render(); if (c) fetchLand(c); },
     modalClose(_, b, e) { if (b.classList.contains('modal') && e.target.closest('[data-stop]')) return; S.modal = null; render(); },
-    quitYes() { S.modal = null; S.game = null; store.set('game', null); S.screen = 'home'; leaveHash(); render(); },
+    quitYes() { S.modal = null; S.game = null; store.set('game', null); S.screen = 'home'; render(); },
     reload() { location.reload(); },
     async resume() {
       const g = store.get('game', null); if (!g) return render();
@@ -943,7 +950,7 @@
         g.rounds = g.rounds.filter((r, k) => k <= g.r || r.qs.length);
         g.bank = Object.fromEntries(g.rounds.flatMap(r => r.qs).filter(id => all[id]).map(id => [id, all[id]]));
       }
-      S.game = g; S.screen = 'game'; S.modal = null; render();
+      S.game = Engine.modernGame(g); S.screen = 'game'; S.modal = null; render();
     },
     again() { S.game = null; startGame(); },
     pack(id, el) {
@@ -952,11 +959,17 @@
       if (!Object.keys(next).some(k => next[k] && (k in n ? n[k] : META[k]))) { S.err = L().needPack; return render(); }
       settings.packs = next; S.err = ''; saveSettings(); render(); warm();
     },
-    cat(c) {
-      const next = Object.assign({}, settings.cats, { [c]: !catOn(c) });
-      if (!Lib.by('bas').some(p => next[p.cat] !== false)) return toast(L().needCat);
-      settings.cats = next; saveSettings(); render(); warm();
+    cat(arg, b) {
+      const [mode, c] = arg.split(':'), clash = mode === 'clash', k = clash ? 'landCats' : 'cats';
+      const next = Object.assign({}, settings[k], { [c]: !catOn(c, clash) });
+      if (!catsIn(clash).some(x => next[x] !== false)) return toast(L().needCat);
+      settings[k] = next; saveSettings();
+      // I arket ändras bara knappen, så att det inte glider in igen
+      if (S.modal) b.setAttribute('aria-pressed', next[c]); else render();
+      if (!clash) warm();
     },
+    catMode(v) { S.catMode = v === '1'; render(); },
+    catsOpen() { S.modal = 'cats'; render(); },
     land(c, el) { settings.lands[c] = el.checked; saveSettings(); S.err = ''; if (el.checked) fetchLand(c); else { delete (S.getting || {})[c]; Lib.drop(landOf(c)).then(render); } },
     landsAll() { cultures().forEach(p => { settings.lands[p.culture] = true; }); saveSettings(); cultures().filter(p => !Lib.has(p)).forEach(p => fetchLand(p.culture)); render(); },
     reportsOpen() { acts.push('reports', {}); },
@@ -965,7 +978,7 @@
     repWhy(k, b) { S.rep.r = k; b.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); app.querySelector('[data-act=repSave]').disabled = false; },
     repSave() {
       const g = S.game, q = Engine.currentQ(g, bank(g)); if (!S.rep.r) return;
-      const ans = q.type === 'order' ? q.items.map(i => sv(i.x)).join(' < ') : q.type === 'compare' ? `${sv(q.a)} (${sv(q.va)}) mot ${sv(q.b)} (${sv(q.vb)})` : `${sv(q.a)}${q.unit ? ' ' + sv(q.unit) : ''}`;
+      const ans = q.type === 'order' ? q.items.map(i => sv(i.x)).join(' < ') : `${sv(q.a)}${q.unit ? ' ' + sv(q.unit) : ''}`;
       store.set('reports', reports().filter(r => r.id !== q.id).concat({ id: q.id, r: S.rep.r, c: S.rep.c.trim(), t: Date.now(), q: sv(q.q), a: ans }));
       S.modal = null; S.rep = null; render(); toast(L().repSaved);
     },
@@ -1013,7 +1026,7 @@
       try {
         let arr = JSON.parse(box.value);
         if (!Array.isArray(arr)) arr = arr && Array.isArray(arr.questions) ? arr.questions : [];
-        const good = arr.filter(Engine.valid);
+        const good = arr.map(Engine.modern).filter(Engine.valid);
         if (!good.length) throw 0;
         store.set('custom', store.get('custom', []).concat(good));
         settings.packs.custom = true; saveSettings();
@@ -1022,15 +1035,42 @@
     }
   };
 
-  // Bakåtknappen: under spelet visas en fråga i stället för att spelet avbryts
-  let leaving = false;
-  function leaveHash() { if (location.hash === '#game') { leaving = true; history.back(); } }
-  addEventListener('hashchange', () => {
-    if (leaving) { leaving = false; return; }
-    if (S.screen === 'game' && S.game && location.hash !== '#game') {
-      if (S.game.phase === 'final') { parts = []; S.game = null; S.screen = 'home'; S.modal = null; render(); }
-      else { S.modal = 'quit'; render(); }
-    }
+  // ---------- Bakåtknappen ----------
+  // Varje steg in i appen (sida, statistiksida, dialog, redigering) är ett steg i webbläsarens historik.
+  // Då går telefonens bakåtknapp ett steg tillbaka i taget och stänger appen bara från startsidan.
+  // sync() körs efter varje ändring på skärmen och ser till att historiken är lika djup som appen.
+  const START = { home: 0, game: 6 };      // ett pågående spel har extra steg, så att flera bakåttryck i rad inte råkar stänga appen
+  const NAV = { at: 0, moving: false, back: false };
+  function depth() {
+    const root = S.trail.length ? S.trail[0].screen : S.screen;
+    const base = root === 'game' && !(S.game && S.game.phase !== 'final') ? 1 : root in START ? START[root] : 1;
+    return base + S.trail.length + (S.edit ? 1 : 0) + (S.modal ? 1 : 0);
+  }
+  function sync() {
+    if (NAV.moving) return;
+    const want = depth();
+    try {
+      // Nya steg läggs aldrig till av själva bakåttrycket: webbläsaren hoppar över steg som ingen tryckt fram
+      while (NAV.at < want && !NAV.back) history.pushState({ nc: ++NAV.at }, '');
+      if (NAV.at > want) { NAV.moving = true; history.go(want - NAV.at); setTimeout(() => { NAV.moving = false; }, 1500); }
+    } catch (e) { NAV.moving = false; }
+  }
+  // Ett steg bakåt, precis som knapparna på skärmen
+  function stepBack() {
+    if (S.modal) { S.modal = null; return render(); }
+    if (S.edit) return acts.editCancel();
+    if (S.screen === 'game' && S.game) return S.game.phase === 'final' ? acts.go('home') : acts.quit();
+    if (S.trail.length) return acts.pop();
+    if (S.screen !== 'home') acts.go('home');
+  }
+  addEventListener('popstate', e => {
+    const to = (e.state && e.state.nc) || 0, steps = NAV.at - to;
+    NAV.at = to;
+    if (NAV.moving) { NAV.moving = false; return sync(); }
+    NAV.back = true;
+    for (let k = 0; k < steps; k++) stepBack();
+    sync();
+    NAV.back = false;
   });
 
   // Ingen långtrycksmeny utom i inmatningsfält
@@ -1082,6 +1122,8 @@
   function boot(d) {
     migrate();
     if (d && d.S && d.S.screen) S = Object.assign(S, d.S);
+    // Efter en omladdning ligger de gamla stegen kvar i historiken
+    try { history.scrollRestoration = 'manual'; NAV.at = (history.state && history.state.nc) || 0; if (location.hash === '#game') history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     S.busy = false; S.getting = null;
     render();
     Lib.scan().then(warm);
