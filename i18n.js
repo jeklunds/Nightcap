@@ -25,9 +25,9 @@ window.I18N = {
     types: { classic: 'Vanliga frågor', order: 'Ordna i rätt ordning', number: 'Gissa siffran', compare: 'Vem eller vad är störst?', mixed: 'Blandat kaos' },
     typeHelp: {
       classic: 'Välj rätt svar bland fyra alternativ.',
-      order: 'Tryck på sakerna i rätt ordning. Allt måste stämma för poäng.',
-      number: 'Säg ditt svar högt. Är du inom marginalen blir det poäng.',
-      compare: 'Två alternativ, ett svar. Vilket är högst, äldst, störst eller längst?',
+      order: 'Tryck på sakerna i rätt ordning. Allt måste stämma, och därför ger de 2 eller 3 poäng.',
+      number: 'Säg ditt svar högt. Ju snävare marginal, desto fler poäng kan det ge.',
+      compare: 'Två alternativ, ett svar. Här går det att chansa, så de ger 1 eller 2 poäng.',
       mixed: 'Alla frågetyper huller om buller.'
     },
     letsGo: 'Kör!', next: 'Nästa', nextRound: 'Nästa runda', results: 'Resultat',
@@ -150,9 +150,9 @@ window.I18N = {
     types: { classic: 'Classic questions', order: 'Put it in order', number: 'Guess the number', compare: 'Which is bigger?', mixed: 'Mixed mayhem' },
     typeHelp: {
       classic: 'Pick the right answer out of four.',
-      order: 'Tap the things in the right order. Everything must be right to score.',
-      number: 'Say your answer out loud. Within the margin means points.',
-      compare: 'Two options, one answer. Which is taller, older, bigger or longer?',
+      order: 'Tap the things in the right order. Everything must be right, so they are worth 2 or 3 points.',
+      number: 'Say your answer out loud. The tighter the margin, the more points it can give.',
+      compare: 'Two options, one answer. You can guess your way here, so they give 1 or 2 points.',
       mixed: 'Every question type, all jumbled up.'
     },
     letsGo: 'Go!', next: 'Next', nextRound: 'Next round', results: 'Results',

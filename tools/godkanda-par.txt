@@ -1,0 +1,6 @@
+# Frågepar som testet tycker är lika men som är granskade och får vara kvar.
+# En rad per par: id | id | varför
+base:classic:1h59irj | culture-it:compare:4eib23 | handboll och fotboll, olika sporter
+base:classic:15uj50w | culture-us:compare:1du9hus | sjöar i Kanada och invånare i Kalifornien
+base:classic:17clcuc | base:compare:1djgaib | olika svar: mandarin, och spanska mot engelska
+base:classic:1dpx3zc | base:compare:17kjeak | olika frågor om giraffen

@@ -11,6 +11,26 @@ window.Engine = (() => {
 
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+  // Poäng efter gissningschans: ingen fråga får ge mer än vad en ren chansning förtjänar.
+  // Två alternativ: högst 2. Ordna: en mindre än antalet saker (2 saker 1 p, 3 saker 2 p, 4 saker 3 p).
+  // Gissa siffran: ju bredare marginal, desto lägre tak. Vanliga frågor med fyra alternativ får ge 3.
+  // guess = hur stor del av de rimliga gissningarna som godkänns. Rimligt är 0–100 för procent,
+  // ett spann på 200 år för årtal och annars allt från noll till dubbla svaret.
+  function guess(q) {
+    if (q.type === 'compare') return 1 / 2;
+    if (q.type === 'order') return 1 / q.items.reduce((a, _, i) => a * (i + 1), 1);
+    if (q.type !== 'number') return 1 / (q.w.length + 1);
+    const unit = text(q.unit, 'sv'), whole = Number.isInteger(q.a) ? 1 : 0, hit = 2 * (q.tol || 0) + whole;
+    if (!unit && whole && q.a >= 1000 && q.a <= 2100) return Math.min(1, hit / 200);
+    return Math.min(1, hit / (/%|procent/.test(unit) ? 100 : 2 * Math.abs(q.a) + whole || 1));
+  }
+  function maxPts(q) {
+    if (q.type === 'compare') return 2;
+    if (q.type === 'order') return Math.max(1, Math.min(3, q.items.length - 1));
+    if (q.type === 'number') return guess(q) >= .4 ? 1 : guess(q) >= .2 ? 2 : 3;
+    return 3;
+  }
+
   // Plocka ihop alla frågor från påslagna paket.
   // cats: { sport: false } stänger av en kategori i de vanliga lägena. block: fråge-id som inte ska komma upp (rapporterade).
   function pool(packs, enabled, { cats = {}, block } = {}) {
@@ -21,7 +41,7 @@ window.Engine = (() => {
         if (!valid(q)) continue;
         const id = qid(p.id, q);
         if (no.has(id) || (!p.culture && q.c && cats[q.c] === false)) continue;
-        map[id] = Object.assign({}, q, { id, pack: p.id, cult: p.culture || null });
+        map[id] = Object.assign({}, q, { id, d: Math.min(q.d, maxPts(q)), pack: p.id, cult: p.culture || null });
       }
     }
     return map;
@@ -152,13 +172,21 @@ window.Engine = (() => {
   // Lägg varvet i rundans turordning (startspelaren roterar varje runda, se turn)
   const seat = (got, r) => got.map((_, i) => got[(i + r) % got.length].id);
 
-  // Svårigheter för N varv enligt målmixen, fördelade så att rundorna blir ungefär lika svåra
-  function mixPlan(rounds, per) {
-    const N = rounds * per, one = Math.round(N * MIX[1]), three = Math.round(N * MIX[3]);
-    const all = [...Array(one).fill(1), ...Array(Math.max(0, N - one - three)).fill(2), ...Array(three).fill(3)];
-    const out = Array.from({ length: rounds }, () => []);
-    all.forEach((d, i) => out[i % rounds].push(d));
-    return shuffle(out).map(shuffle);
+  // Svårigheter för varven i varje runda, så att hela spelet landar nära målmixen.
+  // can = vilka svårigheter varje runda har frågor för. "Störst" saknar 3-poängare och "ordna" saknar 1-poängare,
+  // så de lägger i stället fler av det de har och väger upp varandra.
+  function mixPlan(can, per) {
+    const N = can.length * per, out = can.map(() => []);
+    const put = (d, k) => {
+      while (k-- > 0) {
+        const free = shuffle(can.map((_, i) => i)).filter(i => out[i].length < per && can[i].includes(d));
+        if (!free.length) return;
+        const has = i => out[i].filter(x => x === d).length;
+        out[free.sort((a, b) => has(a) - has(b) || can[a].length - can[b].length)[0]].push(d);
+      }
+    };
+    put(3, Math.round(N * MIX[3])); put(1, Math.round(N * MIX[1]));
+    return out.map(ds => shuffle(ds.concat(Array(per - ds.length).fill(2))));
   }
 
   // Skapa ett nytt spel. seen = lista med sedda frågor, den som sågs för längst sedan först.
@@ -171,6 +199,7 @@ window.Engine = (() => {
     if (!on.length) on = TYPES.filter(has);
     let cx = context(mine, seen, n);
     const rounds = [];
+    const levels = ts => [1, 2, 3].filter(d => ts.some(t => cx.by[t][d].length >= n));
 
     // Culture Clash: bara frågor om de andras hemkulturer, aldrig om den egna.
     // Saknas andra kulturer vid bordet, eller tar de slut, tas frågor från alla andra kulturer.
@@ -197,12 +226,12 @@ window.Engine = (() => {
       for (let r = 0; r < 3; r++) rounds.push({ type: 'mixed', qs: fill(r, Array(per).fill(r + 1), { types: on, step: 1e6 }) });
     } else if (mode === 'quick') {
       const per = Math.max(3, Math.round(12 / n));
-      rounds.push({ type: 'mixed', qs: fill(0, mixPlan(1, per)[0], { types: on, step: 5 }) });
+      rounds.push({ type: 'mixed', qs: fill(0, mixPlan([levels(on)], per)[0], { types: on, step: 5 }) });
     } else if (on.length) {
       let order = shuffle(on);
       while (order.length < 4) order.push(on[Math.floor(Math.random() * on.length)]);
       order = order.slice(0, 4);
-      const per = Math.max(2, Math.round(8 / n)), plan = mixPlan(4, per);
+      const per = Math.max(2, Math.round(8 / n)), plan = mixPlan(order.map(t => levels([t])), per);
       order.forEach((t, r) => rounds.push({ type: t, qs: fill(r, plan[r], { types: [t], step: 5 }) }));
     }
     // För få frågor för vanliga rundor (t.ex. bara några egna frågor): gör en blandad runda av det som finns.
@@ -210,7 +239,7 @@ window.Engine = (() => {
     if (rounds.reduce((a, r) => a + r.qs.length, 0) < 3 * n) {
       cx = context(mine, seen, n);
       rounds.length = 0;
-      rounds.push({ type: 'mixed', qs: fill(0, mixPlan(1, Math.min(16, Math.floor(mine.length / n)))[0], { types: on, step: 5, any: true }) });
+      rounds.push({ type: 'mixed', qs: fill(0, mixPlan([[1, 2, 3]], Math.min(16, Math.floor(mine.length / n)))[0], { types: on, step: 5, any: true }) });
     }
     const left = rounds.filter(r => r.qs.length);
     return {
@@ -322,5 +351,5 @@ window.Engine = (() => {
     return res;
   }
 
-  return { TYPES, COLORS, MIX, tagsOf, text, qid, aliases, migrateIds, shuffle, pool, valid, countByType, newGame, round, turn, currentQ, prepare, answer, advance, standings, awards };
+  return { TYPES, COLORS, MIX, guess, maxPts, tagsOf, text, qid, aliases, migrateIds, shuffle, pool, valid, countByType, newGame, round, turn, currentQ, prepare, answer, advance, standings, awards };
 })();

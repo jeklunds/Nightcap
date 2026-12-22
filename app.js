@@ -441,6 +441,7 @@
     if (e.type === 'order') { q.items = [0, 1, 2, 3].map(k => ({ x: T(e['i' + k]), v: T(e['v' + k]) })).filter(it => it.x).map(it => it.v ? it : { x: it.x }); if (!q.q || q.items.length < 3) return null; }
     if (e.type === 'number') { q.a = parseFloat(String(e.num).replace(',', '.')); q.tol = Math.abs(parseFloat(String(e.tol).replace(',', '.')) || 0); if (T(e.unit)) q.unit = T(e.unit); if (!q.q || isNaN(q.a)) return null; }
     if (e.type === 'compare') { q.a = T(e.a); q.b = T(e.b); if (T(e.va)) q.va = T(e.va); if (T(e.vb)) q.vb = T(e.vb); if (!q.q || !q.a || !q.b) return null; }
+    q.d = Math.min(q.d, Engine.maxPts(q));
     return q;
   }
   const fld = (k, label, opt = {}) => `<div class="field"><label for="ed_${k}">${label}</label>${opt.area ? `<textarea id="ed_${k}" data-inp="edit" data-k="${k}" rows="2">${esc(S.edit[k])}</textarea>` : `<input type="${opt.num ? 'text' : 'text'}" ${opt.num ? 'inputmode="decimal"' : ''} id="ed_${k}" data-inp="edit" data-k="${k}" value="${esc(S.edit[k])}" autocomplete="off">`}</div>`;
@@ -457,7 +458,7 @@
       return `<div class="top"><button class="ring" data-act="editCancel" aria-label="${L().cancel}">${ICO.back}</button><div class="ttl"><h2>${e.idx >= 0 ? L().edit : L().newQ}</h2></div></div>
       <div class="card form">
         <div class="field"><label>${L().type}</label><div class="seg" style="flex-wrap:wrap">${Engine.TYPES.map(t => `<button data-act="editType" data-arg="${t}" class="${e.type === t ? 'on' : ''}" style="flex:1 1 45%">${L().types[t]}</button>`).join('')}</div></div>
-        <div class="field"><label>${L().difficulty}</label><div class="seg">${[1, 2, 3].map(d => `<button data-act="editD" data-arg="${d}" class="${+e.d === d ? 'on' : ''}">${d}</button>`).join('')}</div></div>
+        <div class="field"><label>${L().difficulty}</label><div class="seg">${(e.type === 'compare' ? [1, 2] : [1, 2, 3]).map(d => `<button data-act="editD" data-arg="${d}" class="${Math.min(+e.d, e.type === 'compare' ? 2 : 3) === d ? 'on' : ''}">${d}</button>`).join('')}</div></div>
         ${fld('q', L().qText, { area: 1 })}
         ${fld('qen', L().qTextEn, { area: 1 })}
         ${extra}

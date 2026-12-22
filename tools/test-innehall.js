@@ -25,6 +25,9 @@ for (const p of files) {
     const t = `"${sv(q.q)}"`, f = m => bad(p, `${m}: ${t}`);
     if (!E.valid(q)) { f('ogiltig fråga'); continue; }
     if (![1, 2, 3].includes(q.d)) f('svårigheten ska vara 1, 2 eller 3');
+    // Poäng efter gissningschans, se maxPts i engine.js
+    if (q.d > E.maxPts(q)) f(`ger ${q.d} poäng men får högst ge ${E.maxPts(q)} (${Math.round(100 * E.guess(q))} % chans på ren gissning)`);
+    if (q.type === 'order' && q.items.length >= 4 && q.d < 2) f('fyra saker att ordna ska ge minst 2 poäng');
     if (!q.tag) f('saknar ämnestagg');
     if (p.kind !== 'resa' && !CATS.includes(q.c)) f('saknar känd kategori');
     if (p.kind === 'bas' && q.c !== p.cat) f(`ligger i fel fil (${q.c})`);
@@ -32,12 +35,12 @@ for (const p of files) {
     if (!Array.isArray(q.q)) f('frågan finns bara på ett språk');
     const texts = TEXTS.map(k => q[k]).concat(q.w || [], (q.items || []).flatMap(i => [i.x, i.v]));
     for (const x of texts) if (Array.isArray(x) && (x.length !== 2 || x.some(s => !String(s).trim()))) f('en text saknar svenska eller engelska');
-    if (texts.some(x => /  |\s[,.?!]|\.\.(?!\.)|undefined/.test(sv(x) + '|' + en(x)))) f('slarvig text (dubbla mellanslag eller punkter)');
+    if (texts.some(x => /  |\s[,.?!]|(?<!\.)\.\.(?!\.)|undefined/.test(sv(x) + '|' + en(x)))) f('slarvig text (dubbla mellanslag eller punkter)');
     if (q.type !== 'order' && !/\?["”)]?$|\)$|:$/.test(sv(q.q))) hint(p, `slutar inte med frågetecken: ${t}`);
     if (q.type === 'classic') {
       if (q.w.length !== 3) f('ska ha tre felsvar');
       for (const L of [sv, en]) if (new Set([q.a, ...q.w].map(x => low(L(x)))).size !== q.w.length + 1) f('två alternativ är lika');
-      const a = low(sv(q.a)); if (a.length > 3 && low(sv(q.q)).includes(a)) f('svaret står i frågan');
+      const a = low(sv(q.a)), hel = s => ` ${s.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `; if (a.length > 3 && hel(low(sv(q.q))).includes(hel(a))) f('svaret står i frågan');
       const len = q.w.map(x => sv(x).length); if (a.length > 24 && a.length > 1.8 * Math.max(...len)) hint(p, `rätt svar är mycket längre än de andra: ${t}`);
     }
     if (q.type === 'order' && new Set(q.items.map(i => low(sv(i.x)))).size !== q.items.length) f('samma sak två gånger');
@@ -60,7 +63,7 @@ for (const x of qs) for (const o of x.q.was || []) if (ids.has(o)) bad(x.p, `den
 // Landsnamn, siffror och småord tas bort, och orden kortas till sina stammar. Då blir
 // "Vilket är Japans högsta berg?" och "Vilket är Italiens högsta berg?" samma sak: hög + berg.
 const NAT = 'svensk finsk finländ finnar austral aussie israel judisk judar tysk amerik usa italien nyzeel kiwi brittisk britt engelsk skotsk walesisk japan sverige finland tyskland england skottland wales storbritan zeeland'.split(' ');
-for (const p of lands) for (const t of [p.name, p.adj]) NAT.push(...low(sv(t)).split(/\s+/).map(w => w.slice(0, 6)));
+for (const p of lands) for (const t of [p.name, p.adj]) NAT.push(...low(sv(t)).split(/\s+/).filter(w => w.length > 2).map(w => w.slice(0, 6)));
 const STOP = new Set('vad vilken vilket vilka vem är var en ett och i på av för med till att det den de man hur många när inte om från har kallas heter hette kallade vems där sin sitt sina som eller här dessa detta denna finns bli blev ungefär ca efter först dess deras ofta många mest också så nya land landet landets år året'.split(' '));
 const words = s => low(s).replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(w => w && !STOP.has(w) && !/^\d+$/.test(w) && !NAT.some(n => w.startsWith(n)));
 const stems = s => new Set(words(s).map(w => w.length > 5 ? w.slice(0, 5) : w));
@@ -92,9 +95,11 @@ rows.forEach((r, i) => {
 for (const k of okPairs) if (!used.has(k)) hint({ id: 'godkanda-par.txt' }, 'paret behövs inte längre: ' + k);
 
 // ---------- 4. Svårighetsmix ----------
-console.log('\nSvårighet 1p / 2p / 3p, mål 35 / 40 / 25');
+console.log('\nSvårighet 1p / 2p / 3p, mål 35 / 40 / 25 (utan "Vem är störst?")');
 for (const p of packs) {
-  const n = p.questions.length, pc = [1, 2, 3].map(d => Math.round(100 * p.questions.filter(q => q.d === d).length / n)), off = pc.map((v, i) => Math.abs(v - [35, 40, 25][i]));
+  // Tvåalternativsfrågorna kan aldrig ge 3 poäng, så mixen mäts på resten
+  const n = p.questions.length, rest = p.questions.filter(q => q.type !== 'compare');
+  const pc = [1, 2, 3].map(d => Math.round(100 * rest.filter(q => q.d === d).length / rest.length)), off = pc.map((v, i) => Math.abs(v - [35, 40, 25][i]));
   const T = E.TYPES.map(t => p.questions.filter(q => q.type === t).length);
   if (!only || nm(p) === only) console.log(`  ${(p.name ? sv(p.name) : 'Grundspelet').padEnd(15)}${String(n).padStart(5)} frågor   ${pc.join(' / ')}   ${T.join('+')} (vanliga, ordna, siffran, störst)`);
   if (n >= 40 && Math.max(...off) > 10) bad(p, `svårighetsmixen är sned (${pc.join('/')})`); else if (Math.max(...off) > 6) hint(p, `svårighetsmixen drar iväg (${pc.join('/')})`);
