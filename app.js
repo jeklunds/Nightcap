@@ -300,7 +300,8 @@
   phases.roundIntro = g => {
     const t = Engine.round(g).type;
     const cl = g.mode === 'clash', k = Math.min(g.r, 2);
-    return `${hud(g)}<div class="intro">${cl ? `<div class="coin" data-t="mixed" aria-hidden="true"><span>${k + 1}p</span></div>` : typeIcon(t)}<p class="rn">${L().round} ${g.r + 1} ${L().of} ${g.rounds.length}</p><h2>${cl ? L().clashRounds[k] : L().types[t]}</h2><p>${cl ? L().clashRoundHelp[k] + (g.r === 0 ? ' ' + L().clashHelp : '') : L().typeHelp[t]}</p></div>
+    const last = t === 'mixed' && Engine.round(g).qs.some(id => (bank(g)[id] || {}).type === 'clues') ? ' ' + L().cluesLast : '';
+    return `${hud(g)}<div class="intro">${cl ? `<div class="coin" data-t="mixed" aria-hidden="true"><span>${k + 1}p</span></div>` : typeIcon(t)}<p class="rn">${L().round} ${g.r + 1} ${L().of} ${g.rounds.length}</p><h2>${cl ? L().clashRounds[k] : L().types[t]}</h2><p>${cl ? L().clashRoundHelp[k] + (g.r === 0 ? ' ' + L().clashHelp : '') : L().typeHelp[t]}${last}</p></div>
     <button class="btn" data-act="adv">${L().letsGo}</button>`;
   };
 

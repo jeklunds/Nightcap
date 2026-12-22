@@ -181,8 +181,9 @@ window.Engine = (() => {
         const lean = types.length > 1 ? 2 * ((cx.types[t] || 0) / cx.n - share * laps) + Math.random() + (t === last ? 1.5 : 0) : 0;
         for (const dd of [1, 2, 3]) consider([cx.by[t][dd]], step * Math.abs(dd - d) + Math.max(-4, Math.min(4, lean)));
       }
-      // Går inte samma typ för alla: samma svårighet men olika typer
-      if (!best && types.length > 1) for (const dd of [1, 2, 3]) consider(types.map(t => cx.by[t][dd]), step * Math.abs(dd - d));
+      // Går inte samma typ för alla: samma svårighet men olika typer. Ledtrådar räknas inte dit, för de är ingen fast svårighet.
+      const alike = types.filter(t => t !== 'clues');
+      if (!best && alike.length > 1) for (const dd of [1, 2, 3]) consider(alike.map(t => cx.by[t][dd]), step * Math.abs(dd - d));
       if (best) { best.got.forEach((q, i) => use(q, cx, i, 1)); return best.got; }
     }
     if (!any) return null;
@@ -208,7 +209,9 @@ window.Engine = (() => {
         out[free.sort((a, b) => has(a) - has(b) || can[a].length - can[b].length)[0]].push(d);
       }
     };
-    put(3, Math.round(N * MIX[3])); put(1, Math.round(N * MIX[1]));
+    // Korta spel har bara ett par varv. Då avgör slumpen om resten blir en till, så att mixen stämmer i längden.
+    const some = x => Math.floor(x) + (Math.random() < x % 1 ? 1 : 0);
+    put(3, some(N * MIX[3])); put(1, some(N * MIX[1]));
     return out.map(ds => shuffle(ds.concat(Array(per - ds.length).fill(2))));
   }
 
@@ -250,10 +253,10 @@ window.Engine = (() => {
 
     if (clash) {
       // 3 blandade rundor med stigande svårighet: 1, 2 och 3 poäng, och ledtrådar sist i varje.
-      // Med många spelare är rundorna korta. Då hoppar den första över ledtrådarna.
+      // Med många spelare är rundorna korta. Då kommer ledtrådarna bara i den sista, som avslutning på kvällen.
       const per = Math.max(2, Math.round(9 / n));
       for (let r = 0; r < 3; r++) {
-        const k = !both ? 0 : per > 2 ? Math.round(per / 4.5) : r ? 1 : 0;
+        const k = !both ? 0 : per > 2 ? Math.round(per / 4.5) : r === 2 ? 1 : 0;
         rounds.push({ type: 'mixed', qs: fill(r, [...Array(per - k).fill(r + 1), ...tail(k)], { types: mixed, step: 1e6, spare: r + 1 }) });
       }
     } else if (mode === 'quick') {

@@ -6,7 +6,7 @@ const packs = merged(), P = packs;
 let fail = 0;
 const check = (name, ok, info) => { if (!ok) fail++; console.log((ok ? 'OK   ' : 'FEL  ') + name + (info ? '  ' + info : '')); };
 const tags = q => q.tag == null ? [] : [].concat(q.tag);
-const types = { classic: true, order: true, number: true, compare: true };
+const types = { classic: true, order: true, number: true, clues: true };
 
 check('alla frågor har en ämnestagg', P.every(p => p.questions.every(q => q.tag)));
 
