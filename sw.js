@@ -1,6 +1,8 @@
-// Nightcap: fungerar offline. Ändra VERSION när filer ändras så uppdateras cachen.
-importScripts('version.js');
-const VERSION='nightcap-v'+self.NC_VERSION;
+// Nightcap: fungerar offline.
+// Appens filer ligger i en cache per version. Frågepaketen ligger i en egen cache som överlever nya versioner (se bibliotek.js).
+importScripts('version.js', 'packs/register.js');
+const VERSION='nightcap-v'+self.NC_VERSION+'-'+self.NC_REGISTER.h;
+const PACKS='nightcap-paket';
 const FILES=[
  "./",
  "version.js",
@@ -8,23 +10,8 @@ const FILES=[
  "style.css",
  "manifest.webmanifest",
  "i18n.js",
- "packs/base.js",
- "packs/base-world.js",
- "packs/base-science.js",
- "packs/base-culture.js",
- "packs/base-more.js",
- "packs/base-extra.js",
- "packs/base-compare.js",
- "packs/compare-more.js",
- "packs/base-ny-1.js",
- "packs/base-ny-2.js",
- "packs/base-ny-3.js",
- "packs/oceanic.js",
- "packs/culture-se.js",
- "packs/culture-au.js",
- "packs/culture-fi.js",
- "packs/culture-il.js",
- "packs/culture-ny.js",
+ "packs/register.js",
+ "bibliotek.js",
  "engine.js",
  "stats.js",
  "sfx.js",
@@ -62,11 +49,26 @@ const FILES=[
  "icons/icon-512.png",
  "icons/icon-maskable.png"
 ];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+// Paket att spara direkt: allt som redan finns på telefonen, och vid första installationen grundspelet och de länder som är på från början
+async function savePacks(){
+  const c=await caches.open(PACKS),path=u=>new URL(u,location.href).pathname;
+  const have=new Set((await c.keys()).map(r=>path(r.url))),first=!have.size;
+  for(const p of self.NC_REGISTER.packs){
+    if(!(p.kind==='bas'||have.has(path(p.file))||(first&&p.std)))continue;
+    const u=p.file+'?h='+p.h;
+    if(await c.match(u))continue;
+    const r=await fetch(new Request(u,{cache:'reload'}));
+    if(!r.ok)throw new Error(u);
+    await c.put(u,r);
+    for(const k of await c.keys())if(path(k.url)===path(p.file)&&k.url!==new URL(u,location.href).href)await c.delete(k);
+  }
+}
+self.addEventListener('install',e=>{e.waitUntil(Promise.all([caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))),savePacks()]).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!==PACKS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // Nätet först (max 4 s), cachen som reserv: nya filer syns direkt när det finns nät, och appen funkar ändå offline.
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
+  if(/\/packs\/.+\.json$/.test(new URL(e.request.url).pathname))return; // frågepaketen sköter bibliotek.js
   e.respondWith((async()=>{
     try{
       const r=await Promise.race([fetch(e.request,{cache:'no-cache'}),new Promise((_,no)=>setTimeout(no,4000))]);

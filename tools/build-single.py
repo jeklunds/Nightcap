@@ -13,9 +13,7 @@ css=re.sub(r'url\((img|fonts)/([^)]+)\)',lambda m:f"url({uri(m.group(1)+'/'+m.gr
 assets={p.replace(root+'/',''):uri(p.replace(root+'/','')) for p in glob.glob(root+'/img/*.webp')}
 app=rd('app.js')
 n0=app.count('img/')
-reps=[("src=\"img/med-${c}.webp\"","src=\"${__A(`img/med-${c}.webp`)}\""),
- ("this.src='img/land-${c}.webp'","this.src='${__A(`img/land-${c}.webp`)}'"),
- ("src=\"img/cat-${c}.webp\"","src=\"${__A(`img/cat-${c}.webp`)}\""),
+reps=[("src=\"img/cat-${c}.webp\"","src=\"${__A(`img/cat-${c}.webp`)}\""),
  ("src=\"img/cat-trophy.webp\"","src=\"${__A('img/cat-trophy.webp')}\""),
  ("src=\"img/logo-nightcap.webp\"","src=\"${__A('img/logo-nightcap.webp')}\"")]
 for a,b in reps:
@@ -24,6 +22,10 @@ for a,b in reps:
 scripts={}
 def inline(m):
     src=m.group(1)
+    # Frågepaketen bakas in, så att bibliotek.js aldrig behöver hämta något
+    if src=='bibliotek.js':
+        files={p.replace(root+'/',''):{'questions':json.loads(open(p,encoding='utf8').read())['questions']} for p in sorted(glob.glob(root+'/packs/*/*.json'))}
+        return '<script>window.NC_FILES='+json.dumps(files,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';</script>\n<script>'+rd(src)+'</script>'
     if src=='app.js': return '<script>window.__ASSETS='+json.dumps(assets)+';window.__A=p=>window.__ASSETS[p]||p;</script>\n<script>'+app.replace('</script','<\\/script')+'</script>'
     return '<script>'+rd(src).replace('</script','<\\/script')+'</script>'
 html=re.sub(r'<script src="([^"]+)"></script>',inline,html)

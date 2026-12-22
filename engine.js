@@ -11,19 +11,30 @@ window.Engine = (() => {
 
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  // Plocka ihop alla frågor från påslagna paket
-  function pool(packs, enabled) {
-    const map = {};
+  // Plocka ihop alla frågor från påslagna paket.
+  // cats: { sport: false } stänger av en kategori i de vanliga lägena. block: fråge-id som inte ska komma upp (rapporterade).
+  function pool(packs, enabled, { cats = {}, block } = {}) {
+    const map = {}, no = new Set(block || []);
     for (const p of packs) {
       if (!enabled[p.id]) continue;
       for (const q of p.questions) {
         if (!valid(q)) continue;
         const id = qid(p.id, q);
-        map[id] = Object.assign({ id, pack: p.id, cult: p.culture || null }, q);
+        if (no.has(id) || (!p.culture && q.c && cats[q.c] === false)) continue;
+        map[id] = Object.assign({}, q, { id, pack: p.id, cult: p.culture || null });
       }
     }
     return map;
   }
+
+  // Frågeversioner: en rättad fråga får ett nytt id (texten ändras) men bär sina gamla id i "was".
+  // Så vet appen att det är samma fråga: den räknas som sedd om den gamla var sedd, och en rapport på den gamla är åtgärdad.
+  function aliases(packs) {
+    const m = {};
+    for (const p of packs) for (const q of p.questions) if (q.was) { const id = qid(p.id, q); for (const o of q.was) m[o] = id; }
+    return m;
+  }
+  const migrateIds = (ids, al) => [...new Set(ids.map(id => al[id] || id))];
 
   function valid(q) {
     if (!q || !TYPES.includes(q.type) || !q.d) return false;
@@ -40,129 +51,177 @@ window.Engine = (() => {
     return c;
   }
 
-  // Ämnestaggar: varje fråga kan ha tag (sträng eller lista), t.ex. 'judisk-hogtid' eller 'chili'.
-  // Mjuk regel: aldrig samma tagg två gånger i samma runda, och högst två gånger per spel.
-  // Regeln släpper bara om det inte finns något annat att välja. Taggen påverkar inte frågans id.
+  // ---------- URVAL ----------
+  // Rättvisan bygger på VARV: ett varv = en fråga till varje spelare, alla lika mycket värda och av samma frågetyp.
+  // Därför får alla lika många 1-, 2- och 3-poängsfrågor och lika många av varje typ, hur frågorna än räcker till.
+  // Finns det inte nog med frågor för ett helt varv byts svårighet eller typ för hela varvet, och i sista hand blir rundan kortare.
+  //
+  // Inom varvet väljs den fråga som har lägst kostnad. I tur och ordning, viktigast först:
+  // - inte samma ämnestagg två gånger i en runda, och högst två gånger per spel (tag: 'chili' eller en lista)
+  // - Culture Clash: den kultur som spelaren fått minst av
+  // - osedda frågor först, därefter de som sågs för längst sedan
+  // - den kategori som spelaren, och sedan hela bordet, har fått minst av
+  // Reglerna är mjuka: de släpper när det inte finns något annat att välja.
   const tagsOf = q => q.tag == null ? [] : Array.isArray(q.tag) ? q.tag : [q.tag];
   const GAME_MAX = 2;
-  const newTags = () => ({ round: {}, game: {} });
-  // Lägre är bättre: först osedd utan krock, sedan sedd utan krock, sedan krock med kvällens tak, sist krock i rundan
-  function cost(q, seen, tc) {
-    let c = seen.has(q.id) ? 1 : 0;
-    if (tc) for (const t of tagsOf(q)) {
-      if (tc.round[t]) c += 1000 * tc.round[t];
-      if ((tc.game[t] || 0) >= GAME_MAX) c += 10 * (tc.game[t] - GAME_MAX + 1);
-    }
-    return c;
-  }
-  function useTags(q, tc) {
-    if (!tc) return;
-    for (const t of tagsOf(q)) { tc.round[t] = (tc.round[t] || 0) + 1; tc.game[t] = (tc.game[t] || 0) + 1; }
+  const COST = { roundTag: 1e5, gameTag: 5e3, cult: 300, seen: 10 };
+  const MIX = { 1: .35, 2: .4, 3: .25 };
+  const catOf = q => q.c || q.pack;
+
+  function context(cands, seen, n) {
+    const by = {};                                   // [typ][svårighet] -> frågor i slumpad ordning
+    for (const t of TYPES) by[t] = { 1: [], 2: [], 3: [] };
+    for (const q of shuffle(cands)) by[q.type][q.d].push(q);
+    const list = seen || [];
+    return {
+      by, n, seen: new Map(list.map((id, i) => [id, i / list.length])), taken: new Set(),
+      tags: { round: {}, game: {} }, cats: {}, per: Array.from({ length: n }, () => ({ cats: {}, cult: {} })), types: {}
+    };
   }
 
-  // Bästa kandidaten i en lista (lägst kostnad), eller null
-  function bestOf(cands, seen, taken, tc) {
+  function cost(q, cx, pi) {
+    let c = 0;
+    for (const t of tagsOf(q)) {
+      if (cx.tags.round[t]) c += COST.roundTag * cx.tags.round[t];
+      if ((cx.tags.game[t] || 0) >= GAME_MAX) c += COST.gameTag * (cx.tags.game[t] - GAME_MAX + 1);
+    }
+    const me = cx.per[pi];
+    if (q.cult) c += COST.cult * (me.cult[q.cult] || 0);
+    if (cx.seen.has(q.id)) c += COST.seen * (1 + cx.seen.get(q.id));
+    const k = catOf(q);
+    return c + 1 - 1 / (1 + (me.cats[k] || 0) + (cx.cats[k] || 0) / (cx.n * 2));
+  }
+
+  function use(q, cx, pi, k) {
+    const add = (o, key) => { o[key] = (o[key] || 0) + k; };
+    if (k > 0) cx.taken.add(q.id); else cx.taken.delete(q.id);
+    for (const t of tagsOf(q)) { add(cx.tags.round, t); add(cx.tags.game, t); }
+    add(cx.cats, catOf(q)); add(cx.per[pi].cats, catOf(q)); add(cx.types, q.type);
+    if (q.cult) add(cx.per[pi].cult, q.cult);
+  }
+
+  function bestOf(lists, cx, pi, ok) {
     let best = null, bc = Infinity;
-    for (const q of cands) {
-      if (taken.has(q.id)) continue;
-      const c = cost(q, seen, tc);
-      if (c < bc) { bc = c; best = q; if (c === 0) break; }
+    for (const l of lists) for (const q of l) {
+      if (cx.taken.has(q.id) || (ok && !ok(q, pi))) continue;
+      const c = cost(q, cx, pi);
+      if (c < bc) { bc = c; best = q; if (c === 0) return { q, c }; }
     }
-    return best;
-  }
-  function take(q, taken, tc) { taken.add(q.id); useTags(q, tc); return q.id; }
-
-  // Välj n frågor: osedda först, och helst inga med samma ämne som redan valts (se ovan)
-  function pick(cands, n, seen, taken, tc) {
-    const pool = shuffle(cands.filter(q => !taken.has(q.id)));
-    const out = [];
-    while (out.length < n) {
-      const q = bestOf(pool, seen, taken, tc);
-      if (!q) break;
-      out.push(take(q, taken, tc));
-    }
-    return out;
+    return best && { q: best, c: bc };
   }
 
-  // Skapa ett nytt spel
-  function newGame({ mode, players, types, map, seen }) {
-    const n = players.length;
-    const avail = countByType(map);
-    let on = TYPES.filter(t => types[t] && avail[t] > 0);
-    if (!on.length) on = TYPES.filter(t => avail[t] > 0);
-    const seenSet = new Set(seen || []);
-    const taken = new Set();
-    const rounds = [];
-    if (mode === 'clash') {
-      // Culture Clash: 3 blandade rundor. Varje fråga handlar om en annan spelares hemkultur,
-      // aldrig om den egna. Saknas andra kulturer vid bordet tas frågor från alla andra kulturer.
-      const all = Object.values(map).filter(q => q.cult && types[q.type] !== false);
-      const cults = [...new Set(all.map(q => q.cult))];
-      const per = Math.max(2, Math.round(9 / n));
-      const given = players.map(() => ({}));
-      const tc = newTags();
-      for (let r = 0; r < 3; r++) {
-        const qs = [];
-        tc.round = {};
-        for (let i = 0; i < per * n; i++) {
-          const pi = (i + r) % n, me = players[pi].culture || null;
-          let targets = [...new Set(players.filter((o, k) => k !== pi && o.culture && o.culture !== me).map(o => o.culture))];
-          if (!targets.length) targets = cults.filter(c => c !== me);
-          // Jämna ut mellan kulturerna: välj den kultur spelaren fått minst av hittills
-          const order = shuffle(targets).sort((a, b) => (given[pi][a] || 0) - (given[pi][b] || 0));
-          let id = null;
-          // Stigande svårighet: runda 1 = lätta (1 p), runda 2 = medel (2 p), runda 3 = svåra (3 p). Tar det slut tas närmaste svårighet.
-          const want = r + 1, near = list => { for (const d of [want, ...[1, 2, 3].filter(x => x !== want).sort((a, b) => Math.abs(a - want) - Math.abs(b - want))]) { const l = list.filter(q => q.d === d); if (l.some(q => !taken.has(q.id))) return l; } return list; };
-          // Ta helst en kultur där det finns en fråga utan ämneskrock, annars den första som har frågor kvar
-          let fallback = null;
-          for (const c of order) {
-            const q = bestOf(shuffle(near(all.filter(x => x.cult === c))), seenSet, taken, tc);
-            if (!q) continue;
-            if (cost(q, seenSet, tc) < 10) { id = take(q, taken, tc); given[pi][c] = (given[pi][c] || 0) + 1; break; }
-            if (!fallback) fallback = { q, c };
-          }
-          if (!id && fallback) { id = take(fallback.q, taken, tc); given[pi][fallback.c] = (given[pi][fallback.c] || 0) + 1; }
-          if (!id) [id] = pick(near(all.filter(q => q.cult !== me)), 1, seenSet, taken, tc);
-          if (!id) break;
-          qs.push(id);
-        }
-        rounds.push({ type: 'mixed', qs });
+  // Försök ge alla spelare en fråga ur listorna. Den som har minst att välja på får välja först. Allt ångras om det inte går.
+  function tryLap(lists, cx, ok) {
+    const room = Array.from({ length: cx.n }, (_, i) => ({ i, k: ok ? lists.reduce((a, l) => a + l.reduce((s, q) => s + (!cx.taken.has(q.id) && ok(q, i) ? 1 : 0), 0), 0) : 0 }));
+    room.sort((a, b) => a.k - b.k);
+    const got = []; let sum = 0;
+    for (const { i } of room) {
+      const b = bestOf(lists, cx, i, ok);
+      if (!b) break;
+      use(b.q, cx, i, 1); got[i] = b.q; sum += b.c;
+    }
+    const full = got.filter(Boolean).length === cx.n;
+    got.forEach((q, i) => q && use(q, cx, i, -1));
+    return full ? { got, sum } : null;
+  }
+
+  // Ett varv med önskad svårighet. types = tillåtna frågetyper.
+  // oks = regler för vilka frågor en spelare får, från strängast till mildast. step = vad det kostar att byta svårighet.
+  function lap(cx, { types, d, oks = [null], step, last, any }) {
+    const total = types.reduce((a, t) => a + Math.sqrt(cx.by[t][1].length + cx.by[t][2].length + cx.by[t][3].length), 0) || 1;
+    const laps = Object.values(cx.types).reduce((a, x) => a + x, 0) / cx.n;
+    for (const ok of oks) {
+      let best = null;
+      const consider = (lists, extra) => { const r = tryLap(lists, cx, ok); if (r && (!best || r.sum / cx.n + extra < best.k)) best = { got: r.got, k: r.sum / cx.n + extra }; };
+      for (const t of types) {
+        // Fler frågor av en typ ger fler varv av den typen, men små typer kommer också med
+        const share = Math.sqrt(cx.by[t][1].length + cx.by[t][2].length + cx.by[t][3].length) / total;
+        const lean = types.length > 1 ? 2 * ((cx.types[t] || 0) / cx.n - share * laps) + Math.random() + (t === last ? 1.5 : 0) : 0;
+        for (const dd of [1, 2, 3]) consider([cx.by[t][dd]], step * Math.abs(dd - d) + Math.max(-4, Math.min(4, lean)));
       }
+      // Går inte samma typ för alla: samma svårighet men olika typer
+      if (!best && types.length > 1) for (const dd of [1, 2, 3]) consider(types.map(t => cx.by[t][dd]), step * Math.abs(dd - d));
+      if (best) { best.got.forEach((q, i) => use(q, cx, i, 1)); return best.got; }
+    }
+    if (!any) return null;
+    const r = tryLap(types.flatMap(t => [1, 2, 3].map(dd => cx.by[t][dd])), cx, oks[oks.length - 1]);
+    if (r) r.got.forEach((q, i) => use(q, cx, i, 1));
+    return r && r.got;
+  }
+
+  // Lägg varvet i rundans turordning (startspelaren roterar varje runda, se turn)
+  const seat = (got, r) => got.map((_, i) => got[(i + r) % got.length].id);
+
+  // Svårigheter för N varv enligt målmixen, fördelade så att rundorna blir ungefär lika svåra
+  function mixPlan(rounds, per) {
+    const N = rounds * per, one = Math.round(N * MIX[1]), three = Math.round(N * MIX[3]);
+    const all = [...Array(one).fill(1), ...Array(Math.max(0, N - one - three)).fill(2), ...Array(three).fill(3)];
+    const out = Array.from({ length: rounds }, () => []);
+    all.forEach((d, i) => out[i % rounds].push(d));
+    return shuffle(out).map(shuffle);
+  }
+
+  // Skapa ett nytt spel. seen = lista med sedda frågor, den som sågs för längst sedan först.
+  function newGame({ mode, players, types, map, seen }) {
+    const n = players.length, all = Object.values(map);
+    const clash = mode === 'clash';
+    const mine = all.filter(q => clash ? q.cult : !q.cult);
+    const has = t => mine.some(q => q.type === t);
+    let on = TYPES.filter(t => types[t] !== false && has(t));
+    if (!on.length) on = TYPES.filter(has);
+    let cx = context(mine, seen, n);
+    const rounds = [];
+
+    // Culture Clash: bara frågor om de andras hemkulturer, aldrig om den egna.
+    // Saknas andra kulturer vid bordet, eller tar de slut, tas frågor från alla andra kulturer.
+    const home = players.map(p => p.culture || null);
+    const others = home.map((me, i) => new Set(home.filter((c, k) => k !== i && c && c !== me)));
+    const abroad = (q, i) => q.cult !== home[i];
+    const oks = clash ? [(q, i) => abroad(q, i) && (!others[i].size || others[i].has(q.cult)), abroad] : [null];
+
+    const fill = (r, ds, opt) => {
+      cx.tags.round = {};
+      const qs = []; let last = null;
+      for (const d of ds) {
+        const got = lap(cx, Object.assign({ d, last, oks }, opt, { any: opt.any && qs.length < 3 * n }));
+        if (!got) break;
+        last = got[0].type;
+        qs.push(...seat(got, r));
+      }
+      return qs;
+    };
+
+    if (clash) {
+      // 3 blandade rundor med stigande svårighet: 1, 2 och 3 poäng
+      const per = Math.max(2, Math.round(9 / n));
+      for (let r = 0; r < 3; r++) rounds.push({ type: 'mixed', qs: fill(r, Array(per).fill(r + 1), { types: on, step: 1e6 }) });
     } else if (mode === 'quick') {
       const per = Math.max(3, Math.round(12 / n));
-      const cands = Object.values(map).filter(q => !q.cult && on.includes(q.type));
-      rounds.push({ type: 'mixed', qs: pick(cands, per * n, seenSet, taken, newTags()) });
-    } else {
+      rounds.push({ type: 'mixed', qs: fill(0, mixPlan(1, per)[0], { types: on, step: 5 }) });
+    } else if (on.length) {
       let order = shuffle(on);
       while (order.length < 4) order.push(on[Math.floor(Math.random() * on.length)]);
       order = order.slice(0, 4);
-      const per = Math.max(2, Math.round(8 / n));
-      const tc = newTags();
-      for (const t of order) {
-        const cands = Object.values(map).filter(q => !q.cult && q.type === t);
-        tc.round = {};
-        rounds.push({ type: t, qs: pick(cands, per * n, seenSet, taken, tc) });
-      }
+      const per = Math.max(2, Math.round(8 / n)), plan = mixPlan(4, per);
+      order.forEach((t, r) => rounds.push({ type: t, qs: fill(r, plan[r], { types: [t], step: 5 }) }));
     }
-    // Om ett paket har för få frågor: korta rundan till jämnt antal per spelare
-    rounds.forEach(r => { r.qs = r.qs.slice(0, Math.floor(r.qs.length / n) * n); });
-    // För få frågor för vanliga rundor (t.ex. bara några egna frågor): gör en blandad runda av allt som finns
-    if (!rounds.some(r => r.qs.length)) {
-      const all = Object.values(map).filter(q => !q.cult && on.includes(q.type));
-      taken.clear();
-      const qs = pick(all, all.length, seenSet, taken, null);
+    // För få frågor för vanliga rundor (t.ex. bara några egna frågor): gör en blandad runda av det som finns.
+    // Bara här, och bara för de tre första varven, får spelarna olika svåra frågor om det inte går på annat sätt.
+    if (rounds.reduce((a, r) => a + r.qs.length, 0) < 3 * n) {
+      cx = context(mine, seen, n);
       rounds.length = 0;
-      rounds.push({ type: 'mixed', qs: qs.slice(0, Math.floor(qs.length / n) * n) });
+      rounds.push({ type: 'mixed', qs: fill(0, mixPlan(1, Math.min(16, Math.floor(mine.length / n)))[0], { types: on, step: 5, any: true }) });
     }
+    const left = rounds.filter(r => r.qs.length);
     return {
       mode,
       players: players.map((p, i) => ({ name: p.name, culture: p.culture || null, color: p.color || COLORS[i % COLORS.length], score: 0, roundScores: [], st: { right: 0, wrong: 0, streak: 0, best: 0, hard: 0, byType: { classic: 0, order: 0, number: 0, compare: 0 }, byCult: {} } })),
-      rounds: rounds.filter(r => r.qs.length),
+      rounds: left,
       r: 0, i: 0,
       phase: 'roundIntro',
       view: null,
       last: null,
-      used: [...taken]
+      used: left.flatMap(r => r.qs)
     };
   }
 
@@ -263,5 +322,5 @@ window.Engine = (() => {
     return res;
   }
 
-  return { TYPES, COLORS, text, qid, shuffle, pool, valid, countByType, newGame, round, turn, currentQ, prepare, answer, advance, standings, awards };
+  return { TYPES, COLORS, MIX, tagsOf, text, qid, aliases, migrateIds, shuffle, pool, valid, countByType, newGame, round, turn, currentQ, prepare, answer, advance, standings, awards };
 })();

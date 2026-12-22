@@ -533,3 +533,16 @@ button.hs-row:active,.dr:active{background:rgba(184,149,95,.08)}
 .chip.del{display:inline-flex;align-items:center;gap:10px;box-shadow:inset 0 0 0 1px rgba(201,107,88,.55);color:var(--ink)}
 .chip.del i{font-style:normal;color:var(--oxb);font-size:21px;line-height:1}
 .btn.ghost.bad{color:var(--oxb)}
+
+/* Länder, kategorier och rapporterade frågor */
+.chips.pad{padding:6px 0 12px}
+.lnk.left{justify-self:start;padding:0;text-align:left}
+.lnk.rep{align-self:center;color:var(--dim)}
+.card.rowsonly{padding:0;border-top:0}
+.rowsonly .mrow:first-child{border-top:1px solid var(--hair)}
+.toggle.land{gap:12px}
+.toggle.land:last-child{border-bottom:0}
+.sheet .opt .cn small{display:block;font-size:15px;color:var(--dim)}
+.sheet #cultList{max-height:min(56vh,460px);overflow-y:auto;overscroll-behavior:contain}
+.citem .tx small.fixed{color:var(--verd)}
+.rowsonly+.card{border-top:0;padding-top:8px}

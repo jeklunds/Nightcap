@@ -1,12 +1,6 @@
 // GRÄNSSNITT – skärmar, knappar och animationer. Reglerna finns i engine.js.
 {
   const app = document.getElementById('app');
-  // Filer med addTo lägger sina frågor i ett befintligt paket (t.ex. grundspelet)
-  {
-    const P = window.QUIZ_PACKS || [];
-    for (const x of P.filter(p => p.addTo)) { const t = P.find(p => p.id === x.addTo && !p.addTo); if (t) t.questions = t.questions.concat(x.questions); }
-    window.QUIZ_PACKS = P.filter(p => !p.addTo);
-  }
   const store = {
     get(k, d) { try { const v = localStorage.getItem('qor.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('qor.' + k, JSON.stringify(v)); } catch (e) {} }
@@ -14,15 +8,15 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rnd = a => a[Math.floor(Math.random() * a.length)];
 
-  const DEF = { sound: true, lang: 'sv', types: { classic: true, order: true, number: true, compare: true }, packs: { base: true, oceanic: true, custom: true }, theme: 'oceanic' };
+  const DEF = { sound: true, lang: 'sv', types: { classic: true, order: true, number: true, compare: true }, packs: { base: true, oceanic: true, custom: true }, cats: {}, lands: {}, theme: 'oceanic' };
   const saved = store.get('settings', {});
-  const settings = Object.assign({}, DEF, saved, { types: Object.assign({}, DEF.types, saved.types), packs: Object.assign({}, DEF.packs, saved.packs) });
+  const settings = Object.assign({}, DEF, saved, { types: Object.assign({}, DEF.types, saved.types), packs: Object.assign({}, DEF.packs, saved.packs), cats: Object.assign({}, saved.cats), lands: Object.assign({}, saved.lands) });
   const saveSettings = () => store.set('settings', settings);
 
   let S = {
     screen: 'home', game: null, modal: null, edit: null, importOpen: false, err: '',
     setup: store.get('setup', { mode: 'evening', team: false, names: ['', ''], teams: ['', ''] }),
-    near: null, nearOk: [], ren: null, row: -1, tab: 'list', only: false, grp: null, who: null, duel: null, trail: []
+    near: null, nearOk: [], ren: null, row: -1, tab: 'list', only: false, grp: null, who: null, duel: null, trail: [], busy: false, rep: null, find: ''
   };
 
   const L = () => I18N[settings.lang];
@@ -32,30 +26,56 @@
   const isYear = q => !tx(q.unit) && Number.isInteger(q.a) && q.a >= 1000 && q.a <= 2100;
 
   // ---------- Paket och frågor ----------
+  // Allt om paketen (namn, antal, flagga, ton) kommer ur registret. Själva frågorna hämtas av Lib när de behövs.
   const customPack = () => ({ id: 'custom', name: [I18N.sv.myPack, I18N.en.myPack], desc: [I18N.sv.myPackDesc, I18N.en.myPackDesc], questions: store.get('custom', []) });
-  const allPacks = () => (window.QUIZ_PACKS || []).filter(p => !p.culture).concat([customPack()]);
-  // Pilot: bara dessa länder kan väljas. Övriga landspaket (de, us, it) ligger kvar i repot men är dolda tills de behövs.
-  const PILOT = ['se', 'au', 'fi', 'il'];
-  const cultures = () => (window.QUIZ_PACKS || []).filter(p => p.culture && PILOT.includes(p.culture));
-  let MAP = {};
-  const rebuild = () => { MAP = Engine.pool(allPacks().concat(cultures()), Object.assign({}, settings.packs, ...cultures().map(p => ({ [p.id]: true })))); };
-  const packById = id => allPacks().concat(cultures()).find(p => p.id === id);
+  const basePack = { id: 'base', name: [I18N.sv.basePack, I18N.en.basePack], desc: [I18N.sv.basePackDesc, I18N.en.basePackDesc] };
+  const extras = Lib.by('resa');
+  const cultures = () => Lib.by('land');
+  const META = Object.fromEntries([basePack, ...extras, ...Lib.by('land')].map(p => [p.id, p]));
+  const packById = id => META[id] || (id === 'custom' ? customPack() : null);
+  const landOf = c => c ? META['culture-' + c] || null : null;
+  // Ett land som är på ligger på telefonen och är med i spelet. Nya länder som följer med från början är på tills man stänger av dem.
+  const landOn = p => settings.lands[p.culture] !== undefined ? settings.lands[p.culture] : !!p.std;
+  const catOn = c => settings.cats[c] !== false;
+  const enabled = () => Object.assign({}, settings.packs, Object.fromEntries(cultures().map(p => [p.id, landOn(p)])));
+
+  // Rapporterade frågor: { id, r: skäl, c: kommentar, t: tid, q: fråga, a: svar, p: paket }. De vilar tills de är rättade.
+  const reports = () => store.get('reports', []);
+  let MAP = {}, ALIAS = {};
+  function rebuild() {
+    const packs = Lib.packs();
+    ALIAS = Engine.aliases(packs);
+    MAP = Engine.pool(packs.concat([customPack()]), enabled(), { cats: settings.cats, block: reports().map(r => r.id) });
+  }
+  // Ett pågående spel bär med sig sina egna frågor, så att det går att fortsätta vad som än ändras under tiden
+  const bank = g => g.bank || MAP;
+
+  // Vilka paketfiler behövs för ett läge?
+  const filesFor = (mode, homes = []) => mode === 'clash' ? cultures().filter(p => landOn(p) || homes.includes(p.culture))
+    : Lib.by('bas').filter(p => settings.packs.base && catOn(p.cat)).concat(extras.filter(p => settings.packs[p.id]));
+  // Hämta i bakgrunden det som är påslaget, så att spelet startar direkt och fungerar utan nät
+  function warm() {
+    Lib.need(filesFor('evening')).then(() => Lib.need(cultures().filter(landOn))).then(Lib.scan).then(() => { if (S.screen === 'lands' && !S.modal) render(); });
+  }
+
+  // Sedda frågor, den som sågs för längst sedan först. En fråga räknas som sedd först när den har visats.
+  const seenIds = () => Engine.migrateIds(store.get('seen', []), ALIAS);
+  const markSeen = id => store.set('seen', store.get('seen', []).filter(x => x !== id).concat(id).slice(-40000));
 
   // Culture Clash har eget, neutralt utseende: paketteman (t.ex. Oceanic) hör bara hemma i de vanliga lägena
   const neutral = () => (S.game && S.game.mode === 'clash' && S.screen === 'game') || (S.screen === 'setup' && S.setup.mode === 'clash');
   // Lugn stil: alla spel delar samma utseende. Land och paket ger bara en mjuk ton (--tone) i en gradient överst.
-  const TONE = { se: '#e0c36a', au: '#6fb3a8', fi: '#8db3dc', il: '#aab9e8', de: '#cf8a86', us: '#7f96d6', it: '#7fb394', oceanic: '#6fb3b0' };
   function applyTheme() {
-    const p = neutral() ? (clashPack() || null) : (window.QUIZ_PACKS || []).find(p => p.id === settings.theme && p.theme && settings.packs[p.id]);
+    const p = neutral() ? (clashPack() || null) : themePack();
     const r = document.documentElement.style;
-    const t = p && (TONE[p.culture] || TONE[p.id]);
+    const t = p && p.tone;
     if (t) r.setProperty('--tone', t); else r.removeProperty('--tone');
     document.body.className = p && p.culture ? 'cc' : p ? 'tinted' : '';
     document.documentElement.lang = settings.lang;
   }
   // Culture Clash: varje fråga får sin kulturs färger (flaggan som tema)
-  const clashPack = () => { const g = S.game; if (!g || g.mode !== 'clash' || S.screen !== 'game' || !g.rounds[g.r]) return null; const q = Engine.currentQ(g, MAP); const pk = q && packById(q.pack); return pk && pk.culture ? pk : null; };
-  const themePack = () => neutral() ? null : (window.QUIZ_PACKS || []).find(p => p.id === settings.theme && p.theme && settings.packs[p.id]);
+  const clashPack = () => { const g = S.game; if (!g || g.mode !== 'clash' || S.screen !== 'game' || !g.rounds[g.r]) return null; const q = Engine.currentQ(g, bank(g)); const pk = q && packById(q.pack); return pk && pk.culture ? pk : null; };
+  const themePack = () => neutral() ? null : extras.find(p => p.id === settings.theme && p.tone && settings.packs[p.id]);
 
   function titles() {
     const base = Object.assign({}, TITLES[settings.lang]);
@@ -86,17 +106,8 @@
     misc: ['.....##.....', '.....##.....', '....####....', '############', '.##########.', '..########..', '..########..', '.####..####.', '.##......##.']
   };
   const catIcon = c => PIX[c] ? `<img class="ic" src="img/cat-${c}.webp" alt="" width="30" height="30" onerror="this.remove()">` : '';
-  const star = (cx, cy, r, f) => { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .42 : r; pts.push((cx + rr * Math.cos(a)).toFixed(2) + ',' + (cy + rr * Math.sin(a)).toFixed(2)); } return `<polygon points="${pts.join(' ')}" fill="${f}"/>`; };
-  const FLAGS = {
-    se: '<rect width="24" height="16" fill="#006AA7"/><rect x="7" width="3.5" height="16" fill="#FECC00"/><rect y="6.25" width="24" height="3.5" fill="#FECC00"/>',
-    fi: '<rect width="24" height="16" fill="#fff"/><rect x="6.5" width="4" height="16" fill="#003580"/><rect y="6" width="24" height="4" fill="#003580"/>',
-    il: '<rect width="24" height="16" fill="#fff"/><rect y="1.5" width="24" height="2.4" fill="#0038B8"/><rect y="12.1" width="24" height="2.4" fill="#0038B8"/><g fill="none" stroke="#0038B8" stroke-width=".9"><polygon points="12,4.6 15.2,10.2 8.8,10.2"/><polygon points="12,11.4 8.8,5.8 15.2,5.8"/></g>',
-    de: '<rect width="24" height="5.34" fill="#000"/><rect y="5.33" width="24" height="5.34" fill="#DD0000"/><rect y="10.66" width="24" height="5.34" fill="#FFCE00"/>',
-    it: '<rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#CE2B37"/>',
-    us: '<rect width="24" height="16" fill="#fff"/>' + [0, 2, 4, 6, 8, 10, 12].map(k => `<rect y="${(k * 16 / 13).toFixed(2)}" width="24" height="${(16 / 13).toFixed(2)}" fill="#B22234"/>`).join('') + '<rect width="10.5" height="8.6" fill="#3C3B6E"/>' + [1, 2, 3, 4].map(r => [1, 2, 3, 4, 5].map(c => `<circle cx="${(c * 1.75).toFixed(2)}" cy="${(r * 1.7).toFixed(2)}" r=".45" fill="#fff"/>`).join('')).join(''),
-    au: '<rect width="24" height="16" fill="#00247D"/><g stroke="#fff" stroke-width="1.8"><path d="M0 0L12 8M12 0L0 8"/></g><g stroke="#CF142B" stroke-width=".8"><path d="M0 0L12 8M12 0L0 8"/></g><path d="M6 0v8M0 4h12" stroke="#fff" stroke-width="3"/><path d="M6 0v8M0 4h12" stroke="#CF142B" stroke-width="1.6"/>' + star(6, 12.2, 2.6, '#fff') + star(18, 3.2, 1.2, '#fff') + star(14.6, 7, 1.2, '#fff') + star(21.2, 7, 1.2, '#fff') + star(18, 13, 1.2, '#fff') + star(19.4, 8.4, .7, '#fff')
-  };
-  const flag = c => FLAGS[c] ? `<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><g>${FLAGS[c]}</g></svg>` : '';
+  // Flaggan ligger i landets paketfil och följer med i registret, så att nya länder inte kräver någon ändring här
+  const flag = c => { const p = landOf(c); return p && p.flag ? `<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><g>${p.flag}</g></svg>` : ''; };
   const modeName = m => m === 'quick' ? L().quick : m === 'clash' ? L().clash : L().evening;
   // ---------- Små byggbitar ----------
   const langSw = () => `<div class="lang" role="group" aria-label="${L().lang}">${['sv', 'en'].map(l => `<button data-act="lang" data-arg="${l}" class="${settings.lang === l ? 'on' : ''}" aria-pressed="${settings.lang === l}">${l === 'sv' ? 'Svenska' : 'English'}</button>`).join('')}</div>`;
@@ -121,7 +132,7 @@
   const badge = () => `<span class="badge"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2c.9 5.800 4.200 9.100 10 10-5.800.9-9.100 4.200-10 10-.9-5.800-4.200-9.100-10-10 5.800-.9 9.100-4.200 10-10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
   // Landets flagga (inbyggd SVG, lika på alla telefoner och fungerar offline). cls styr storleken: med, medal, badge.
   const cultIcon = (c, cls) => `<span class="cf ${cls}">${flag(c)}</span>`;
-  const cultName = c => { const p = c && cultures().find(x => x.culture === c); return p ? tx(p.name) : ''; };
+  const cultName = c => { const p = landOf(c); return p ? tx(p.name) : ''; };
 
   // Namn ovanför pallsteg: stora, men krymper lite om ett enda långt ord inte får plats
   function fitPlates() {
@@ -159,7 +170,7 @@
     const s = S.setup;
     const clash = s.mode === 'clash';
     if (!s.cults) s.cults = []; if (!s.tcults) s.tcults = [];
-    s.cults = s.cults.map(c => PILOT.includes(c) ? c : ''); s.tcults = s.tcults.map(c => PILOT.includes(c) ? c : '');
+    s.cults = s.cults.map(c => landOf(c) ? c : ''); s.tcults = s.tcults.map(c => landOf(c) ? c : '');
     const cultSel = (i, team) => {
       if (!clash) return '';
       const c = (team ? s.tcults : s.cults)[i] || '';
@@ -174,9 +185,10 @@
       ${!s.team && s.names.length < 6 ? `<button class="addrow" data-act="addPlayer">+ ${L().addPlayer}</button>` : ''}
       ${s.team ? '' : `<div id="saved">${savedChips()}</div>`}
       <p class="hint">${clash ? L().clashHint : s.team ? '' : L().soloHint}</p>
+      ${clash ? `<button type="button" class="lnk left" data-act="lands">${L().pickLands}</button>` : ''}
     </div>
     <p class="err" role="alert">${esc(S.err)}</p>
-    <button class="btn" data-act="start" style="margin-top:auto">${L().start}</button>`;
+    <button class="btn" data-act="start" style="margin-top:auto" ${S.busy ? 'disabled' : ''}>${S.busy ? L().fetching : L().start}</button>`;
   };
 
   // ----- Sparade spelare: { n: namn, t: spelade senast, cu: hemland, off: föreslå inte } -----
@@ -199,15 +211,20 @@
   }
 
   screens.settings = () => {
-    const counts = {};
-    allPacks().forEach(p => { counts[p.id] = p.questions.filter(Engine.valid).length; });
-    rebuild();
-    const byType = Engine.countByType(MAP);
-    const themed = (window.QUIZ_PACKS || []).filter(p => p.theme && settings.packs[p.id]);
+    const own = customPack(), bas = Lib.by('bas'), sum = l => l.reduce((a, p) => a + p.n, 0);
+    const list = [Object.assign({ n: sum(bas) }, basePack), ...extras, Object.assign({ n: own.questions.filter(Engine.valid).length }, own)];
+    const byType = Object.fromEntries(Engine.TYPES.map(t => [t, filesFor('evening').reduce((a, p) => a + (p.types[t] || 0), settings.packs.custom ? own.questions.filter(q => q.type === t).length : 0)]));
+    const themed = extras.filter(p => p.tone && settings.packs[p.id]);
+    const on = cultures().filter(landOn), reps = reports();
     return `<div class="top">${backBtn()}<div class="ttl"><h2>${L().settings}</h2></div></div>
     <div class="card"><p class="lbl">${L().lang}</p>${langSw()}<label class="toggle" style="margin-top:6px"><span class="txt">${L().soundVib}</span><input type="checkbox" data-act="sound" ${settings.sound ? 'checked' : ''}></label></div>
     <div class="card"><p class="lbl">${L().packs}</p>
-      ${allPacks().map(p => `<label class="toggle"><span class="txt">${tx(p.name)}${TONE[p.id] ? `<i class="tonedot" style="--t:${TONE[p.id]}"></i>` : ''}<small>${tx(p.desc)} ${counts[p.id]} ${L().qcount}.</small></span><input type="checkbox" data-act="pack" data-arg="${p.id}" ${settings.packs[p.id] ? 'checked' : ''}></label>`).join('')}
+      ${list.map(p => `<label class="toggle"><span class="txt">${tx(p.name)}${p.tone ? `<i class="tonedot" style="--t:${p.tone}"></i>` : ''}<small>${tx(p.desc)} ${fmt(p.n)} ${L().qcount}.</small></span><input type="checkbox" data-act="pack" data-arg="${p.id}" ${settings.packs[p.id] ? 'checked' : ''}></label>`).join('')}
+    </div>
+    ${settings.packs.base ? `<div class="card"><p class="lbl">${L().catsPick}</p><p class="note">${L().catsPickSub}</p><div class="chips pad">${bas.map(p => `<button class="chip" data-act="cat" data-arg="${p.cat}" aria-pressed="${catOn(p.cat)}">${L().cats[p.cat]}</button>`).join('')}</div></div>` : ''}
+    <div class="card rowsonly">
+      <button class="mrow" data-act="lands"><span class="tx"><b>${L().lands}</b><small>${L().landsOn(on.length, cultures().length)}</small></span>${ICO.chev}</button>
+      <button class="mrow" data-act="reportsOpen"><span class="tx"><b>${L().reports}</b><small>${reps.length ? L().reportsN(reps.length) : L().reportsNone}</small></span>${ICO.chev}</button>
     </div>
     ${themed.length ? `<div class="card"><p class="lbl">${L().themeFrom}</p><div class="seg"><button data-act="theme" data-arg="base" class="${themePack() ? '' : 'on'}">Nightcap</button>${themed.map(p => `<button data-act="theme" data-arg="${p.id}" class="${settings.theme === p.id ? 'on' : ''}">${tx(p.name)}</button>`).join('')}</div></div>` : ''}
     <div class="card"><p class="lbl">${L().qtypes}</p>
@@ -215,6 +232,48 @@
     </div>
     <p class="err" role="alert">${esc(S.err)}</p>
     <button class="btn ghost" data-act="resetSeen">${L().resetSeen}</button>`;
+  };
+
+  // ----- Länder: på = sparat på telefonen och med i Culture Clash -----
+  const landInfo = p => S.getting && S.getting[p.culture] === 1 ? L().fetching
+    : S.getting && S.getting[p.culture] === 2 ? L().fetchFail
+    : `${p.n} ${L().qcount}, ${landOn(p) && Lib.has(p) ? L().onPhone : L().toFetch(Math.max(1, p.kb))}`;
+  const landRow = p => `<label class="toggle land"><span class="medbox">${cultIcon(p.culture, 'med')}</span><span class="txt">${tx(p.name)}<small>${landInfo(p)}</small></span><input type="checkbox" data-act="land" data-arg="${p.culture}" ${landOn(p) ? 'checked' : ''}></label>`;
+  const MANY = 12;   // så många länder ryms utan sökruta
+  const byName = l => l.slice().sort((a, b) => tx(a.name).localeCompare(tx(b.name), settings.lang));
+  const landHits = l => { const k = S.find.trim().toLowerCase(); return k ? l.filter(p => [].concat(p.name).some(n => n.toLowerCase().includes(k))) : l; };
+  const findBox = () => cultures().length > MANY ? `<input type="text" id="findBox" data-inp="find" value="${esc(S.find)}" placeholder="${L().findLand}" aria-label="${L().findLand}" autocomplete="off">` : '';
+  const landList = () => landHits(byName(cultures())).map(landRow).join('') || `<p class="note">${L().noLand}</p>`;
+  screens.lands = () => {
+    const all = cultures(), on = all.filter(landOn), safe = on.filter(Lib.has);
+    return `<div class="top">${popBtn()}<div class="ttl"><h2>${L().lands}</h2></div></div>
+    <p class="intro-p">${L().landsIntro}</p>
+    ${findBox()}
+    <div class="clist" id="landList">${landList()}</div>
+    <p class="note" role="status">${on.length && safe.length === on.length ? L().landsReady(on.length) : L().landsLeft(on.length - safe.length)}</p>
+    <p class="err" role="alert">${esc(S.err)}</p>
+    ${on.length < all.length || safe.length < on.length ? `<button class="btn" data-act="landsAll">${L().landsAll}</button>` : ''}`;
+  };
+
+  // ----- Rapporterade frågor -----
+  screens.reports = () => {
+    const l = reports();
+    const row = (r, i) => { const fixed = ALIAS[r.id]; return `<div class="citem"><span class="tx">${esc(r.q)}<small>${L().why[r.r] || ''}${r.c ? `: ${esc(r.c)}` : ''}</small><small class="${fixed ? 'fixed' : ''}">${fixed ? L().repFixed : L().repRests}</small></span><button class="ring sm" data-act="repDel" data-arg="${i}" aria-label="${L().repUndo}">${ICO.x}</button></div>`; };
+    return `<div class="top">${popBtn()}<div class="ttl"><h2>${L().reports}</h2></div></div>
+    <p class="intro-p">${l.length ? L().reportsIntro : L().reportsEmpty}</p>
+    ${l.length ? `<div class="clist">${l.map(row).reverse().join('')}</div>
+    ${S.exportText ? `<textarea id="exportBox" readonly>${esc(S.exportText)}</textarea>` : ''}
+    <button class="btn" data-act="repCopy">${L().repCopy}</button>` : ''}`;
+  };
+  const isReported = g => { const q = Engine.currentQ(g, bank(g)); return !!q && reports().some(r => r.id === q.id); };
+  const repSheet = () => {
+    const x = S.rep;
+    return `<div class="modal sheet" data-act="modalClose" role="dialog" aria-modal="true" aria-label="${L().repTitle}"><div class="card" data-stop="1"><h2>${L().repTitle}</h2>
+      <div class="chips pad" role="group">${Object.keys(L().why).map(k => `<button type="button" class="chip" data-act="repWhy" data-arg="${k}" aria-pressed="${x.r === k}">${L().why[k]}</button>`).join('')}</div>
+      <input type="text" id="repBox" data-inp="rep" value="${esc(x.c)}" maxlength="200" placeholder="${L().repPh}" aria-label="${L().repPh}" autocomplete="off">
+      <p class="note">${L().repNote}</p>
+      <button class="btn" data-act="repSave" ${x.r ? '' : 'disabled'}>${L().repSave}</button>
+      <button class="btn ghost" data-act="modalClose">${L().cancel}</button></div></div>`;
   };
 
   // ----- Spelet -----
@@ -244,8 +303,8 @@
 
   phases.pass = g => {
     const p = g.players[Engine.turn(g)];
-    const cq = g.mode === 'clash' ? Engine.currentQ(g, MAP) : null;
-    const pk = cq && cq.cult && cultures().find(c => c.culture === cq.cult);
+    const cq = g.mode === 'clash' ? Engine.currentQ(g, bank(g)) : null;
+    const pk = cq && landOf(cq.cult);
     const top = pk ? `${cultIcon(pk.culture, 'medal')}<p class="about">${L().passAbout(tx(pk.adj))}</p>` : `<span class="token" style="--pc:${p.color}" aria-hidden="true">${esc([...p.name][0] || '?').toUpperCase()}</span>`;
     return `${hud(g)}<div class="pass">${top}<p class="to">${L().passTo}</p><div class="who">${esc(p.name)}</div><i class="bar" style="--pc:${p.color}"></i></div>
     <button class="btn" data-act="adv">${L().ready}</button>`;
@@ -263,9 +322,9 @@
   }
 
   phases.question = g => {
-    const q = Engine.currentQ(g, MAP);
-    if (!q) { Engine.answer(g, MAP, false); return phases.result(g); }
-    if (!g.view || g.view.id !== q.id) Engine.prepare(g, MAP);
+    const q = Engine.currentQ(g, bank(g));
+    if (!q) { Engine.answer(g, bank(g), false); return phases.result(g); }
+    if (!g.view || g.view.id !== q.id) { Engine.prepare(g, bank(g)); markSeen(q.id); }
     const v = g.view;
     let body = '';
     if (q.type === 'compare') {
@@ -294,11 +353,11 @@
   };
 
   phases.result = g => {
-    const q = Engine.currentQ(g, MAP) || {};
+    const q = Engine.currentQ(g, bank(g)) || {};
     const v = g.view || {};
     const last = g.last;
     const p = g.players[last.player];
-    const qp = (window.QUIZ_PACKS || []).find(x => x.id === q.pack);
+    const qp = packById(q.pack);
     const extra = qp && qp.quips && qp.quips[last.correct ? 'right' : 'wrong'];
     const lines = (last.correct ? RIGHT_LINES[settings.lang] : WRONG_LINES[settings.lang]).concat(extra ? extra[settings.lang] || [] : []);
     const quip = lines[last.quip % lines.length];
@@ -319,6 +378,7 @@
       <p class="quip">${esc(quip)}</p>
       <div class="reveal">${review}</div>
       ${q.fun ? `<p class="fun">${tx(q.fun)}</p>` : ''}
+      ${q.pack && q.pack !== 'custom' ? `<button class="lnk rep" data-act="${isReported(g) ? 'repUndo' : 'repOpen'}">${isReported(g) ? L().repDone : L().repOpen}</button>` : ''}
       <button class="btn" data-act="adv" style="margin-top:auto">${lastInRound ? (lastRound ? L().results : L().standings) : L().nextQ}</button>`;
   };
 
@@ -575,9 +635,11 @@
 
   const cultSheet = () => {
     const s = S.setup, [k, i] = [S.modal[5], +S.modal.slice(6)], cur = ((k === 't' ? s.tcults : s.cults) || [])[i] || '';
-    const opt = (c, name) => `<button type="button" role="option" aria-selected="${cur === c}" class="opt${cur === c ? ' on' : ''}" data-act="cultPick" data-arg="${c}"><span class="medbox">${c ? cultIcon(c, 'med') : '<i class="nomed"></i>'}</span><span class="cn">${name}</span>${cur === c ? '<span class="tick" aria-hidden="true">&#10003;</span>' : ''}</button>`;
-    return `<div class="modal sheet" data-act="modalClose" role="dialog" aria-modal="true" aria-label="${L().homeCult}"><div class="card" role="listbox" data-stop="1"><h2>${L().homeCult}</h2>${cultures().map(p => opt(p.culture, tx(p.name))).join('')}${opt('', L().noCult)}</div></div>`;
+    const opt = (c, name) => `<button type="button" role="option" aria-selected="${cur === c}" class="opt${cur === c ? ' on' : ''}" data-act="cultPick" data-arg="${c}"><span class="medbox">${c ? cultIcon(c, 'med') : '<i class="nomed"></i>'}</span><span class="cn">${name}${c && !Lib.has(landOf(c)) ? `<small>${L().fetchOnPick}</small>` : ''}</span>${cur === c ? '<span class="tick" aria-hidden="true">&#10003;</span>' : ''}</button>`;
+    return `<div class="modal sheet" data-act="modalClose" role="dialog" aria-modal="true" aria-label="${L().homeCult}"><div class="card" role="listbox" data-stop="1"><h2>${L().homeCult}</h2>${findBox()}<div id="cultList">${cultOpts(opt)}</div>${opt('', L().noCult)}</div></div>`;
   };
+  // Länderna som är på först, sedan resten i bokstavsordning
+  const cultOpts = opt => landHits([...byName(cultures().filter(landOn)), ...byName(cultures().filter(p => !landOn(p)))]).map(p => opt(p.culture, tx(p.name))).join('') || `<p class="note">${L().noLand}</p>`;
   // Meny i spelet: ljud, språk och avsluta, så att de inte tar plats på varje skärm
   const menuSheet = () => {
     const playing = S.screen === 'game' && S.game && S.game.phase !== 'final';
@@ -594,6 +656,7 @@
   const modalHtml = () => !S.modal ? '' : S.modal === 'near' ? nearDialog() : S.modal === 'rename' ? renameDialog()
     : S.modal === 'merge' ? `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${L().mergeQ(esc(S.ren.from), esc(S.ren.to))}</h2><p class="intro-p">${L().mergeSub}</p><button class="btn" data-act="mergeYes">${L().mergeYes}</button><button class="btn ghost" data-act="modalClose">${L().cancel}</button></div></div>`
     : S.modal.startsWith('cult:') ? cultSheet() : S.modal === 'menu' ? menuSheet()
+    : S.modal === 'rep' ? repSheet()
     : S.modal === 'forget' ? forgetDialog()
     : S.modal === 'reset' ? dialog(L().statsResetQ, 'statsResetYes', L().statsResetYes, L().cancel)
     : S.modal === 'quit' ? dialog(L().quit, 'quitYes', L().quitYes, L().quitNo) : '';
@@ -718,30 +781,59 @@
     if (names.length < 1) { S.err = L().needPlayers; return render(); }
     if (new Set(names.map(n => n.toLowerCase())).size < names.length) { S.err = L().dupNames; return render(); }
     store.set('setup', s);
+    launch(s, roster);
+  }
+  // Hämta det spelet behöver (oftast redan inläst) och dela ut frågorna
+  async function launch(s, roster) {
+    if (S.busy) return;
+    const homes = roster.map(p => p.culture).filter(Boolean), want = filesFor(s.mode, homes);
+    S.err = '';
+    if (want.some(p => !Lib.ready(p))) { S.busy = true; render(); }
+    const bad = await Lib.need(want);
+    S.busy = false;
+    // Ett valt hemland som inte gick att hämta stoppar starten. Saknas något annat spelar vi med det som finns.
+    const miss = bad.filter(p => homes.includes(p.culture));
+    const stop = m => { S.screen = 'setup'; S.game = null; S.err = m; render(); };
+    if (miss.length) return stop(L().noNetLand(miss.map(p => tx(p.name)).join(', ')));
+    homes.forEach(c => { if (!landOn(landOf(c))) settings.lands[c] = true; });
     rebuild();
-    const seen = store.get('seen', []).filter(id => MAP[id]);
-    const g = Engine.newGame({ mode: s.mode, players: roster, types: settings.types, map: MAP, seen });
-    if (!g.rounds.length) { S.err = L().tooFew; return render(); }
+    const g = Engine.newGame({ mode: s.mode, players: roster, types: settings.types, map: MAP, seen: seenIds() });
+    if (!g.rounds.length) return stop(bad.length ? L().noNet : L().tooFew);
     g.team = !!s.team;
-    store.set('seen', [...new Set(seen.concat(g.used))]);
-    S.err = ''; S.game = g; S.screen = 'game'; Sfx.round();
+    g.bank = Object.fromEntries(g.used.map(id => [id, MAP[id]]));
+    store.set('seen', seenIds());
+    S.game = g; S.screen = 'game'; Sfx.round();
     render();
   }
 
   function doAnswer(correct) {
     const g = S.game;
-    Engine.answer(g, MAP, correct);
+    Engine.answer(g, bank(g), correct);
     correct ? Sfx.right() : Sfx.wrong();
     Sfx.buzz(correct ? [14, 60, 24] : [45, 35, 60]);
     g.last.quip = Math.floor(Math.random() * 1000);
     render();
   }
 
+  // Hämta ett land och visa hur det går. getting: 1 = pågår, 2 = misslyckades
+  function fetchLand(c) {
+    const p = landOf(c), G = S.getting = S.getting || {}, show = () => { if (['lands', 'setup'].includes(S.screen) && !(S.modal || '').startsWith('cult:')) render(); };
+    if (Lib.has(p) && Lib.ready(p)) return;
+    G[c] = 1; show();
+    Lib.need([p]).then(bad => {
+      if (bad.length) { G[c] = 2; if (S.screen === 'setup') S.err = L().noNetLand(tx(p.name)); } else delete G[c];
+      if (!landOn(p)) Lib.drop(p);
+      show();
+    });
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
+  }
+
   const acts = {
     go(to) { parts = []; if (S.screen === 'game' || S.trail.length) leaveHash(); S.trail = []; S.screen = to; S.err = ''; S.edit = null; S.exportText = ''; S.importOpen = false; render(); },
     // Statistikens sidor: varje steg in läggs på spåret, tillbaka går ett steg ut
     push(to, set) { S.trail.push({ screen: S.screen, tab: S.tab, who: S.who, duel: S.duel, y: scrollY }); parts = []; Object.assign(S, set); S.screen = to; render(); },
-    pop() { const x = S.trail.pop(); if (!x) return acts.go('home'); const y = x.y; delete x.y; Object.assign(S, x); render(); scrollTo(0, y); },
+    lands() { S.find = ''; S.err = ''; acts.push('lands', {}); Lib.scan().then(() => { if (S.screen === 'lands') render(); }); },
+    pop() { S.exportText = ''; const x = S.trail.pop(); if (!x) return acts.go('home'); const y = x.y; delete x.y; Object.assign(S, x); render(); scrollTo(0, y); },
     stats(tab) { acts.push('stats', { tab: tab || 'list' }); },
     tab(t) { S.tab = t; render(); },
     player(k) { acts.push('player', { who: k }); },
@@ -776,7 +868,7 @@
       if (i < 0) { if (s.names.length >= 6) return; i = s.names.push('') - 1; }
       s.names[i] = n; S.row = -1; S.err = '';
       const p = players().find(p => p.n === n);
-      if (p && p.cu && PILOT.includes(p.cu)) (s.cults = s.cults || [])[i] = p.cu;
+      if (p && landOf(p.cu)) (s.cults = s.cults || [])[i] = p.cu;
       render();
     },
     nearYes() { const x = S.near; S.setup.names = S.setup.names.map(n => Stats.key(n) === Stats.key(x.typed) ? x.hit : n); S.modal = null; startGame(); },
@@ -830,19 +922,59 @@
       if (was || S.screen === 'duel') { const x = S.trail.pop(); if (x) { delete x.y; Object.assign(S, x); } else S.screen = 'home'; }
       render(); toast(L().forgotten);
     },
-    cultOpen(arg) { S.modal = 'cult:' + arg; render(); },
-    cultPick(c) { const k = S.modal[5], i = +S.modal.slice(6); (k === 't' ? (S.setup.tcults = S.setup.tcults || []) : (S.setup.cults = S.setup.cults || []))[i] = c; S.modal = null; render(); },
+    cultOpen(arg) { S.find = ''; S.modal = 'cult:' + arg; render(); },
+    cultPick(c) { const k = S.modal[5], i = +S.modal.slice(6); (k === 't' ? (S.setup.tcults = S.setup.tcults || []) : (S.setup.cults = S.setup.cults || []))[i] = c; S.modal = null; S.err = ''; if (c && !landOn(landOf(c))) settings.lands[c] = true, saveSettings(); render(); if (c) fetchLand(c); },
     modalClose(_, b, e) { if (b.classList.contains('modal') && e.target.closest('[data-stop]')) return; S.modal = null; render(); },
     quitYes() { S.modal = null; S.game = null; store.set('game', null); S.screen = 'home'; leaveHash(); render(); },
     reload() { location.reload(); },
-    resume() { const g = store.get('game', null); if (!g) return render(); rebuild(); S.game = g; S.screen = 'game'; S.modal = null; render(); },
+    async resume() {
+      const g = store.get('game', null); if (!g) return render();
+      if (!g.bank) {
+        // Spel som startades före version 20 sparade bara frågornas id. Leta upp dem i alla paket.
+        await Lib.need(g.mode === 'clash' ? cultures() : Lib.by('bas').concat(extras));
+        const packs = Lib.packs().concat([customPack()]), all = Engine.pool(packs, Object.fromEntries(packs.map(p => [p.id, true]))), al = Engine.aliases(packs), n = g.players.length;
+        g.rounds.forEach((r, k) => {
+          r.qs = r.qs.map(id => al[id] || id);
+          // Saknas en fråga tas hela varvet bort, så att alla får lika många. Det som redan är spelat rörs inte.
+          const from = k > g.r ? 0 : k < g.r ? r.qs.length : Math.ceil((g.i + 1) / n) * n;
+          for (let i = r.qs.length - n; i >= from; i -= n) if (r.qs.slice(i, i + n).some(id => !all[id])) r.qs.splice(i, n);
+        });
+        g.rounds = g.rounds.filter((r, k) => k <= g.r || r.qs.length);
+        g.bank = Object.fromEntries(g.rounds.flatMap(r => r.qs).filter(id => all[id]).map(id => [id, all[id]]));
+      }
+      S.game = g; S.screen = 'game'; S.modal = null; render();
+    },
     again() { S.game = null; startGame(); },
     pack(id, el) {
       const next = Object.assign({}, settings.packs, { [id]: el.checked });
-      rebuild();
-      const ok = Object.keys(next).some(k => next[k] && allPacks().find(p => p.id === k && p.questions.some(Engine.valid)));
-      if (!ok) { S.err = L().needPack; return render(); }
-      settings.packs = next; S.err = ''; saveSettings(); render();
+      const n = { base: 1, custom: customPack().questions.some(Engine.valid) };
+      if (!Object.keys(next).some(k => next[k] && (k in n ? n[k] : META[k]))) { S.err = L().needPack; return render(); }
+      settings.packs = next; S.err = ''; saveSettings(); render(); warm();
+    },
+    cat(c) {
+      const next = Object.assign({}, settings.cats, { [c]: !catOn(c) });
+      if (!Lib.by('bas').some(p => next[p.cat] !== false)) return toast(L().needCat);
+      settings.cats = next; saveSettings(); render(); warm();
+    },
+    land(c, el) { settings.lands[c] = el.checked; saveSettings(); S.err = ''; if (el.checked) fetchLand(c); else { delete (S.getting || {})[c]; Lib.drop(landOf(c)).then(render); } },
+    landsAll() { cultures().forEach(p => { settings.lands[p.culture] = true; }); saveSettings(); cultures().filter(p => !Lib.has(p)).forEach(p => fetchLand(p.culture)); render(); },
+    reportsOpen() { acts.push('reports', {}); },
+    repOpen() { S.rep = { r: '', c: '' }; S.modal = 'rep'; render(); },
+    // Ändra bara knapparna, så att arket inte glider in igen
+    repWhy(k, b) { S.rep.r = k; b.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); app.querySelector('[data-act=repSave]').disabled = false; },
+    repSave() {
+      const g = S.game, q = Engine.currentQ(g, bank(g)); if (!S.rep.r) return;
+      const ans = q.type === 'order' ? q.items.map(i => sv(i.x)).join(' < ') : q.type === 'compare' ? `${sv(q.a)} (${sv(q.va)}) mot ${sv(q.b)} (${sv(q.vb)})` : `${sv(q.a)}${q.unit ? ' ' + sv(q.unit) : ''}`;
+      store.set('reports', reports().filter(r => r.id !== q.id).concat({ id: q.id, r: S.rep.r, c: S.rep.c.trim(), t: Date.now(), q: sv(q.q), a: ans }));
+      S.modal = null; S.rep = null; render(); toast(L().repSaved);
+    },
+    repUndo() { const q = Engine.currentQ(S.game, bank(S.game)); store.set('reports', reports().filter(r => r.id !== q.id)); render(); toast(L().repGone); },
+    repDel(i) { const l = reports(); l.splice(+i, 1); store.set('reports', l); S.exportText = ''; render(); toast(L().repGone); },
+    repCopy() {
+      const txt = `Nightcap ${window.NC_VERSION}, ${L().reports}\n\n` + reports().map(r => `${r.id}\n${r.q}\n= ${r.a}\n${I18N.sv.why[r.r]}${r.c ? ': ' + r.c : ''}`).join('\n\n');
+      S.exportText = txt; render();
+      const box = document.getElementById('exportBox'); if (box) { box.focus(); box.select(); }
+      try { navigator.clipboard.writeText(txt).then(() => toast(L().repCopied), () => {}); } catch (e) {}
     },
     theme(id) { settings.theme = id; saveSettings(); render(); },
     qtype(t, el) {
@@ -929,6 +1061,13 @@
     if (k === 'cult') { (S.setup.cults = S.setup.cults || [])[+el.dataset.i] = el.value; render(); }
     if (k === 'tcult') { (S.setup.tcults = S.setup.tcults || [])[+el.dataset.i] = el.value; render(); }
     if (k === 'edit') S.edit[el.dataset.k] = el.value;
+    if (k === 'rep') S.rep.c = el.value;
+    if (k === 'find') {
+      S.find = el.value;
+      // Byt bara listan, så att tangentbordet stannar kvar
+      const a = document.getElementById('landList'); if (a && !S.modal) a.innerHTML = landList();
+      const b = document.getElementById('cultList'); if (b) { const t = document.createElement('div'); t.innerHTML = cultSheet(); b.innerHTML = t.querySelector('#cultList').innerHTML; }
+    }
   });
   app.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.dataset.inp === 'ren') { e.preventDefault(); acts.renameDo(); }
@@ -942,8 +1081,9 @@
   function boot(d) {
     migrate();
     if (d && d.S && d.S.screen) S = Object.assign(S, d.S);
-    rebuild();
+    S.busy = false; S.getting = null;
     render();
+    Lib.scan().then(warm);
   }
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
