@@ -45,10 +45,11 @@ const blad=(x,x0,y0,L,H,typ)=>{const n=15,sp=t=>[x0+L*t,y0-H*(.40-.98*t+.38*t*t)
  return[0,.12,.25,.38,.5,.62,.75,.88,1].map(sp)};
 const PER=84;                                           // ett varv i kanten: ett vitt och ett mörkt blad
 const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12);x.fillStyle='#0b0d0e';x.fillRect(0,0,PER,T);
- for(const[typ,o]of[['mork',PER/2],['vit',0]])for(let q=-2;q<3;q++){const s=blad(x,q*PER+o-5,15.2,58,21,typ);m.strokeStyle='#fff';m.lineWidth=.95;mjuk(m,s,0);m.stroke()}
+ // båda bladen är hela inom varvet, så att inget klipps av i hörnen
+ for(const[typ,o,l]of[['mork',41,37],['vit',2,45]]){const s=blad(x,o,15.2,l,19,typ);m.strokeStyle='#fff';m.lineWidth=.95;mjuk(m,s,0);m.stroke()}
  return[x,m]};
 // hörnen: pohutukawa, det röda julträdets blomma, som en krans av ståndare
-const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=3;x.fillStyle='#0b0d0e';x.fillRect(0,0,T,T);
+const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=3;x.fillStyle='#0b0d0e';x.fillRect(0,0,T,T);x.translate(c,c);x.scale(.84,.84);x.translate(-c+.3,-c+.3);
  for(const[n,r0,r1,f]of[[30,10.5,13,'#7d1019'],[30,8,11.6,'#c4202c'],[18,5,8.4,'#ef5a4e']])for(let i=0;i<n;i++){const t=(i+G()*.22)*TAU/n+(r1===8.4?.1:0),r=r0+R()*(r1-r0),b=t+G()*.10,p=[c+r*Math.cos(b),c+r*Math.sin(b)];linje(x,[[c+1.4*Math.cos(t),c+1.4*Math.sin(t)],[c+r*.5*Math.cos((t+b)/2),c+r*.5*Math.sin((t+b)/2)],p],.85,.7,f);x.fillStyle='#f3c659';x.beginPath();x.arc(p[0],p[1],0.62,0,TAU);x.fill()}
  x.fillStyle='#5d7a35';x.beginPath();x.arc(c,c,2,0,TAU);x.fill();x.fillStyle='#b9cf6e';x.beginPath();x.arc(c-.3,c-.4,1,0,TAU);x.fill();return[x,m]};
 // kropp = det som rör sig, ben = det som står still, kant = ett varv av mönstret, horn = hörnrutan.
