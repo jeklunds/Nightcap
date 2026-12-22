@@ -7,6 +7,8 @@ Varje land i Culture Clash får en egen plakett som frågan står i. Alla ritas 
 - **Rektangel för alla länder**, med lätt rundade hörn. Frågan står inuti. Inga runda underlägg. (Joel, 22 december 2026)
 - **Ritat, inte fotorealistiskt.** Det ska vara en snygg teckning som inte försöker se ut som ett riktigt djur eller föremål, men med textur och liv. Aldrig platta helfärgade former. (Joel, 22 december 2026)
 - **Handmålad emalj är stilen för alla länder.** Målade penseldrag i dämpade färger, inom en tråd av mässing. Rörelsen är mjuk och en glans drar förbi. (Joel valde den framför ett tryck med bläck på papp, 22 december 2026. Trycket finns kvar i commit `d8ba524`.)
+- **Mönstret i kanten får aldrig klippas av**, varken i hörnen, vid namnskylten eller där det upprepas. Hörnen har samma botten som kanten, utan rutor eller stag, och ett eget litet ornament som mönstret slutar före. (Joel, 23 december 2026)
+- **Landets flaggfärger är temat**, symbolen får behålla sin egen färg.
 - Länderna skiljer sig i motiv, färger, kantmönster och hörn, inte i teknik.
 
 ## Stegen
@@ -64,13 +66,14 @@ En landsfil lämnar ifrån sig `LAND`:
 |---|---|
 | `kropp()` | det som rör sig |
 | `ben()` | det som står still. Ritas i samma ruta som kroppen, så att de passar ihop. |
-| `kant()` | **ett varv** av kantmönstret, 84 × 30, och en mask för var mässingstråden går. Höger och vänster kant måste gå ihop. |
-| `horn()` | hörnrutan, 30 × 30 |
+| `kant()` | **ett varv** av kantmönstret, 84 × 30, och en mask för var mässingstråden går. Hela motivet ska rymmas inom varvet med ett par ritmått luft i båda ändar, inget får sticka ut. |
+| `horn()` | hörnets ornament, 30 × 30, med **samma bottenfärg som kanten** och minst 3 ritmått luft runt om |
 | `falt` | fältets färg bakom frågan. Mörk, så att ljus text syns. |
 
 Så blir det en plakett:
 
 - **Ramen är en enda liten bild** med fyra hörn och ett varv av mönstret på varje sida. Appen upprepar den med `border-image`, så plaketten blir så hög som frågan behöver.
+- **Bredvid namnskylten** ligger hela varv ur `kant.webp`, så mönstret slutar rent även där, hur långt namnet än är.
 - **Namnet är vanlig text**, inte en bild. Svenska och engelska fungerar utan extra filer.
 - **Rörelsen är två bilder**: kroppen vrids kring en led ovanpå benen. Leden anges i procent av bilden. Ingen rörelse om telefonen är inställd på minskad rörelse.
 - **Långa frågor** (över 85 tecken, ungefär 20 av 702) får textstorlek 22 i stället för 25 och en mindre figur. Då ryms alla fyra svaren på 360 × 740.
@@ -81,7 +84,7 @@ Tre värden hör till landet i sidan: **leden** som figuren vrids kring, **skylt
 
 - **Fjädrar och päls:** `fro` och `riktare` i `verkstad.js`, används i `nz.js`.
 - **Målad träyta:** samma sak med långa, breda drag och svag kontur, `maladyta` i `se.js`.
-- **Kurbitsblad:** `kblad` i `se.js`, runt i ytteränden och smalt in mot blomman. **Blommor:** `ros` i `se.js`.
+- **Kurbitsblad:** `kblad` i `se.js`, runt i ytteränden och smalt in mot blomman. **Blommor:** `ros` i `se.js`. **Rad av runda blommor:** `slinga` i `se.js`.
 
 ### Fjädrar och päls
 
@@ -96,10 +99,13 @@ Motiv
 Teckning
 - [ ] Ser det ut som något någon har ritat, och inte som ett foto eller en 3D-modell?
 - [ ] Har linjerna olika tjocklek, och har varje yta variation?
+- [ ] Är ögat enkelt? En målad träfigur har en liten mörk oval, aldrig vitöga och pupill. Riktiga djur, som kiwin, får ett mörkt öga med en ljuspunkt.
 - [ ] Syns figuren tydligt mot fältet?
 - [ ] Drar det åt souvenirpin? Då är färgerna för klara eller konturen för jämn.
 
 Plakett
+- [ ] Alla motiv i kanten är hela: i alla fyra hörn, på båda sidor om namnskylten och i kort, vanlig och lång fråga.
+- [ ] Hörnen har samma botten som kanten, ingen hård färgväxling.
 - [ ] Inga skarvar eller hack där mönstret upprepas. Titta på den inre linjen också.
 - [ ] Figuren rör varken frågan, namnet eller kategorin, inte heller mitt i rörelsen.
 - [ ] Kort, vanlig och lång fråga ser bra ut, och svaren ryms på 360 × 740.
@@ -114,10 +120,11 @@ Plakett
 | Japan blev fyrkantigt och Nya Zeeland runt | Guiden lät varje land välja form | Alltid rektangel |
 | Ett motiv fick göras om | Kean valdes utan att fråga | Motivkort och ja från Joel först |
 | Fjädrarna liknade kottefjäll | Korta, breda penseldrag med hård kontur | Långa och smala drag, svag kontur |
-| Tvärstagen i ramen upprepades | De låg i den del som upprepas | Allt som bara ska synas i hörnen måste ligga i hörnrutan, 30 px |
 | Små hack i den inre linjen | Linjens rundade hörn nådde in i den del som upprepas | Hörnradien måste rymmas i hörnrutan |
-| Glapp mellan mönstret och tvärstaget | Hörnets färg syntes i springan. Det märktes först när kanten blev ljus. | `press.py` drar mönstret in under staget |
-| Skarvar i den gula kanten | Penselstråken i materialet upprepades inte | `press.py` gör stråken lika i varje varv |
+| Hörnen såg konstiga ut, och en ormbunke skars av | Hörnen var egna rutor med annan färg, och mönstret löpte ut över varvets kant | Samma botten runt om, hela motiv i varje varv |
+| Hästens öga såg obehagligt ut | Vitöga, pupill och ögonlock på en träleksak | En liten mörk oval |
+| Hästens målning kändes påhittad | Jag ritade fri kurbits i stället för de delar folk känner igen | Titta efter vilka delar som alltid finns: vita tömmar, randig man, bröstslinga, halv blomma på ryggen |
+| Skarvar i den gula kanten | Penselstråken i materialet upprepades inte | `press.py` tonar ut stråken mot varje skarv |
 | Kurbitsbladen såg ut som taggar | Penseldrag med spetsen utåt | Rund ände utåt |
 | Gräset blev som små korvar i mässing | Varje strå fick en egen tråd | Smala saker ritas ihop till en form, och inget är smalare än 4 ritmått |
 | Örat slog i frågan när hästen gungade | Luften under frågan räknades efter kiwin | Luften räknas efter figurens höjd |
@@ -127,8 +134,8 @@ Plakett
 
 | Land | Färger | Kant | Hörn | Symbol | Rör sig | Storlek | Läget |
 |---|---|---|---|---|---|---|---|
-| Nya Zeeland | svart, varmbrunt, rött | vit och mörk ormbunke | pohutukawa | kiwi | kiwin pickar | 109 kB | stilen godkänd, inte i appen än |
-| Sverige | djupblått, gult, rött | kurbits på gult | kanelbulle | dalahäst | hästen gungar | 93 kB | Joel tittar |
+| Nya Zeeland | svart, varmbrunt, rött | vit och mörk ormbunke | pohutukawa | kiwi | kiwin pickar | 104 kB | stilen godkänd, inte i appen än |
+| Sverige | djupblått, gult, rött | kurbits på gult | kanelbulle | dalahäst | hästen gungar | 92 kB | röd häst vald, Joel tittar på rättningen |
 | Japan | svart, rött, guld | asanoha | inte bestämt | papperslykta | ljuset i lyktan | | ska ritas om i emalj |
 
 **Vad Japan lärde oss:** motivet fungerar, men 3D var fel väg. Hopsatta delar från en bildgenerator passar inte ihop i ljus och skala.
