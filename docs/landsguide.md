@@ -1,134 +1,135 @@
-# Landsguide: så gör vi ett lands underlägg
+# Landsguide: så gör vi ett lands plakett
 
-Varje land i Culture Clash får ett eget underlägg. Alla byggs i samma verkstad (`tools/landstema/`) så att de får samma trä, mässing och ljus. Den här guiden är praxis för varje land. **Sista steget är alltid att skriva in vad landet lärde oss**, så att nästa går lättare.
+Varje land i Culture Clash får en egen plakett som frågan står i. Alla ritas med samma verktyg (`tools/landstema/`) så att de hör ihop. Den här guiden är praxis för varje land. **Sista steget är alltid att skriva in vad landet lärde oss**, så att nästa går lättare.
+
+## Bestämt
+
+- **Rektangel för alla länder**, med lätt rundade hörn. Frågan står inuti. Inga runda underlägg. (Joel, 22 december 2026)
+- **Ritat, inte fotorealistiskt.** Det ska vara en snygg teckning som inte försöker se ut som ett riktigt djur eller föremål, men med textur och liv. Aldrig platta helfärgade former. (Joel, 22 december 2026)
+- **En och samma ritstil för alla länder.** Länderna skiljer sig i motiv, färger och kantmönster, inte i teknik.
+
+**Väntar på Joel: vilken av de två stilarna.** Båda finns ritade för Nya Zeeland.
+
+| | A: Handmålad emalj | B: Tryck på papp |
+|---|---|---|
+| Material | emaljfärg med penselstråk inom en tråd av mässing | svart bläck, papper och en färg till, med ojämnt tryck |
+| Färger | fria, dämpade | tre: svart, papper och landets färg |
+| Rörelse | mjuk, plus en glans som drar förbi | i steg, som tecknad film |
+| Storlek, Nya Zeeland | 109 kB | 146 kB |
+| Risk | kan likna en souvenirpin | länderna kan bli lika varandra, så landets färg måste väljas väl |
+
+När stilen är vald: ta bort den andra ur tabellen, `verkstad.js`, `press.py` och landsfilerna.
 
 ## Stegen
 
 | Steg | Vad | Vem |
 |---|---|---|
 | 1. Motivkort | Fyll i kortet nedan. Fem rader. | Claude |
-| 2. Ja till kortet | Ett kort meddelande till Joel, innan något byggs | Joel |
-| 3. Foton | Titta på 3–5 riktiga foton av symbolen. De är bara till för att se efter hur den ser ut, inget kopieras. | Claude |
-| 4. Landsfil | Kopiera `lander/nz.py` (rund, djur) eller `lander/jp.py` (fyrkant, föremål) | Claude |
-| 5. Provbild | `python rendera.py <kod> prov` tills det ser rätt ut, plus en närbild på det svåraste | Claude |
-| 6. Kontrollista | Gå igenom den nedan mot provbilden | Claude |
-| 7. Full storlek | `python rendera.py <kod>` | Datorn |
-| 8. Förhandsvisning | Egen sida med landet bredvid ett tidigare land | Joel säger ja eller nej |
-| 9. Lärdomar | Uppdatera loggen och tabellen "Det här har gått snett" | Claude |
+| 2. Ja till kortet | Ett kort meddelande till Joel, innan något ritas | Joel |
+| 3. Foton | Titta på 3–5 riktiga foton av symbolen för att få hållning och proportioner rätt. Inget kopieras. | Claude |
+| 4. Landsfil | Kopiera `lander/nz.js` till `lander/<kod>.js` och rita om | Claude |
+| 5. Rita och tryck | `node rita.js <kod>` och `python3 press.py <kod>`, titta, rätta, igen. Några sekunder respektive en kvart minut. | Claude |
+| 6. Kontrollista | Gå igenom den nedan i `visa.html` | Claude |
+| 7. Förhandsvisning | Egen sida med hela frågeskärmen, bredvid ett tidigare land | Joel säger ja eller nej |
+| 8. Lärdomar | Uppdatera loggen och tabellen "Det här har gått snett" | Claude |
 
-Inget läggs in i appen före steg 8.
+Inget läggs in i appen före steg 7.
 
 ### Motivkort
 
 ```
 Land:            Nya Zeeland
 Känns igen på:   kiwi, vit ormbunke på svart
-Form och botten: rund, svart läder med vit söm
-Kantmönster:     ormbunksblad, vartannat vitt och vartannat svart
+Färger:          svart, papper, rost
+Kantmönster:     ormbunksblad, vartannat vitt och vartannat mörkt
+Hörn:            pohutukawa, det röda julträdets blomma
 Rör sig vid rätt svar: kiwin pickar
 Undvik:          maoriska mönster, idrottslagens märken
 ```
 
 ## Motivregler
 
-- **Välj det folk känner igen direkt.** En smart omväg som måste förklaras är fel val. Kean byttes mot en kiwi av just det skälet.
+- **Välj det folk känner igen direkt.** En smart omväg som måste förklaras är fel val. En kea byttes mot en kiwi av just det skälet.
 - **Inga heliga eller ärvda mönster som dekor**: maoriska kōwhaiwhai och koru, samiska kolt- och trummönster, aboriginsk prickmålning, religiösa symboler.
 - **Inga skyddade märken**: lagloggor, företag, figurer. Man får låna en färgkänsla, som svart och vitt, men motivet ska vara egenritat. Ett ensamt vitt ormbunksblad på svart ligger för nära rugbylandslagets märke, därför är bladen en krans.
+- **Se upp med röda stjärnor.** De läses som sovjetiska. Nya Zeelands flaggstjärnor byttes mot blommor i hörnen.
 - Skämta gärna med land, mat och djur, aldrig med folk.
-- Två länder får inte ha samma kombination av form, botten och kantmönster. Se loggen längst ned.
+- Två länder får inte ha samma kombination av färg och kantmönster. Se loggen längst ned.
 
-## Verkstaden
+## Verktyget
 
 ```
 tools/landstema/
-  underlagg.py     form, material, ram, bokstäver, flaggram, ljus. Lika för alla länder.
-  djur.py          kropp av en silhuett, päls och fjädrar
-  scen.py          en bild (provbild, närbild, ett lager)
-  rendera.py       alla lager för ett land, packade till webp
-  lander/<kod>.py  det som är eget för landet
+  verkstad.js      penseldrag, linjer med varierande tjocklek, fjädrar. Lika för alla länder.
+  lander/<kod>.js  landets teckning
+  rita.js          ritar teckningen till arbete/<kod>/*.png
+  press.py         ger teckningen material: emalj och mässing (A) eller bläck och papper (B)
+  visa.html        visar plaketten med kort, vanlig och lång fråga
 ```
 
-Installera en gång: `pip install bpy scipy numpy pillow` (Python 3.13). `bpy` är 3D-programmet Blender som Python-paket. Inget grafikkort behövs.
+Kräver Node med Playwright, och Python med `numpy scipy pillow`. Inget grafikkort behövs.
 
-En landsfil innehåller:
+En landsfil lämnar ifrån sig `LAND` med fyra delar:
 
-| Namn | Vad |
+| Del | Vad |
 |---|---|
-| `NAMN` | svenskt och engelskt namn |
-| `FORM` | `fyrkant` eller `rund` |
-| `MATERIAL` | landets egna material |
-| `kant()` | mönstret mellan mässingsringarna |
-| `symbol()` | botten och symbolen, utom det som ska röra sig |
-| `rorlig()` | valfri: det som ska röra sig, blir en egen bild med egen skugga |
-| `skylt(i)` | namnet på språk i |
-| `flagga()` | flaggan i emalj |
-| `ljus(sida)` | valfri: extra ljus, som lampan i Japans lykta |
+| `kropp(stil)` | det som rör sig |
+| `ben(stil)` | det som står still. Ritas i samma ruta som kroppen, så att de passar ihop. |
+| `kant(stil)` | **ett varv** av kantmönstret, 84 × 30, och en mask för var mässingstråden går. Höger och vänster kant måste gå ihop. |
+| `horn(stil)` | hörnrutan, 30 × 30 |
 
-Alla mått är ritmått: underlägget är 400 × 400, y pekar nedåt.
+Så blir det en plakett:
 
-### Delar som redan finns
+- **Ramen är en enda liten bild** med fyra hörn och ett varv av mönstret på varje sida. Appen upprepar den med `border-image`, så plaketten blir så hög som frågan behöver.
+- **Namnet är vanlig text**, inte en bild. Svenska och engelska fungerar utan extra filer.
+- **Rörelsen är två bilder**: kroppen vrids kring en led ovanpå benen. Leden anges i procent av bilden. Ingen rörelse om telefonen är inställd på minskad rörelse.
+- **Långa frågor** (över 85 tecken, ungefär 20 av 702) får textstorlek 22 i stället för 25 och en mindre figur. Då ryms alla fyra svaren på 360 × 740.
 
-- **Bottnar:** svart lack med guldstänk (jp), läder med söm (nz).
-- **Kanter:** glasbitar mellan mässingstråd längs ett rutmönster (jp), blad i relief längs en krans (nz).
-- **Material:** mässing, emalj i valfri färg, pärlemor, trä, papper som lyser, läder, sten, horn, silver, mossa.
-- **Djur med päls:** rita silhuetten som 15–25 punkter och en tabell med riktning, längd, bredd och färg på håret. `Yta.puff` blåser upp kroppen, `Pals.tack` lägger på hårtofsarna.
-- **Fåglar med vanliga fjädrar:** samma sak med `Fjadrar.tack`. Provbygget `lander/_kea.py` visar hur. Det är ett prov, fjädrarna där behöver bli tätare innan de används på riktigt.
-- **Smala delar** (näbb, ben, klor, svans): `rorda` med tjocklek per punkt.
+### Fjädrar och päls
+
+Rita silhuetten som 15–25 punkter och en tabell med riktning, längd och bredd på ett tjugotal ställen (`RIKT` i `nz.js`). `fro` sprider ut stråna jämnt och `riktare` väger ihop riktningen däremellan.
 
 ## Kontrollista
 
 Motiv
-- [ ] Går det att se vilket land det är utan att läsa namnet, även i 84 pixlars bredd?
-- [ ] Liknar det inget märke och inget heligt mönster?
+- [ ] Går det att se vilket land det är utan att läsa namnet?
+- [ ] Liknar det inget märke, ingen flagga från ett annat land och inget heligt mönster?
 
-Form och yta
-- [ ] Mönstret går jämnt upp runt hela kanten. Räkna fram antalet upprepningar ur kantens längd, gissa inte.
-- [ ] Ingen yta är helt enfärgad. Allt har slitage, ådring eller variation mellan bitarna.
-- [ ] Symbolen syns mot botten i båda ljuslägena. Mörkt djur på mörk botten behöver kantljus.
-- [ ] Inga trappiga kanter i närbild.
-- [ ] Där två material möts (näbb och päls, ben och kropp) täcker det ena det andra.
-- [ ] Symbolen rör inte namnet eller flaggan, varken på svenska eller engelska.
+Teckning
+- [ ] Ser det ut som något någon har ritat, och inte som ett foto eller en 3D-modell?
+- [ ] Har linjerna olika tjocklek, och har varje yta variation?
+- [ ] Syns figuren tydligt mot det svarta fältet?
 
-Ljus
-- [ ] Huvudljuset kommer nedifrån, från vänster eller höger. Använd `ljus()` i `underlagg.py`, ändra det inte per land.
-
-Bilderna
-- [ ] Ingen mörk ruta syns runt underlägget på bordet.
-- [ ] Ingen skarv syns runt namnet eller den rörliga delen.
-- [ ] Storleken per land är rimlig, se loggen. Med många länder ska appen bara hämta de länder som spelas.
+Plakett
+- [ ] Inga skarvar eller hack där mönstret upprepas. Titta på den inre linjen också.
+- [ ] Figuren rör varken frågan, namnet eller kategorin.
+- [ ] Kort, vanlig och lång fråga ser bra ut, och svaren ryms på 360 × 740.
+- [ ] Storleken per land är högst ungefär 150 kB.
 
 ## Det här har gått snett
 
 | Vad | Varför | Gör så här |
 |---|---|---|
-| Första testet såg platt ut | Tecknade former med färdig relief ovanpå | Bygg riktiga 3D-delar med riktigt ljus |
-| Keabygget fick göras om | Motivet valdes utan att fråga | Motivkort och ja från Joel först |
-| Gemini-mönster var inte sömlösa | Bildgeneratorer lovar mer än de håller | Rita mönstret i kod |
-| Gemini-delar hade ljus från fel håll och olika skala | Varje bild har sitt eget ljus | Använd bara Gemini till en symbol som inte går i kod, och be om ljus nedifrån vänster |
-| Mörk ruta runt underlägget | Skuggan klipptes vid bildkanten, och svart i ljuslagret är inte genomskinligt | `rendera.py` tonar ut kanten och gör svart genomskinligt |
-| Fjädrarna blev kolsvarta | Ytorna var vända åt fel håll | Rättat i `Fjadrar`. Kolsvart yta betyder nästan alltid vänd yta. |
-| Trappiga kanter på näbben | Den gjordes ur ett rutnät | Smala delar görs som rör, `natmesh` får silhuetten som `kant` |
-| Näbben såg påklistrad ut | Den slutade ovanpå pälsen | Låt fästet börja inne i kroppen och lägg korta fjädrar över |
-| Kiwin blev orange | Stearinljuset är varmt och drar allt åt rött | Välj gråare och mörkare färger än på fotot |
-| Bokstäver i båge spretade | Avståndet räknades på fel mått | `namn(..., R=)` mäter nu mot den riktiga texten |
-| Svart prick mitt i flaggan | Två ytor låg på exakt samma höjd | Skilj dem åt med 0,0003 i höjd |
-| Namnet låg fast i bilden | Appen har två språk | Namnet är en egen liten bild per språk |
-
-## När Gemini är rätt val
-
-Kod är förstahandsvalet, även för djur. Ta en Gemini-bild bara om två provbilder i rad fortfarande ser fel ut, till exempel för ett ansikte. Be då om en enda symbol på jämn grön botten, ljus nedifrån vänster, inga skuggor på botten, minst 1000 pixlar hög.
+| Första testet såg platt ut | Helfärgade former med färdig relief ovanpå | Rita stråna och linjerna, och låt `press.py` lägga på materialet |
+| 3D-försöket såg ut som ett foto | Jag byggde riktiga 3D-djur med riktigt ljus | Passar inte ett frågespel. Rita. |
+| Japan blev fyrkantigt och Nya Zeeland runt | Guiden lät varje land välja form | Alltid rektangel |
+| Ett motiv fick göras om | Kean valdes utan att fråga | Motivkort och ja från Joel först |
+| Fjädrarna liknade kottefjäll | Korta, breda penseldrag med hård kontur | Långa och smala drag, svag kontur |
+| Bläcket såg darrigt ut | För stor förskjutning i trycket | Håll den låg, teckningen ska styra |
+| Vita prickar samlades på kiwin | För många hål i trycket | Bara enstaka hål |
+| Tvärstagen i ramen upprepades | De låg i den del som upprepas | Allt som bara ska synas i hörnen måste ligga i hörnrutan, 30 px |
+| Små hack i den inre linjen | Linjens rundade hörn nådde in i den del som upprepas | Hörnradien måste rymmas i hörnrutan |
+| Lång fråga gjorde skärmen för hög | Samma textstorlek för alla | Klassen för långa frågor, se ovan |
 
 ## Logg
 
-| Land | Form | Botten | Kant | Symbol | Rör sig | Rendering | Storlek | Läget |
-|---|---|---|---|---|---|---|---|---|
-| Japan | fyrkant | svart lack, guldstänk | asanoha i röd emalj | papperslykta | ljuset i lyktan | knappt 3 min per bild | 419 kB | väntar på plats i appen |
-| Nya Zeeland | rund | svart läder, vit söm | vita och svarta ormbunksblad | kiwi | kiwin pickar | 11 min | 694 kB med båda språken | förhandsvisning |
+| Land | Färger | Kant | Hörn | Symbol | Rör sig | Storlek | Läget |
+|---|---|---|---|---|---|---|---|
+| Nya Zeeland | svart, papper, rost | vit och mörk ormbunke | pohutukawa | kiwi | kiwin pickar | A 109 kB, B 146 kB | Joel väljer stil |
+| Japan | svart, rött, guld | asanoha | inte bestämt | papperslykta | ljuset i lyktan | | ska ritas om i vald stil |
 
-Renderingen är mätt på fyra processorkärnor utan grafikkort. Nya Zeelands bilder går att krympa till ungefär 520 kB med kvalitet 70, eller 370 kB vid 800 pixlar, om appen behöver det (räknat med ett språk).
+**Vad Japan lärde oss:** motivet fungerar, men 3D var fel väg. Hopsatta delar från en bildgenerator passar inte ihop i ljus och skala.
 
-**Vad Japan lärde oss:** bygg i 3D med riktigt ljus, aldrig tecknade former. Kod ger jämnare resultat än hopsatta Gemini-bitar.
+**Vad Nya Zeeland lärde oss:** fråga om motivet först. Stil och form måste vara bestämda för alla länder innan nästa land börjar. En ritad plakett väger ungefär en sjättedel av 3D-versionen (694 kB) och går att rita om på en halv minut i stället för elva.
 
-**Vad Nya Zeeland lärde oss:** fråga om motivet först. Djur går att bygga i kod. Det som rör sig och namnet ska vara egna bilder från början.
-
-**Kvar att rätta i Japan:** tre guldflagor uppe till höger ligger på rad och ser ut som tre punkter. I förhandsvisningen är de bortretuscherade för hand, i mallen är de kvar.
+3D-verkstaden finns kvar i historiken, commit `c738045`.
