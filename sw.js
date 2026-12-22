@@ -26,6 +26,7 @@ const FILES=[
  "packs/culture-il.js",
  "packs/culture-ny.js",
  "engine.js",
+ "stats.js",
  "sfx.js",
  "app.js",
  "img/cat-film.webp",

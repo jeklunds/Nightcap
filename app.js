@@ -21,7 +21,8 @@
 
   let S = {
     screen: 'home', game: null, modal: null, edit: null, importOpen: false, err: '',
-    setup: store.get('setup', { mode: 'evening', team: false, names: ['', ''], teams: ['', ''] })
+    setup: store.get('setup', { mode: 'evening', team: false, names: ['', ''], teams: ['', ''] }),
+    near: null, nearOk: [], ren: null, row: -1, tab: 'list', only: false, grp: null, who: null, duel: null, trail: []
   };
 
   const L = () => I18N[settings.lang];
@@ -110,6 +111,7 @@
   };
   const muteBtn = () => `<button class="ring mute" data-act="sound" aria-label="${settings.sound ? L().soundOff : L().soundOn}" aria-pressed="${!settings.sound}">${SPK(settings.sound)}</button>`;
   const backBtn = (to = 'home') => `<button class="ring" data-act="go" data-arg="${to}" aria-label="${L().back}">${ICO.back}</button>`;
+  const popBtn = () => `<button class="ring" data-act="pop" aria-label="${L().back}">${ICO.back}</button>`;
   const menuBtn = () => `<button class="ring" data-act="menu" aria-label="${L().menu}">${ICO.more}</button>`;
   const diff = d => `<span class="diff" aria-label="${d} ${L().points}">${[1, 2, 3].map(k => `<b class="${k <= d ? 'on' : ''}"></b>`).join('')}<span>${d} ${d === 1 ? L().pt : L().pts}</span></span>`;
   const GLYPH = { classic: '?', order: '1 2 3', number: '#', compare: 'vs', mixed: '%' };
@@ -119,7 +121,6 @@
   const badge = () => `<span class="badge"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2c.9 5.800 4.200 9.100 10 10-5.800.9-9.100 4.200-10 10-.9-5.800-4.200-9.100-10-10 5.800-.9 9.100-4.200 10-10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
   // Landsmedaljong: img/med-<kod>.webp, annars img/land-<kod>.webp, annars flaggan
   const cultIcon = (c, cls) => { const fb = `<span class="${cls} fb">${flag(c)}</span>`; return `<img class="${cls}" src="img/med-${c}.webp" alt="" onerror="if(!this.dataset.l){this.dataset.l=1;this.classList.add('line');this.src='img/land-${c}.webp'}else{this.outerHTML=this.dataset.fb}" data-fb="${esc(fb)}">`; };
-  const crown = `<svg class="crown" viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 L2 10 L18 22 L32 2 L46 22 L62 10 L60 40 Z" stroke-linejoin="round"/><circle cx="32" cy="28" r="4"/></svg>`;
   const cultName = c => { const p = c && cultures().find(x => x.culture === c); return p ? tx(p.name) : ''; };
 
   // Namn ovanför pallsteg: stora, men krymper lite om ett enda långt ord inte får plats
@@ -147,8 +148,9 @@
         ${saved ? `<button class="mrow go" data-act="resume"><span class="tx"><b>${L().resume}</b><small>${esc(saved.players.map(p => p.name + ' ' + p.score).join(', '))}</small></span>${ICO.redo}</button>` : ''}
         <button class="mrow" data-act="setup" data-arg="quick"><span class="tx"><b>${L().quick}</b><small>${L().quickSub}</small></span>${ICO.chev}</button>
         ${cultures().length ? `<button class="mrow" data-act="setup" data-arg="clash"><span class="tx"><b>${L().clash}</b><small>${L().clashSub}</small></span>${ICO.chev}</button>` : ''}
+        <button class="mrow" data-act="stats"><span class="tx"><b>${L().stats}</b><small>${esc(statsTeaser())}</small></span>${ICO.chev}</button>
       </div>
-      <div class="links"><button data-act="go" data-arg="stats">${L().stats}</button><button data-act="go" data-arg="custom">${L().custom}</button><button data-act="go" data-arg="settings">${L().settings}</button></div>
+      <div class="links"><button data-act="go" data-arg="custom">${L().custom}</button><button data-act="go" data-arg="settings">${L().settings}</button></div>
       <p class="ver">${L().version} ${window.NC_VERSION || '?'}</p>
     </nav>`;
   };
@@ -170,11 +172,30 @@
     <div class="seg" role="group"><button data-act="team" data-arg="0" class="${s.team ? '' : 'on'}" aria-pressed="${!s.team}">${L().players}</button><button data-act="team" data-arg="1" class="${s.team ? 'on' : ''}" aria-pressed="${!!s.team}">${L().teams}</button></div>
     <div class="plist">${list}
       ${!s.team && s.names.length < 6 ? `<button class="addrow" data-act="addPlayer">+ ${L().addPlayer}</button>` : ''}
+      ${s.team ? '' : `<div id="saved">${savedChips()}</div>`}
       <p class="hint">${clash ? L().clashHint : s.team ? '' : L().soloHint}</p>
     </div>
     <p class="err" role="alert">${esc(S.err)}</p>
     <button class="btn" data-act="start" style="margin-top:auto">${L().start}</button>`;
   };
+
+  // ----- Sparade spelare: { n: namn, t: spelade senast, cu: hemland, off: föreslå inte } -----
+  const players = () => store.get('players', []);
+  const suggest = () => players().filter(p => !p.off).sort((a, b) => b.t - a.t).map(p => p.n);
+  function savePlayer(n, patch) {
+    const l = players(), k = Stats.key(n), i = l.findIndex(p => Stats.key(p.n) === k);
+    if (i >= 0) l[i] = Object.assign(l[i], { n: Stats.clean(n) }, patch); else l.push(Object.assign({ n: Stats.clean(n), t: 0 }, patch));
+    store.set('players', l);
+  }
+  // Raden man skriver i just nu, om namnet inte är färdigt. Då visas bara namn som börjar likadant.
+  const typing = () => { const n = S.setup.names[S.row]; const k = Stats.key(n); return k && !players().some(p => Stats.key(p.n) === k) ? k : ''; };
+  function savedChips() {
+    const used = S.setup.names.map(Stats.key), t = typing();
+    const free = S.setup.names.length < 6 || t || used.some(k => !k);
+    let l = free ? suggest().filter(n => !used.includes(Stats.key(n))) : [];
+    if (t) { const m = l.filter(n => Stats.key(n).startsWith(t)); if (m.length) l = m; else if (used.every(Boolean) && used.length >= 6) l = []; }
+    return l.length ? `<p class="chl">${L().savedPl}</p><div class="chips">${l.slice(0, 12).map(n => `<button type="button" class="chip" data-act="usePlayer" data-arg="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
+  }
 
   screens.settings = () => {
     const counts = {};
@@ -318,6 +339,7 @@
   const awardN = (p, k) => k.startsWith('cult:') ? ((p.st.byCult || {})[k.slice(5)] || 0) : k === 'streak' ? p.st.best : k === 'hard' ? p.st.hard : k === 'oops' ? p.st.wrong : p.st.byType[k];
   phases.final = g => {
     const st = Engine.standings(g);
+    recordGame(g);
     if (!g.awards) g.awards = Engine.awards(g, titles());
     const aw = g.awards;
     const tie = st.length > 1 && st[0].score === st[1].score;
@@ -332,6 +354,7 @@
       <h2>${st.length === 1 ? pts(st[0].score) : esc(st[0].name)}</h2><p class="ttl2">${esc(aw.titles[st[0].idx])}</p></div>
       ${pall}
       <div class="plist fin">${st.map((p, k) => `<div class="pr" style="animation-delay:${1.5 + k * .08}s"><b class="rk">${rank(p)}</b><span class="who"><span class="n">${esc(p.name)}</span><small>${esc(aw.titles[p.idx])}</small></span><span class="pp">${pts(p.score)}</span></div>`).join('')}</div>
+      ${tonight(g)}
       ${aw.list.length ? `<p class="sect">${L().awards}</p><div class="titlelist">${aw.list.map((a, k) => { const p = g.players[a.who]; const cult = a.key.startsWith('cult:') ? a.key.slice(5) : null; return `<div class="tl" style="animation-delay:${1.8 + k * .1}s">${cult ? cultIcon(cult, 'badge') : badge()}<span class="t">${esc(a.title)}<small>${esc(p.name)}</small>${cult ? `<em class="why">${L().awardWhyCult(awardN(p, a.key), cultName(cult))}</em>` : L().awardWhy[a.key] ? `<em class="why">${L().awardWhy[a.key](awardN(p, a.key))}</em>` : ''}</span></div>`; }).join('')}</div>` : ''}
       <div class="row" style="margin-top:8px"><button class="btn ghost" data-act="go" data-arg="home">${L().home}</button><button class="btn" data-act="again">${L().playAgain}</button></div>`;
   };
@@ -392,56 +415,161 @@
     <p class="err" role="alert">${esc(S.err)}</p>`;
   };
 
-  // ----- Topplista och statistik (sparas i den här webbläsaren) -----
+  // ----- Statistik (sparas på den här telefonen, räknas fram i stats.js) -----
+  const hist = () => store.get('history', []);
+  const teamNames = () => (S.setup.teams || []).concat(...['sv', 'en'].map(l => [I18N[l].teamA, I18N[l].teamB]));
+  // Spel från äldre versioner: märk ut lagspel och fyll listan med sparade spelare. Inget tas bort.
+  function migrate() {
+    const { h, changed } = Stats.normalize(hist(), teamNames());
+    if (changed) store.set('history', h);
+    if (!store.get('players', null)) { const l = Stats.build(h).players.map(a => ({ n: a.name, t: a.last })); if (l.length) store.set('players', l); }
+  }
   function recordGame(g) {
     if (g.saved) return;
     g.saved = 1;
-    const h = store.get('history', []);
-    h.push({ t: Date.now(), mode: g.mode, p: g.players.map(p => ({ n: p.name, s: p.score, r: p.st.right, w: p.st.wrong, b: p.st.best })) });
-    store.set('history', h.slice(-300));
+    const t = Date.now(), names = g.players.map(p => p.name), h = hist();
+    const team = g.team === undefined ? +Stats.guessTeam(names, new Set(teamNames().map(Stats.key))) : +g.team;
+    h.push({ t, d: Stats.dayOf(t), mode: g.mode, team, p: g.players.map(p => Object.assign({ n: p.name, s: p.score, r: p.st.right, w: p.st.wrong, b: p.st.best }, p.st.cat ? { c: p.st.cat } : {}, p.st.d3 ? { h: p.st.d3 } : {})) });
+    store.set('history', h.slice(-3000));
+    if (!team) g.players.forEach(p => savePlayer(p.name, Object.assign({ t }, p.culture ? { cu: p.culture } : {})));
+    g.news = Stats.night(h);
+    // Be webbläsaren att inte rensa statistiken när lagringen blir full
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
   }
-  const nameColor = n => Engine.COLORS[[...n.toLowerCase()].reduce((a, c) => a + c.charCodeAt(0), 0) % Engine.COLORS.length];
-  function aggregate(h) {
-    const m = {};
-    let topGame = null, topStreak = null;
-    for (const e of h) {
-      const max = Math.max(...e.p.map(p => p.s));
-      for (const p of e.p) {
-        const k = p.n.trim().toLowerCase();
-        const a = m[k] || (m[k] = { name: p.n, games: 0, wins: 0, pts: 0, r: 0, w: 0, best: 0 });
-        a.name = p.n; a.games++; a.pts += p.s; a.r += p.r; a.w += p.w; a.best = Math.max(a.best, p.b);
-        if (p.s === max && e.p.length > 1) a.wins++;
-        if (e.mode === 'evening' && e.p.length > 1 && (!topGame || p.s > topGame.s)) topGame = { s: p.s, n: p.n, t: e.t };
-        if (!topStreak || p.b > topStreak.b) topStreak = { b: p.b, n: p.n };
+  const fdate = (t, year) => new Date(t).toLocaleDateString(settings.lang === 'sv' ? 'sv-SE' : 'en-GB', Object.assign({ day: 'numeric', month: 'short' }, year ? { year: 'numeric' } : {}));
+  const pct = v => v == null ? '–' : Math.round(v * 100) + (settings.lang === 'sv' ? '\u00a0%' : '%');
+  const dec = v => v == null ? '–' : new Intl.NumberFormat(settings.lang === 'sv' ? 'sv-SE' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+  // Kategori, eller paketets namn för frågor utan kategori (t.ex. Oceanic)
+  const catLabel = c => L().cats[c] || (packById(c) ? tx(packById(c).name) : esc(c));
+  const catMed = c => catIcon(PIX[c] ? c : 'misc');
+  const trophy = cls => `<img class="${cls}" src="img/cat-trophy.webp" alt="">`;
+  function lifeTitle(x) {
+    const T = STAT_TITLES[settings.lang], cat = x.id.startsWith('cat:') ? x.id.slice(4) : null;
+    const v = ['champ', 'sharp', 'hard', 'second', 'oops'].includes(x.id) ? pct(x.v) : x.v;
+    return cat ? { t: T.cats[cat] || T.catOther(catLabel(cat)), why: T.catWhy(catLabel(cat), x.v, x.n) } : { t: T[x.id][0], why: T[x.id][1](v) };
+  }
+  const statsTeaser = () => { const top = Stats.build(hist()).players.filter(a => a.rank === 1); return top.length === 1 ? L().teaser(top[0].name, pct(top[0].winPct)) : L().statsSub; };
+
+  const statRow = (a, title, act = true) => `<${act ? `button class="hs-row" data-act="player" data-arg="${esc(a.key)}"` : 'div class="hs-row"'}>
+      <span class="hs-rk">${a.rank || ''}</span>
+      <span class="hs-nm">${esc(a.name)}${title ? `<em>${esc(title)}</em>` : ''}<small>${a.ranked ? L().rowLine(a.wins, a.games, a.nights) : L().nightsOf(a.nights, Stats.RANK_NIGHTS)}</small></span>
+      ${a.ranked ? `<span class="hs-w">${pct(a.winPct)}<small>${L().ppq(dec(a.ppq))}</small></span>` : a.games ? `<span class="hs-w sm">${L().winsN(a.wins, a.games)}</span>` : ''}</${act ? 'button' : 'div'}>`;
+
+  function tabList(h) {
+    const all = Stats.build(h), ppl = all.players;
+    const multi = ppl.filter(a => a.games);
+    let list = ppl, filter = '';
+    if (multi.length > 2) {
+      if (!S.grp || !S.grp.every(k => all.by[k])) { const e = h.slice().reverse().find(e => !e.team && e.p.length > 1); S.grp = e.p.map(p => Stats.key(p.n)); }
+      filter = `<div class="chips two" role="group">${[[0, L().fltAll], [1, L().fltOnly]].map(([v, n]) => `<button class="chip" data-act="only" data-arg="${v}" aria-pressed="${!!v === S.only}">${n}</button>`).join('')}</div>`;
+      if (S.only) {
+        list = Stats.build(Stats.together(h, S.grp)).players;
+        filter += `<div class="grp"><p class="chl">${L().fltHint}</p><div class="chips">${multi.map(a => `<button class="chip" data-act="grp" data-arg="${esc(a.key)}" aria-pressed="${S.grp.includes(a.key)}">${esc(a.name)}</button>`).join('')}</div></div>`;
       }
     }
-    const list = Object.values(m).sort((a, b) => b.wins - a.wins || b.pts / b.games - a.pts / a.games);
-    return { list, topGame, topStreak };
+    const tt = Stats.titles(ppl), title = a => { const x = (tt[a.key] || [])[0]; return x ? lifeTitle(x).t : ''; };
+    const ranked = list.filter(a => a.ranked), wait = list.filter(a => !a.ranked);
+    const empty = S.only && multi.length > 2 && !list.length ? `<p class="note">${S.grp.length < 2 ? L().grpFew : L().grpNone}</p>` : '';
+    return `${filter}${empty}
+      ${ranked.length ? `<div class="hs">${ranked.map(a => statRow(a, title(a))).join('')}</div><p class="note">${L().rankNote}</p>` : ''}
+      ${wait.length ? `<p class="sect">${L().waiting}</p><div class="hs">${wait.map(a => statRow(a)).join('')}</div><p class="note">${L().waitNote(Stats.RANK_NIGHTS)}</p>` : ''}
+      ${!S.only && all.teams.length ? `<p class="sect">${L().teamsH}</p><div class="hs">${all.teams.slice(0, 6).map(a => statRow(a, '', false)).join('')}</div>` : ''}`;
   }
-  const fdate = t => new Date(t).toLocaleDateString(settings.lang === 'sv' ? 'sv-SE' : 'en-GB', { day: 'numeric', month: 'short' });
 
-  screens.stats = () => {
-    const h = store.get('history', []);
-    const head = `<div class="top">${backBtn()}<div class="ttl"><h2>${L().stats}</h2></div></div>`;
-    if (!h.length) return head + `<div class="intro"><div class="hs-empty">${crown}</div><p>${L().statsEmpty}</p></div><button class="btn" data-act="setup" data-arg="evening">${L().evening}</button>`;
-    const { list, topGame, topStreak } = aggregate(h);
-    const pct = a => a.r + a.w ? Math.round(a.r / (a.r + a.w) * 100) : 0;
-    const rows = list.slice(0, 10).map((a, k) => `<li class="hs-row" style="animation-delay:${k * .06}s">
-        <span class="hs-rk">${k + 1}</span>
-        <span class="hs-nm">${esc(a.name)}<small>${L().statLine(a.games, pct(a), a.best)}</small></span>
-        <span class="hs-w">${a.wins}<small>${a.wins === 1 ? L().win1 : L().wins}</small></span></li>`).join('');
-    const recent = h.slice(-8).reverse().map(e => {
+  // Duellbräde, som på ett gammalt cribbagebräde: en kolumn per möte, en pinne på vinnarens rad.
+  const PEGS = 20;
+  function pegs(d, fresh) {
+    const gs = d.games.slice(-PEGS);
+    const col = k => { const x = gs[k], nw = fresh && k === gs.length - 1 ? ' new' : ''; return `<i class="${x && x.w !== 1 ? 'pa' + nw : ''}"></i><i class="${x && x.w !== 0 ? 'pb' + nw : ''}"></i>`; };
+    const side = (p, c) => `<div class="ps ${c}"><span>${esc(p.n)}</span><b>${p.w}</b></div>`;
+    return `<div class="pegs" role="img" aria-label="${esc(L().duelAria(d.a.n, d.a.w, d.b.n, d.b.w, d.dr))}">${side(d.a, 'a')}<div class="brd">${Array.from({ length: PEGS }, (_, k) => `<span>${col(k)}</span>`).join('')}</div>${side(d.b, 'b')}</div>`;
+  }
+  const duelHead = d => d.lead < 0 ? L().duelEven : L().duelLead(esc((d.lead ? d.b : d.a).n), Math.abs(d.a.w - d.b.w));
+  const duelSub = d => [L().met(d.games.length), d.dr ? L().draws(d.dr) : '', d.run && d.run.n > 1 ? L().inRow(esc((d.run.w ? d.b : d.a).n), d.run.n) : ''].filter(Boolean).join(', ');
+  const duelRow = d => `<button class="dr" data-act="duel" data-arg="${esc(d.a.k + '\n' + d.b.k)}"><span class="n${d.lead === 0 ? ' up' : ''}">${esc(d.a.n)}</span><b>${d.a.w}–${d.b.w}</b><span class="n r${d.lead === 1 ? ' up' : ''}">${esc(d.b.n)}</span></button>`;
+  function duelBody(d) {
+    const mine = i => d.cats.filter(c => c.best === i).length;
+    const cats = d.cats.length ? `<p class="sect">${L().catsH}</p>
+      <p class="note">${L().catLead(esc(d.a.n), mine(0), esc(d.b.n), mine(1))}</p>
+      <div class="cmp">${d.cats.map(c => `<div class="cm"><span class="v${c.best === 0 ? ' up' : ''}">${pct(c.pa)}</span><span class="c">${catMed(c.c)}${catLabel(c.c)}</span><span class="v r${c.best === 1 ? ' up' : ''}">${pct(c.pb)}</span><i class="l" style="--v:${c.pa}"></i><i class="r" style="--v:${c.pb}"></i></div>`).join('')}</div>
+      <p class="note">${L().catsNote}</p>` : `<p class="sect">${L().catsH}</p><p class="note">${L().catsSoon}</p>`;
+    return `<div class="duelh"><h3>${duelHead(d)}</h3><p>${duelSub(d)}</p></div>${pegs(d)}
+      ${cats}
+      <p class="sect">${L().meetings}</p><ul class="hs-games">${d.games.slice(-10).reverse().map(x => `<li class="hs-game"><span class="hs-d">${fdate(x.t)}<small>${modeName(x.mode)}</small></span><span class="hs-ps"><span class="${x.w === 0 ? 'best' : ''}">${esc(d.a.n)} ${x.a}</span><span class="${x.w === 1 ? 'best' : ''}">${esc(d.b.n)} ${x.b}</span></span></li>`).join('')}</ul>`;
+  }
+  function tabDuels(h) {
+    const ds = Stats.duels(h);
+    if (!ds.length) return `<p class="note">${L().noDuels}</p>`;
+    if (ds.length === 1) return duelBody(ds[0]);
+    return `<div class="drs">${ds.map(duelRow).join('')}</div><p class="note">${L().duelNote}</p>`;
+  }
+  function tabRecords(h) {
+    const { rec } = Stats.build(h);
+    const cell = (k, x) => x ? `<div class="rec"><p class="lab">${L().rec[k]}</p><b>${x.v}</b><span>${esc(x.n)}, ${fdate(x.t)}</span></div>` : '';
+    const cells = ['night', 'streak', 'margin', 'run'].map(k => cell(k, rec[k])).join('');
+    const recent = h.slice(-10).reverse().map(e => {
       const max = Math.max(...e.p.map(p => p.s));
-      return `<li class="hs-game"><span class="hs-d">${fdate(e.t)}<small>${modeName(e.mode)}${e.p.length === 1 ? ', ' + L().solo : ''}</small></span><span class="hs-ps">${e.p.slice().sort((a, b) => b.s - a.s).map(p => `<span class="${p.s === max ? 'best' : ''}">${esc(p.n)} ${p.s}</span>`).join('')}</span></li>`;
+      return `<li class="hs-game"><span class="hs-d">${fdate(e.t)}<small>${modeName(e.mode)}${e.p.length === 1 ? ', ' + L().solo : ''}</small></span><span class="hs-ps">${e.p.slice().sort((a, b) => b.s - a.s).map(p => `<span class="${p.s === max && e.p.length > 1 ? 'best' : ''}">${esc(p.n)} ${p.s}</span>`).join('')}</span></li>`;
     }).join('');
-    return head + `<ol class="hs">${rows}</ol>
-      ${topGame || (topStreak && topStreak.b > 0) ? `<div class="recs">
-        ${topGame ? `<div class="rec"><p class="lab">${L().recGame}</p><b>${topGame.s}</b><span>${esc(topGame.n)}, ${fdate(topGame.t)}</span></div>` : ''}
-        ${topStreak && topStreak.b > 0 ? `<div class="rec"><p class="lab">${L().recStreak}</p><b>${topStreak.b}</b><span>${esc(topStreak.n)}</span></div>` : ''}
-      </div>` : ''}
+    return `${cells ? `<div class="recs">${cells}</div>` : ''}
       <p class="sect">${L().recent}</p><ul class="hs-games">${recent}</ul>
       <button class="btn ghost" data-act="statsReset">${L().statsReset}</button>`;
+  }
+
+  screens.stats = () => {
+    const h = hist();
+    const head = `<div class="top">${popBtn()}<div class="ttl"><h2>${L().stats}</h2></div></div>`;
+    if (!h.length) return head + `<div class="intro">${trophy('hs-empty')}<p>${L().statsEmpty}</p></div><button class="btn" data-act="setup" data-arg="evening">${L().evening}</button>`;
+    const tabs = { list: tabList, duels: tabDuels, records: tabRecords };
+    return head + `<div class="seg" role="group">${Object.keys(tabs).map(t => `<button data-act="tab" data-arg="${t}" class="${S.tab === t ? 'on' : ''}" aria-pressed="${S.tab === t}">${L().tabs[t]}</button>`).join('')}</div>${(tabs[S.tab] || tabList)(h)}`;
   };
+
+  screens.duel = () => {
+    const d = Stats.duel(hist(), ...(S.duel || ['', '']));
+    if (!d) return screens.stats();
+    return `<div class="top">${popBtn()}<div class="ttl"><h2>${L().duelTitle(esc(d.a.n), esc(d.b.n))}</h2></div></div>${duelBody(d)}`;
+  };
+
+  screens.player = () => {
+    const h = hist(), all = Stats.build(h), a = all.by[S.who];
+    if (!a) return screens.stats();
+    const held = Stats.titles(all.players)[a.key] || [], main = held[0] && lifeTitle(held[0]);
+    const cell = (lab, v, sub) => `<div class="rec"><p class="lab">${lab}</p><b>${v}</b><span>${sub || ''}</span></div>`;
+    const cats = a.catList.filter(c => c.n >= Stats.CAT_MIN);
+    const ds = Stats.duels(h).filter(d => d.a.k === a.key || d.b.k === a.key).map(d => d.a.k === a.key ? d : Stats.duel(h, a.key, d.a.k));
+    const sv = players().find(p => Stats.key(p.n) === a.key);
+    return `<div class="top">${popBtn()}<span class="sp"></span></div>
+      <div class="phead"><h2>${esc(a.name)}</h2><p>${main ? `<em>${esc(main.t)}</em>` : ''}<span>${a.rank ? L().inList(L().place(a.rank)) : a.games ? L().nightsOf(a.nights, Stats.RANK_NIGHTS) : L().onlySolo}</span></p></div>
+      <div class="recs">
+        ${cell(L().st.win, pct(a.winPct), a.games ? L().winsN(a.wins, a.games) : '')}
+        ${cell(L().st.ppq, dec(a.ppq), L().st.ppqSub)}
+        ${cell(L().st.nights, a.nights, a.solo ? L().plusSolo(a.solo) : L().gamesN(a.games))}
+        ${cell(L().st.best, a.bestNight ? a.bestNight.s : '–', a.bestNight ? fdate(a.bestNight.t) : '')}
+        ${cell(L().st.streak, a.streak, L().st.streakSub)}
+        ${cell(L().st.acc, pct(a.acc), L().ofN(a.r, a.r + a.w))}
+      </div>
+      <p class="sect">${L().catsH}</p>
+      ${cats.length ? `<div class="cats">${cats.map((c, i) => `<div class="ct">${catMed(c.c)}<span class="c">${catLabel(c.c)}${i === 0 && a.bestCat && cats.length > 1 ? `<em>${L().st.bestCat}</em>` : ''}</span><span class="v">${L().ofN(c.r, c.n)}</span><i style="--v:${c.r / c.n}"></i></div>`).join('')}</div>` : `<p class="note">${L().catsSoon}</p>`}
+      ${ds.length ? `<p class="sect">${L().tabs.duels}</p><div class="drs">${ds.map(duelRow).join('')}</div>` : ''}
+      ${held.length ? `<p class="sect">${L().titlesH}</p><div class="titlelist">${held.map(x => { const t = lifeTitle(x); return `<div class="tl">${x.id.startsWith('cat:') ? catMed(x.id.slice(4)).replace('class="ic"', 'class="badge"') : badge()}<span class="t">${esc(t.t)}<em class="why">${t.why}</em></span></div>`; }).join('')}</div>` : ''}
+      <label class="toggle" style="border-top:1px solid var(--hair2)"><span class="txt">${L().suggestOn}<small>${L().suggestSub}</small></span><input type="checkbox" data-act="suggest" ${sv && !sv.off ? 'checked' : ''}></label>
+      <button class="btn ghost" data-act="rename">${L().rename}</button>`;
+  };
+
+  // Resultatskärmen: nya rekord och hur duellerna står efter kvällen
+  function tonight(g) {
+    const n = g.news;
+    if (!n || (!n.items.length && !n.duels.length)) return '';
+    const items = n.items.map((x, k) => {
+      const [t, why] = L().news[x.k](x.k === 'lead' ? pct(x.v) : x.v, x.prev || {});
+      return `<div class="tl" style="animation-delay:${1.8 + k * .1}s">${['night', 'streak', 'margin', 'run', 'lead'].includes(x.k) ? trophy('badge') : badge()}<span class="t">${t}${x.who ? `<small>${esc(x.who)}</small>` : ''}${why ? `<em class="why">${esc(why)}</em>` : ''}</span></div>`;
+    }).join('');
+    const h = hist(), ds = n.duels.map(([a, b]) => Stats.duel(h, a, b)).filter(Boolean);
+    const duels = ds.length === 1 ? `<p class="sect">${L().duelTitle(esc(ds[0].a.n), esc(ds[0].b.n))}</p><div class="duelh sm"><p>${duelHead(ds[0])}. ${duelSub(ds[0])}.</p></div>${pegs(ds[0], true)}`
+      : ds.length ? `<p class="sect">${L().duelNow}</p><div class="drs">${ds.slice(0, 3).map(duelRow).join('')}</div>` : '';
+    return `${items ? `<p class="sect">${L().newsH}</p><div class="titlelist">${items}</div>` : ''}${duels}
+      ${ds.length ? `<button class="more" data-act="stats" data-arg="${ds.length > 3 ? 'duels' : 'list'}">${ds.length > 3 ? L().allDuels : L().toStats}</button>` : ''}`;
+  }
 
   const cultSheet = () => {
     const s = S.setup, [k, i] = [S.modal[5], +S.modal.slice(6)], cur = ((k === 't' ? s.tcults : s.cults) || [])[i] || '';
@@ -458,7 +586,11 @@
       <button class="btn ghost" data-act="modalClose">${L().close}</button></div></div>`;
   };
   const dialog = (title, yesAct, yes, no) => `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${title}</h2><button class="btn ghost bad" data-act="${yesAct}">${yes}</button><button class="btn" data-act="modalClose">${no}</button></div></div>`;
-  const modalHtml = () => !S.modal ? '' : S.modal.startsWith('cult:') ? cultSheet() : S.modal === 'menu' ? menuSheet()
+  const nearDialog = () => { const x = S.near; return `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${L().nearQ(esc(x.hit))}</h2><p class="intro-p">${L().nearSub(esc(x.typed))}</p><button class="btn" data-act="nearYes">${L().nearYes(esc(x.hit))}</button><button class="btn ghost" data-act="nearNo">${L().nearNo(esc(x.typed))}</button></div></div>`; };
+  const renameDialog = () => `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${L().rename}</h2><input type="text" id="renBox" data-inp="ren" value="${esc(S.ren.v)}" maxlength="18" autocomplete="off" aria-label="${L().namePh}"><p class="err" role="alert">${esc(S.ren.err || '')}</p><button class="btn" data-act="renameDo">${L().saveName}</button><button class="btn ghost" data-act="modalClose">${L().cancel}</button></div></div>`;
+  const modalHtml = () => !S.modal ? '' : S.modal === 'near' ? nearDialog() : S.modal === 'rename' ? renameDialog()
+    : S.modal === 'merge' ? `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${L().mergeQ(esc(S.ren.from), esc(S.ren.to))}</h2><p class="intro-p">${L().mergeSub}</p><button class="btn" data-act="mergeYes">${L().mergeYes}</button><button class="btn ghost" data-act="modalClose">${L().cancel}</button></div></div>`
+    : S.modal.startsWith('cult:') ? cultSheet() : S.modal === 'menu' ? menuSheet()
     : S.modal === 'reset' ? dialog(L().statsResetQ, 'statsResetYes', L().statsResetYes, L().cancel)
     : S.modal === 'quit' ? dialog(L().quit, 'quitYes', L().quitYes, L().quitNo) : '';
 
@@ -472,7 +604,7 @@
       if (location.hash !== '#game') location.hash = 'game';
     }
     const g = S.game;
-    const key = S.screen + (S.screen === 'game' && g ? g.phase + g.r + '.' + g.i : '') + (S.edit ? 'e' : '');
+    const key = S.screen + (S.screen === 'stats' ? S.tab : S.screen === 'player' ? S.who : S.screen === 'duel' ? S.duel : '') + (S.screen === 'game' && g ? g.phase + g.r + '.' + g.i : '') + (S.edit ? 'e' : '');
     const fresh = key !== lastKey;
     app.innerHTML = (screens[S.screen] || screens.home)() + modalHtml();
     // En enda inmarsch per ny skärm, inte vid varje liten ändring
@@ -489,9 +621,22 @@
     if (S.screen === 'game' && g) {
       if (g.phase === 'result' && g.last && g.last.correct && !g.last.fx) { g.last.fx = 1; confetti(14); }
       if (g.phase === 'result' && g.last && !g.last.correct && !g.last.fx) { g.last.fx = 1; }
-      if (g.phase === 'final') recordGame(g);
       if (g.phase === 'final' && !g.fx) { g.fx = 1; setTimeout(() => confetti(46), 900); }
+      if (g.phase === 'final') dropPeg();
     }
+  }
+
+  // Kvällens pinne knackas ner i duellbrädet först när brädet syns på skärmen, och bara en gång per spel
+  function dropPeg() {
+    const el = document.querySelector('.pegs .new'), bd = el && el.closest('.pegs'), g = S.game;
+    if (!bd) return;
+    if (still() || g.peg || !window.IntersectionObserver) return bd.classList.add('done');
+    const io = new IntersectionObserver(es => {
+      if (!es.some(e => e.isIntersecting)) return;
+      io.disconnect(); if (!bd.isConnected) return;
+      g.peg = 1; bd.classList.add('drop'); setTimeout(() => { if (bd.isConnected) Sfx.tap(1); }, 560);
+    }, { threshold: .9 });
+    io.observe(bd);
   }
 
   // Siffror räknas upp som ett mekaniskt räkneverk, med små klick
@@ -555,6 +700,16 @@
     const clash = s.mode === 'clash';
     const roster = s.team ? s.teams.map((n, i) => ({ name: n.trim() || (i ? L().teamB : L().teamA), culture: clash ? (s.tcults || [])[i] || null : null }))
       : s.names.map((n, i) => ({ name: n.trim(), culture: clash ? (s.cults || [])[i] || null : null })).filter(p => p.name);
+    // Samma stavning som förra gången, så att statistiken hamnar på rätt person
+    if (!s.team) {
+      const known = players().map(p => p.n);
+      for (const p of roster) { const hit = known.find(n => Stats.key(n) === Stats.key(p.name)); p.name = hit || Stats.clean(p.name); }
+      for (const p of roster) {
+        const others = roster.filter(o => o !== p).map(o => Stats.key(o.name));
+        const hit = !S.nearOk.includes(Stats.key(p.name)) && Stats.near(p.name, known.filter(n => !others.includes(Stats.key(n))));
+        if (hit) { S.near = { typed: p.name, hit }; S.modal = 'near'; S.err = ''; return render(); }
+      }
+    }
     const names = roster.map(p => p.name);
     if (names.length < 1) { S.err = L().needPlayers; return render(); }
     if (new Set(names.map(n => n.toLowerCase())).size < names.length) { S.err = L().dupNames; return render(); }
@@ -563,6 +718,7 @@
     const seen = store.get('seen', []).filter(id => MAP[id]);
     const g = Engine.newGame({ mode: s.mode, players: roster, types: settings.types, map: MAP, seen });
     if (!g.rounds.length) { S.err = L().tooFew; return render(); }
+    g.team = !!s.team;
     store.set('seen', [...new Set(seen.concat(g.used))]);
     S.err = ''; S.game = g; S.screen = 'game'; Sfx.round();
     render();
@@ -578,12 +734,54 @@
   }
 
   const acts = {
-    go(to) { parts = []; if (S.screen === 'game') leaveHash(); S.screen = to; S.err = ''; S.edit = null; S.exportText = ''; S.importOpen = false; render(); },
+    go(to) { parts = []; if (S.screen === 'game' || S.trail.length) leaveHash(); S.trail = []; S.screen = to; S.err = ''; S.edit = null; S.exportText = ''; S.importOpen = false; render(); },
+    // Statistikens sidor: varje steg in läggs på spåret, tillbaka går ett steg ut
+    push(to, set) { S.trail.push({ screen: S.screen, tab: S.tab, who: S.who, duel: S.duel, y: scrollY }); parts = []; Object.assign(S, set); S.screen = to; render(); },
+    pop() { const x = S.trail.pop(); if (!x) return acts.go('home'); const y = x.y; delete x.y; Object.assign(S, x); render(); scrollTo(0, y); },
+    stats(tab) { acts.push('stats', { tab: tab || 'list' }); },
+    tab(t) { S.tab = t; render(); },
+    player(k) { acts.push('player', { who: k }); },
+    duel(k) { acts.push('duel', { duel: k.split('\n') }); },
+    only(v) { S.only = v === '1'; render(); },
+    grp(k) { S.grp = S.grp.includes(k) ? S.grp.filter(x => x !== k) : S.grp.concat(k); render(); },
+    suggest(_, el) { const a = Stats.build(hist()).by[S.who]; if (a) savePlayer(a.name, Object.assign({ off: !el.checked }, players().some(p => Stats.key(p.n) === a.key) ? {} : { t: a.last })); },
+    rename() { const a = Stats.build(hist()).by[S.who]; S.ren = { from: a.name, v: a.name }; S.modal = 'rename'; render(); const b = document.getElementById('renBox'); b.focus(); b.select(); },
+    renameDo() {
+      const r = S.ren, to = Stats.clean(r.v), bad = m => { r.err = m; render(); };
+      if (!to) return bad(L().needName);
+      const other = Stats.key(to) !== Stats.key(r.from) && Stats.build(hist()).by[Stats.key(to)];
+      if (!other) { r.to = to; return acts.mergeYes(); }
+      if (!Stats.canMerge(hist(), r.from, to)) return bad(L().mergeNo(r.from, other.name));
+      r.to = other.name; S.modal = 'merge'; render();
+    },
+    mergeYes() {
+      const { from, to } = S.ren, kf = Stats.key(from), kt = Stats.key(to);
+      const old = players().find(p => Stats.key(p.n) === kf) || {}, dst = players().find(p => Stats.key(p.n) === kt) || {};
+      store.set('history', Stats.rename(hist(), from, to));
+      store.set('players', players().filter(p => Stats.key(p.n) !== kf && Stats.key(p.n) !== kt).concat([{ n: to, t: Math.max(old.t || 0, dst.t || 0), cu: dst.cu || old.cu, off: kf === kt ? old.off : dst.off }]));
+      S.setup.names = S.setup.names.map(n => Stats.key(n) === kf ? to : n).filter((n, i, l) => !n || l.findIndex(m => Stats.key(m) === Stats.key(n)) === i);
+      store.set('setup', S.setup);
+      const sw = k => k === kf ? kt : k;
+      S.who = sw(S.who); S.grp = null; S.trail.forEach(x => { x.who = sw(x.who); if (x.duel) x.duel = x.duel.map(sw); });
+      S.modal = null; S.ren = null; render(); toast(L().renamed);
+    },
+    // Sparad spelare: fyll raden man skriver i, annars första tomma, annars en ny rad
+    usePlayer(n) {
+      const s = S.setup, t = typing();
+      let i = t && Stats.key(n).startsWith(t) ? S.row : s.names.findIndex(x => !x.trim());
+      if (i < 0) { if (s.names.length >= 6) return; i = s.names.push('') - 1; }
+      s.names[i] = n; S.row = -1; S.err = '';
+      const p = players().find(p => p.n === n);
+      if (p && p.cu && PILOT.includes(p.cu)) (s.cults = s.cults || [])[i] = p.cu;
+      render();
+    },
+    nearYes() { const x = S.near; S.setup.names = S.setup.names.map(n => Stats.key(n) === Stats.key(x.typed) ? x.hit : n); S.modal = null; startGame(); },
+    nearNo() { S.nearOk.push(Stats.key(S.near.typed)); S.modal = null; startGame(); },
     lang(l) { settings.lang = l; saveSettings(); if (S.game && S.game.awards) S.game.awards = null; render(); },
-    setup(mode) { S.setup.mode = mode; S.screen = 'setup'; S.err = ''; render(); },
+    setup(mode) { S.trail = []; S.row = -1; S.setup.mode = mode; S.screen = 'setup'; S.err = ''; render(); },
     team(v) { S.setup.team = v === '1'; S.err = ''; render(); },
     addPlayer() { if (S.setup.names.length < 6) S.setup.names.push(''); render(); const i = document.getElementById('pl' + (S.setup.names.length - 1)); if (i) i.focus(); },
-    rmPlayer(i) { S.setup.names.splice(+i, 1); if (S.setup.cults) S.setup.cults.splice(+i, 1); render(); },
+    rmPlayer(i) { S.row = -1; S.setup.names.splice(+i, 1); if (S.setup.cults) S.setup.cults.splice(+i, 1); render(); },
     start: startGame,
     adv() {
       const g = S.game;
@@ -618,7 +816,7 @@
     quit() { S.modal = 'quit'; render(); },
     cultOpen(arg) { S.modal = 'cult:' + arg; render(); },
     cultPick(c) { const k = S.modal[5], i = +S.modal.slice(6); (k === 't' ? (S.setup.tcults = S.setup.tcults || []) : (S.setup.cults = S.setup.cults || []))[i] = c; S.modal = null; render(); },
-    modalClose(_, b, e) { if (e && e.target.closest('[data-stop]')) return; S.modal = null; render(); },
+    modalClose(_, b, e) { if (b.classList.contains('modal') && e.target.closest('[data-stop]')) return; S.modal = null; render(); },
     quitYes() { S.modal = null; S.game = null; store.set('game', null); S.screen = 'home'; leaveHash(); render(); },
     reload() { location.reload(); },
     resume() { const g = store.get('game', null); if (!g) return render(); rebuild(); S.game = g; S.screen = 'game'; S.modal = null; render(); },
@@ -695,6 +893,8 @@
     if (b.closest('.opts.locked')) return;
     Sfx.tap(b.classList.contains('btn') && !b.classList.contains('ghost') ? 1 : 0); Sfx.buzz(8);
   });
+  // Behåll fokus i namnfältet när man trycker på ett förslag, annars hinner tangentbordet flytta knappen
+  app.addEventListener('mousedown', e => { if (e.target.closest('#saved .chip')) e.preventDefault(); });
   app.addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
     if (!b || b.tagName === 'INPUT') return;
@@ -707,13 +907,15 @@
   });
   app.addEventListener('input', e => {
     const el = e.target, k = el.dataset.inp;
-    if (k === 'name') S.setup.names[+el.dataset.i] = el.value;
+    if (k === 'name') { S.setup.names[+el.dataset.i] = el.value; S.row = +el.dataset.i; const c = document.getElementById('saved'); if (c) c.innerHTML = savedChips(); }
+    if (k === 'ren') S.ren.v = el.value;
     if (k === 'team') S.setup.teams[+el.dataset.i] = el.value;
     if (k === 'cult') { (S.setup.cults = S.setup.cults || [])[+el.dataset.i] = el.value; render(); }
     if (k === 'tcult') { (S.setup.tcults = S.setup.tcults || [])[+el.dataset.i] = el.value; render(); }
     if (k === 'edit') S.edit[el.dataset.k] = el.value;
   });
   app.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.dataset.inp === 'ren') { e.preventDefault(); acts.renameDo(); }
     if (e.key === 'Enter' && e.target.dataset.inp === 'name') { e.preventDefault(); const i = +e.target.dataset.i; const nx = document.getElementById('pl' + (i + 1)); if (nx) nx.focus(); else startGame(); }
   });
 
@@ -722,6 +924,7 @@
   if (hot && hot.snapshot) hot.snapshot(() => JSON.parse(JSON.stringify({ S: Object.assign({}, S, { modal: null, exportText: '' }) })));
   Sfx.set(settings.sound);
   function boot(d) {
+    migrate();
     if (d && d.S && d.S.screen) S = Object.assign(S, d.S);
     rebuild();
     render();

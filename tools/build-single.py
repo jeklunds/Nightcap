@@ -16,6 +16,7 @@ n0=app.count('img/')
 reps=[("src=\"img/med-${c}.webp\"","src=\"${__A(`img/med-${c}.webp`)}\""),
  ("this.src='img/land-${c}.webp'","this.src='${__A(`img/land-${c}.webp`)}'"),
  ("src=\"img/cat-${c}.webp\"","src=\"${__A(`img/cat-${c}.webp`)}\""),
+ ("src=\"img/cat-trophy.webp\"","src=\"${__A('img/cat-trophy.webp')}\""),
  ("src=\"img/logo-nightcap.webp\"","src=\"${__A('img/logo-nightcap.webp')}\"")]
 for a,b in reps:
     assert a in app,a
