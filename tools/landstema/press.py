@@ -17,28 +17,34 @@ def massing(m,k,fro=1):
     """Mässingstråd av en mask: ljus kant uppåt, mörk nedåt, lite ojämn färg."""
     h,w=m.shape;d=nd.gaussian_filter(m,k*.42);gy,gx=np.gradient(d);l=np.clip((-gx*-.45+-gy*-1.0)*k*1.9,-1,1);n=brus(h,w,k*5,fro)*.05
     bas=np.array([.72,.56,.32]);t=np.clip(.62+.62*l+n,0,1.25)[...,None];rgb=np.where(t<.62,bas*(.38+t),bas+(np.array([1,.93,.72])-bas)*((t-.62)/.63));return np.dstack([rgb*m[...,None],m]).astype(np.float32)
-def emalj(a,k,fro=2):
-    """Handmålad emalj: färgen ligger lite ojämnt, penselstråk, en mjuk glans uppifrån. Fortfarande en teckning."""
-    h,w=a.shape[:2];st=nd.gaussian_filter(np.random.default_rng(fro).normal(size=(h,w)),(k*.35,k*3.2),mode='wrap');st/=st.std();v=1+.045*st+.05*brus(h,w,k*7,fro+1);b=a.copy();b[...,:3]*=v[...,None]
+def emalj(a,k,fro=2,per=None):
+    """Handmålad emalj: färgen ligger lite ojämnt, penselstråk, en mjuk glans uppifrån. Fortfarande en teckning.
+    per=(höjd,bredd) för en ruta som ska upprepas: då blir även penselstråken lika i varje varv."""
+    h,w=per or a.shape[:2];st=nd.gaussian_filter(np.random.default_rng(fro).normal(size=(h,w)),(k*.35,k*3.2),mode='wrap');st/=st.std();v=1+.045*st+.05*brus(h,w,k*7,fro+1);v=np.tile(v,(a.shape[0]//h,a.shape[1]//w));b=a.copy();b[...,:3]*=v[...,None]
     lum=b[...,:3].max(2);g=nd.gaussian_filter(lum,k*.55);gy,gx=np.gradient(g);gl=np.clip((gy*1.0+gx*.4)*k*.9,0,.16);b[...,:3]+=(gl*a[...,3])[...,None]*np.array([1,.96,.86]);return b.clip(0,1)
 def ruta(n,ins,rad,mjuk=0):
     q=4;im=Image.new('L',(n*q,n*q));ImageDraw.Draw(im).rounded_rectangle([ins*q,ins*q,(n-ins)*q-1,(n-ins)*q-1],rad*q,fill=255);return np.asarray(im.resize((n,n),Image.BOX)).astype(np.float32)/255
 def ram():
     R=2;k=K*R;n=S*k;L=Image.new('RGBA',(n,n));Lm=Image.new('RGBA',(n,n));B=24*k;of=3*k             # rita i dubbel storlek, krymp sist
-    for j,(nm,mal) in enumerate((('kant',L),('kantm',Lm))):
-        t=las(nm).resize((P*k,B),Image.LANCZOS)
-        for r in range(4):
-            q=t.rotate(-90*r,expand=True);mal.paste(q,{0:(T*k,of),1:(n-of-B,T*k),2:(T*k,n-of-B),3:(of,T*k)}[r])
     c=las('horn').resize((T*k,T*k),Image.LANCZOS)
     for x in(0,1):
         for y in(0,1):L.paste(c.rotate(90*(x+2*y)),(x*(n-T*k),y*(n-T*k)))
-    a=pm(L);tom=ruta(n,(T-.2)*k,3*k);fym=ruta(n,0,11*k)
-    m=pm(Lm)[...,0]*pm(Lm)[...,3];m=np.maximum(m,ruta(n,.2*k,10.8*k)-ruta(n,2.6*k,8.6*k));m=np.maximum(m,ruta(n,27.4*k,2.4*k)-ruta(n,29*k,.9*k))
+    a=emalj(pm(L),k);am=pm(Lm);e=int(1.8*k);l=P*k          # e: mönstret går in under tvärstagen så att inget glapp syns
+    for nm,mal in(('kant',a),('kantm',am)):
+        t=las(nm).resize((l,B),Image.LANCZOS)
+        for r in range(4):
+            q=pm(t.rotate(-90*r,expand=True));h,w=q.shape[:2];q=np.tile(q,(1,3,1) if r%2==0 else(3,1,1))
+            if nm=='kant':q=emalj(q,k,per=(h,w))
+            y,x={0:(of,T*k),1:(T*k,n-of-B),2:(n-of-B,T*k),3:(T*k,of)}[r]
+            if r%2==0:mal[y:y+B,x-e:x+l+e]=q[:,l-e:2*l+e]
+            else:mal[y-e:y+l+e,x:x+B]=q[l-e:2*l+e]
+    fym=ruta(n,0,11*k)
+    m=am[...,0]*am[...,3];m=np.maximum(m,ruta(n,.2*k,10.8*k)-ruta(n,2.6*k,8.6*k));m=np.maximum(m,ruta(n,27.4*k,2.4*k)-ruta(n,29*k,.9*k))
     for x in(0,1):   # tvärstag som skiljer hörnen från bladen
         for v in(T*k-2.4*k,n-T*k+1.2*k):
             v=int(v);z=int(1.2*k);
             for r in((slice(int(2.6*k),int(28*k)),slice(v,v+z)),(slice(n-int(28*k),n-int(2.6*k)),slice(v,v+z)),(slice(v,v+z),slice(int(2.6*k),int(28*k))),(slice(v,v+z),slice(n-int(28*k),n-int(2.6*k)))):m[r]=1
-    m=m.clip(0,1);sk=nd.shift(nd.gaussian_filter(m,k*.7),(k*.7,k*.25))*.55;a=emalj(a,k);a[...,:3]*=(1-sk)[...,None];a=over(a,massing(m,k))
+    m=m.clip(0,1);sk=nd.shift(nd.gaussian_filter(m,k*.7),(k*.7,k*.25))*.55;a[...,:3]*=(1-sk)[...,None];a=over(a,massing(m,k))
     a*=(1-ruta(n,29*k,.9*k))[...,None]
     a*=fym[...,None];return till(skala(a,S*K,S*K),'ram',84)
 def figur(del_,w=780):
@@ -48,8 +54,8 @@ def figur(del_,w=780):
     inn=nd.gaussian_filter((d>0).astype(np.float32),k*.9)*(d<=0);a[...,:3]*=(1-.75*inn)[...,None]          # mörk rand innanför tråden
     h,w2=a.shape[:2];return till(skala(a,round(w2/2),round(h/2)),del_,84),(round(w2/2),round(h/2))
 def falt():
-    n=720
-    v=brus(n,n,40,1)*.012+nd.gaussian_filter(np.random.default_rng(3).normal(size=(n,n)),(.8,7),mode='wrap')*.03;c=np.array([.048,.053,.056])*(1+v[...,None]*4)
+    n=720;f=open(U+'falt.txt').read()          # landets fältfärg, #rrggbb
+    v=brus(n,n,40,1)*.012+nd.gaussian_filter(np.random.default_rng(3).normal(size=(n,n)),(.8,7),mode='wrap')*.03;c=np.array([int(f[i:i+2],16)/255 for i in(1,3,5)])*(1+v[...,None]*4)
     Image.fromarray((c.clip(0,1)*255).astype('uint8')).save(B_+'falt.webp',quality=74,method=6);return os.path.getsize(B_+'falt.webp')/1000
 if __name__=='__main__':
     kb=[ram(),falt(),figur('kropp')[0],figur('ben')[0]];print('ram %.0f, fält %.0f, kropp %.0f, ben %.0f, summa %.0f kB'%(*kb,sum(kb)))
