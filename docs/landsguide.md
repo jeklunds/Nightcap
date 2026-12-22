@@ -135,7 +135,7 @@ Plakett
 | Land | Färger | Kant | Hörn | Symbol | Rör sig | Storlek | Läget |
 |---|---|---|---|---|---|---|---|
 | Nya Zeeland | svart, varmbrunt, rött | vit och mörk ormbunke | pohutukawa | kiwi | kiwin pickar | 104 kB | stilen godkänd, inte i appen än |
-| Sverige | djupblått, gult, rött | kurbits på gult | kanelbulle | dalahäst | hästen gungar | 92 kB | röd häst vald, Joel tittar på rättningen |
+| Sverige | djupblått, gult, rött | kurbits på gult | kanelbulle | dalahäst | hästen gungar | 92 kB | godkänd av Joel, inte i appen än |
 | Japan | svart, rött, guld | asanoha | inte bestämt | papperslykta | ljuset i lyktan | | ska ritas om i emalj |
 
 **Vad Japan lärde oss:** motivet fungerar, men 3D var fel väg. Hopsatta delar från en bildgenerator passar inte ihop i ljus och skala.
