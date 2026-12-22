@@ -7,15 +7,17 @@ Nightcap is a party quiz game for one shared phone. Two to six players, or two t
 - **Guess the number**: say your answer out loud, then tap right or wrong.
 - **Which is bigger?**: two options, tap the right one (tallest, oldest, longest and so on).
 
-Harder questions are worth 1 to 3 points. The game keeps a leaderboard on the device, remembers which questions you have already seen, and works in Swedish and English.
+Harder questions are worth more, 1 to 3 points (see Points below). The game keeps a leaderboard on the device, remembers which questions you have already seen, and works in Swedish and English.
 
 ## Game modes
 
 - **Evening game**: 4 rounds of about 8 questions each, one question type per round. Takes about 40 minutes.
 - **Quick game**: 1 mixed round. Takes about 10 minutes.
-- **Culture Clash**: 3 mixed rounds where every question is about another player's home country, never your own. Each player (or team) picks a home country in the setup. Swedish, Australian, Finnish, Israeli, German, American and Italian questions are included. Each question takes on the colours of its culture's flag, and the final screen hands out an expert award per culture.
+- **Culture Clash**: 3 mixed rounds where every question is about another player's home country, never your own. Each player (or team) picks a home country in the setup. Ten countries are included: Australia, Finland, Germany, Israel, Italy, Japan, New Zealand, Sweden, the United Kingdom and the USA. Each question takes on the colours of its culture's flag, and the final screen hands out an expert award per culture.
 
 All modes also work solo: enter one name and the phone is never passed on.
+
+Every player always gets equally many 1, 2 and 3 point questions and equally many of each question type. The engine deals in laps: one question to each player, all with the same difficulty and type. Unseen questions come first, then the ones seen longest ago.
 
 ## Running it
 
@@ -43,32 +45,78 @@ The repository includes an empty `.nojekyll` file so that GitHub Pages serves th
 | File | What it does |
 | --- | --- |
 | `index.html` | The page itself. Loads fonts, the content packs and the scripts. |
+| `bibliotek.js` | The library: fetches question packs when needed and saves them on the phone. |
 | `engine.js` | Game rules only: picking questions, scoring, rounds and awards. Has no screen code, so it can be reused later, for example for a multi-phone version. |
 | `app.js` | All screens and interaction: menu, setup, game, results, leaderboard, settings and the custom question editor. |
 | `stats.js` | Statistics only: leaderboard, duels, records, titles and name matching, worked out from the saved games. No screen code and no storage. |
 | `i18n.js` | Interface text in Swedish and English, plus the funny titles and wrong-answer lines. |
 | `sfx.js` | Sound and vibration. Wood knocks, brass bells and a counter tick, made with Web Audio. There are no audio files. |
 | `style.css` | The look, "Klubbrummet": dark walnut, brass with carved mahogany edges like the logo, and a slate board for the question. Rules in `docs/stilguide.md`. |
+| `sw.js`, `version.js` | Offline support. Bump the number in `version.js` for every release. |
 | `packs/` | Question content. See below. |
+| `tools/` | Tests, the pack register and the single-file build. Not part of the app. |
 | `img/` | Optional images (see `img/README.md`): home mark, winner picture, per-country icons. The app looks complete without them. |
 
-## Adding questions
+## Question packs
 
-Questions live in `packs/*.js`. Each file adds a pack to `window.QUIZ_PACKS`. A text can be a plain string or a pair `["Svenska", "English"]`.
+Each country and each category is its own JSON file, with one question per line:
 
-- `base.js`, `base-world.js`, `base-science.js` and `base-culture.js` together make up the base game. The last three use `addTo: 'base'` to merge into it.
-- `culture-se.js`, `culture-au.js`, `culture-fi.js`, `culture-il.js`, `culture-de.js`, `culture-us.js` and `culture-it.js` are the Culture Clash packs, one per culture. They have `culture: 'xx'` set, are only used in Culture Clash and never show up in the other modes. To add a country, copy one of these files, change `id`, `culture`, `theme` (the flag colours) and `expert` (the award title), draw the flag in `FLAGS` in `app.js`, and add a `<script>` line in `index.html`.
-- `oceanic.js` is an add-on pack about New Zealand and Australia, with its own colour theme and titles. Packs can be switched on and off in the settings.
+- `packs/bas/*.json`: the base game, one file per category. They share the id `base` and merge into one pack.
+- `packs/resa/*.json`: travel packs. `oceanic.json` covers New Zealand and Australia and has its own colours.
+- `packs/land/*.json`: one file per country, used only in Culture Clash.
+- `packs/register.js`: the generated list of all packs with name, question counts and a fingerprint per file. The app starts from this list alone and fetches the questions when they are needed.
 
-Each question has a type (`classic`, `order`, `number` or `compare`), a difficulty `d` from 1 to 3, and a category `c` (`geo`, `hist`, `sci`, `nat`, `food`, `film`, `music`, `sport`, `tech`, `lang` or `misc`). Look at the existing questions in `packs/base.js` for the exact format of each type.
+Packs are saved on the phone in their own cache, which survives new versions of the app. When a file changes, only that file is fetched again. Under **Settings > Countries** you pick which countries are saved for offline play.
 
-Every question also has a topic tag `tag` (a string, or a list of strings), such as `'judisk-hogtid'` or `'planeter'`. The engine never puts two questions with the same tag in one round and allows at most two per game, so similar questions don't come in a row. The rule is soft: if the pool runs out, it gives way. Reuse an existing tag when a new question is about the same thing. The tag is not part of the question's id, so changing it doesn't reset seen questions or stats. Run `node tools/test-taggar.js` to check the rule.
+### Adding a country
+
+1. Copy a file in `packs/land/` and name it after the country code, for example `fr.json`.
+2. Change `id`, `culture`, `name`, `adj`, `desc`, `expert` (the award title), `tone` (the colour) and `flag` (SVG, 24 × 16). No code needs to change.
+3. Write the questions. Keep `"src": true` in the header and give each question a source in `src`.
+4. Run `node tools/register.js` and then the tests below.
+
+### Adding or changing a question
+
+A text is a plain string or a pair `["Svenska", "English"]`. Each question has a `type` (`classic`, `order`, `number` or `compare`), points `d`, a category `c` (`geo`, `hist`, `sci`, `nat`, `food`, `film`, `music`, `sport`, `tech`, `lang` or `misc`), a topic `tag` and a `fun` fact. Copy an existing line of the same type for the exact format.
+
+- The id of a question is worked out from its text and answers. If you correct a question, put its old id in `was: ["pack:type:hash"]`. It then still counts as seen, and reports on the old version show as fixed.
+- The engine never puts two questions with the same tag in one round and allows at most two per game. The rule is soft: if the pool runs out, it gives way. Reuse an existing tag when a question is about the same thing.
+- **No copy-paste questions between countries.** "What is the highest mountain in X?" may exist once in total, not once per country. The content test stops questions that are phrased alike. Pairs that are fine anyway go in `tools/godkanda-par.txt` with a reason.
+
+### Points
+
+Points follow how hard the question is, but also how likely a pure guess is to be right. No question gives top points for a coin toss.
+
+| Type | Points |
+| --- | --- |
+| Which is bigger? | 1, or 2 when the pair is hard to tell apart. Never 3. |
+| Put in order | Two things give 1, three give at most 2, four give 2 or 3. |
+| Guess the number | At most 1 if 40 % or more of the reasonable guesses are accepted, at most 2 from 20 %, otherwise up to 3. |
+| Classic questions | 1 to 3 by difficulty. |
+
+The limits are in `maxPts` in `engine.js`. The goal per pack is about 35/40/25 per cent of 1, 2 and 3 points, not counting "Which is bigger?".
+
+### Tests
+
+```sh
+node tools/register.js        # update the register after any change in packs/
+node tools/test-innehall.js   # content: duplicates, fun facts, points, mix, similar questions
+node tools/test-rattvisa.js   # fairness: points and types per player, unseen first, small pools
+node tools/test-taggar.js     # topic tags
+node tools/test-statistik.js  # statistics
+```
+
+`node tools/test-innehall.js jp` shows everything about one pack, warnings included. GitHub runs all of them on every pull request.
+
+### Reporting a question
+
+After each answer there is a "report this question" link. Reports are saved on the phone and can be copied as text under **Settings > Reported questions**. A reported question does not come up again on that phone.
 
 Players can also write their own questions in the app. Those are saved in the browser and can be copied out as text for backup.
 
 ## Saved data
 
-Everything is stored in the browser's `localStorage` under keys starting with `qor.`: settings, the last player setup, your own questions, seen questions, a game in progress, saved players (`qor.players`) and finished games (`qor.history`). Nothing is sent to a server.
+Everything is stored in the browser's `localStorage` under keys starting with `qor.`: settings, the last player setup, your own questions, seen questions, a game in progress, reported questions (`qor.reports`), saved players (`qor.players`) and finished games (`qor.history`). Nothing is sent to a server.
 
 ## Statistics
 
@@ -81,3 +129,7 @@ Everything on the statistics page is worked out from `qor.history`, one entry pe
 - Teams have their own list.
 
 Run `node tools/test-statistik.js` to check the rules.
+
+## Single file and app stores
+
+`python3 tools/build-single.py` builds `dist/nightcap-offline.html`, one file with everything baked in, handy for a preview. The app has no build step and loads nothing from other sites, so the same folder can later be wrapped as a store app, for example with Capacitor or as a Trusted Web Activity on Android. The packs then come along in the app and work without a connection from the start.

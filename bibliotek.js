@@ -1,0 +1,70 @@
+// BIBLIOTEKET – hämtar frågepaket vid behov och sparar dem på telefonen. Inga regler och inget utseende.
+//
+// packs/register.js (NC_REGISTER) listar alla paket: fil, namn, språk, antal frågor och fingeravtryck (h).
+// Själva frågorna hämtas först när de behövs och läggs i webbläsarens cache, som överlever nya versioner av appen.
+// Ändras en fil ändras h, och då hämtas bara den filen på nytt. Går det inte (inget nät) används den gamla.
+// I enfilsbygget (tools/build-single.py) och i en framtida butiksapp följer filerna med, och då behövs inget nät alls.
+window.Lib = (() => {
+  const CACHE = 'nightcap-paket';                       // samma namn i sw.js
+  const reg = (self.NC_REGISTER || { packs: [] }).packs;
+  const files = window.NC_FILES || null;                // enfilsbygget: { 'packs/bas/geo.json': {...} }
+  const mem = {};                                       // fil -> inlästa frågor
+  const wait = {};                                      // fil -> pågående hämtning
+  let local = new Set(files ? reg.map(p => p.file) : []); // filer som finns på telefonen
+  const url = p => p.file + '?h=' + p.h;
+  const plain = u => new URL(u, location.href).pathname;
+  const open = () => window.caches ? caches.open(CACHE).catch(() => null) : Promise.resolve(null);
+
+  // Vilka filer finns sparade? Rätt version eller en äldre går lika bra att spela med.
+  async function scan() {
+    if (files) return local;
+    const c = await open(); if (!c) return local;
+    const have = new Set((await c.keys()).map(r => plain(r.url)));
+    return local = new Set(reg.filter(p => have.has(plain(p.file))).map(p => p.file));
+  }
+
+  async function get(p) {
+    if (files) return files[p.file].questions;
+    const c = await open();
+    const hit = c && await c.match(url(p));
+    if (hit) return (await hit.json()).questions;
+    try {
+      const r = await fetch(url(p));
+      if (!r.ok) throw new Error(r.status);
+      const copy = r.clone(), qs = (await r.json()).questions;
+      if (c) {
+        // Den nya versionen sparas innan den gamla tas bort
+        await c.put(url(p), copy);
+        for (const k of await c.keys()) if (plain(k.url) === plain(p.file) && k.url !== new URL(url(p), location.href).href) await c.delete(k);
+        local.add(p.file);
+      }
+      return qs;
+    } catch (e) {
+      const old = c && await c.match(p.file, { ignoreSearch: true });
+      if (old) return (await old.json()).questions;
+      throw e;
+    }
+  }
+  const load = p => mem[p.file] ? Promise.resolve(mem[p.file])
+    : wait[p.file] || (wait[p.file] = get(p).then(q => mem[p.file] = q).finally(() => { delete wait[p.file]; }));
+
+  // Läser in flera paket. Svarar med de paket som inte gick att hämta.
+  async function need(list) {
+    const bad = [];
+    await Promise.all(list.map(p => load(p).catch(() => bad.push(p))));
+    return bad;
+  }
+  async function drop(p) {
+    delete mem[p.file]; local.delete(p.file);
+    const c = await open(); if (c) for (const k of await c.keys()) if (plain(k.url) === plain(p.file)) await c.delete(k);
+  }
+
+  // Paketen som spelet ser dem: filer med samma id slås ihop (grundspelet är en fil per kategori)
+  function packs() {
+    const m = new Map();
+    for (const p of reg) if (mem[p.file]) { const x = m.get(p.id); if (x) x.questions = x.questions.concat(mem[p.file]); else m.set(p.id, Object.assign({}, p, { questions: mem[p.file] })); }
+    return [...m.values()];
+  }
+  const by = kind => reg.filter(p => p.kind === kind);
+  return { reg, by, scan, need, drop, packs, has: p => local.has(p.file), ready: p => !!mem[p.file], bundled: !!files };
+})();

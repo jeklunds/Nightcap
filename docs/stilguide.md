@@ -93,4 +93,4 @@ Rörelse svarar på något spelaren gör. Inget studsar eller pulserar av sig sj
 
 ## Bilder
 
-Bilderna ska höra till samma värld som logon: mässingsrelief på trä. Se `docs/bildstil.md`. Landsmedaljonger och kategorimedaljonger visas som runda mässingsmynt, aldrig som platta flaggor.
+Bilderna ska höra till samma värld som logon: mässingsrelief på trä. Se `docs/bildstil.md`. Kategorierna visas som runda mässingsmynt. Länderna visas med sin flagga i tunn mässingsram (sedan version 19), ritad som SVG i landets paketfil.
