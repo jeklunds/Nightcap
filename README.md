@@ -46,8 +46,8 @@ The repository includes an empty `.nojekyll` file so that GitHub Pages serves th
 | `engine.js` | Game rules only: picking questions, scoring, rounds and awards. Has no screen code, so it can be reused later, for example for a multi-phone version. |
 | `app.js` | All screens and interaction: menu, setup, game, results, leaderboard, settings and the custom question editor. |
 | `i18n.js` | Interface text in Swedish and English, plus the funny titles and wrong-answer lines. |
-| `sfx.js` | Sound effects made with Web Audio. There are no audio files. |
-| `style.css` | The look: an 80s arcade style with a CRT screen, paper ticket question cards and enamel buttons. |
+| `sfx.js` | Sound and vibration. Wood knocks, brass bells and a counter tick, made with Web Audio. There are no audio files. |
+| `style.css` | The look, "Klubbrummet": dark walnut, brass with carved mahogany edges like the logo, and a slate board for the question. Rules in `docs/stilguide.md`. |
 | `packs/` | Question content. See below. |
 | `img/` | Optional images (see `img/README.md`): home mark, winner picture, per-country icons. The app looks complete without them. |
 

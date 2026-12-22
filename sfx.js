@@ -1,6 +1,9 @@
-// LJUDEFFEKTER – skapas i koden med Web Audio, inga ljudfiler behövs.
+// LJUD OCH VIBRATION – skapas i koden med Web Audio, inga ljudfiler behövs.
+// Ljuden ska låta som föremål i rummet: knack i valnöt, klang i mässing,
+// ett mekaniskt räkneverk. Allt går genom ett litet rum (efterklang) så att
+// det hörs som samma plats.
 window.Sfx = (() => {
-  let ctx = null, master = null, on = true;
+  let ctx = null, dry = null, wet = null, on = true;
 
   function ac() {
     if (!on) return null;
@@ -9,69 +12,94 @@ window.Sfx = (() => {
         const C = window.AudioContext || window.webkitAudioContext;
         if (!C) return null;
         ctx = new C();
-        master = ctx.createGain(); master.gain.value = 0.35; master.connect(ctx.destination);
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = .004; comp.release.value = .2;
+        const out = ctx.createGain(); out.gain.value = .9;
+        comp.connect(out); out.connect(ctx.destination);
+        dry = ctx.createGain(); dry.gain.value = .55; dry.connect(comp);
+        // Rummet: kort efterklang gjord av brus som klingar av
+        const len = Math.floor(ctx.sampleRate * 1.1), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+        const rev = ctx.createConvolver(); rev.buffer = ir;
+        const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 3800;
+        wet = ctx.createGain(); wet.gain.value = .16;
+        wet.connect(tone); tone.connect(rev); rev.connect(comp);
       }
       if (ctx.state === 'suspended') ctx.resume();
       return ctx;
     } catch (e) { return null; }
   }
+  const send = (node, w = 1) => { node.connect(dry); if (w) { const g = ctx.createGain(); g.gain.value = w; node.connect(g); g.connect(wet); } };
 
-  // En ton: frekvens, start (s från nu), längd, vågform, volym, glid till frekvens
-  function tone(f, t, d, type = 'square', v = 0.5, f2) {
+  // En deltona som klingar av exponentiellt
+  function partial(f, t, d, v, type = 'sine', w = 1) {
     const c = ac(); if (!c) return;
-    const o = c.createOscillator(), g = c.createGain();
-    const t0 = c.currentTime + t;
+    const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + t;
     o.type = type; o.frequency.setValueAtTime(f, t0);
-    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(v, t0 + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
-    o.connect(g); g.connect(master);
-    o.start(t0); o.stop(t0 + d + 0.05);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g); send(g, w); o.start(t0); o.stop(t0 + d + .05);
   }
-
-  function noise(t, d, v = 0.3, hp = 1000) {
+  // Mässingsklocka: oharmoniska deltoner som klingar av olika fort
+  function bell(f, t, v, d = 1.3) {
+    [[1, 1, 1], [2.76, .42, .55], [5.4, .2, .32], [8.93, .09, .2], [.5, .18, .9]].forEach(([m, a, k]) => partial(f * m, t, d * k, v * a));
+  }
+  // Brus genom filter: grunden i knack, klick och fall
+  function noise(t, d, v, type, f, q = 1) {
     const c = ac(); if (!c) return;
-    const len = Math.floor(c.sampleRate * d);
+    const len = Math.max(1, Math.floor(c.sampleRate * d));
     const buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    f.type = 'highpass'; f.frequency.value = hp; g.gain.value = v;
-    s.buffer = buf; s.connect(f); f.connect(g); g.connect(master);
-    s.start(c.currentTime + t);
+    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+    fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v;
+    s.buffer = buf; s.connect(fl); fl.connect(g); send(g, .6); s.start(c.currentTime + t);
   }
-
-  // Sorglig trombon: "wah wah wah waaah"
-  function wah(f, t, d) {
+  // Knack i trä: en kort resonans och en liten duns
+  function knock(t, v, f) {
+    noise(t, .035, v, 'bandpass', f, 7);
     const c = ac(); if (!c) return;
-    const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(), lfo = c.createOscillator(), lg = c.createGain();
-    const t0 = c.currentTime + t;
-    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t0); o.frequency.linearRampToValueAtTime(f * 0.94, t0 + d);
-    lp.type = 'lowpass'; lp.frequency.setValueAtTime(400, t0); lp.frequency.linearRampToValueAtTime(1400, t0 + 0.08); lp.frequency.linearRampToValueAtTime(500, t0 + d);
-    lfo.frequency.value = 6; lg.gain.value = d > 0.4 ? 6 : 0; lfo.connect(lg); lg.connect(o.frequency);
-    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.03); g.gain.setValueAtTime(0.5, t0 + d - 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
-    o.connect(lp); lp.connect(g); g.connect(master);
-    o.start(t0); lfo.start(t0); o.stop(t0 + d + 0.05); lfo.stop(t0 + d + 0.05);
+    const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + t;
+    o.type = 'sine'; o.frequency.setValueAtTime(f * .16, t0); o.frequency.exponentialRampToValueAtTime(f * .09, t0 + .07);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v * .9, t0 + .003); g.gain.exponentialRampToValueAtTime(0.0001, t0 + .09);
+    o.connect(g); send(g, .3); o.start(t0); o.stop(t0 + .12);
   }
-
-  const N = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, E6: 1318.5, G6: 1568 };
+  // Dov ton för fel svar: som att knacka på en tom tunna
+  function thud(f, t, d, v) {
+    const c = ac(); if (!c) return;
+    const o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(), t0 = c.currentTime + t;
+    o.type = 'triangle'; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * .78, t0 + d);
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, t0); lp.frequency.exponentialRampToValueAtTime(260, t0 + d);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(lp); lp.connect(g); send(g, .5); o.start(t0); o.stop(t0 + d + .05);
+  }
+  const jit = (x, p = .06) => x * (1 + (Math.random() * 2 - 1) * p);
 
   return {
     get on() { return on; },
     set(v) { on = !!v; if (!on && ctx) ctx.suspend(); },
     unlock() { ac(); },
-    tap() { tone(880, 0, 0.06, 'square', 0.25, 1200); },
-    right() { [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, i * 0.07, 0.18, 'square', 0.35)); tone(N.E6, 0.3, 0.35, 'triangle', 0.4); noise(0.28, 0.25, 0.12, 6000); },
-    wrong() { wah(311, 0, 0.22); wah(293, 0.25, 0.22); wah(277, 0.5, 0.22); wah(261, 0.75, 0.8); },
-    round() { tone(220, 0, 0.45, 'sawtooth', 0.25, 880); tone(N.G5, 0.45, 0.12, 'square', 0.35); tone(N.C6, 0.58, 0.3, 'square', 0.35); },
-    pass() { tone(N.A5, 0, 0.09, 'triangle', 0.35); tone(N.E6, 0.1, 0.18, 'triangle', 0.35); },
-    reveal() { for (let i = 0; i < 10; i++) tone(500 + i * 90, i * 0.08, 0.05, 'square', 0.18); tone(N.C6, 0.85, 0.25, 'triangle', 0.4); },
-    board() { for (let i = 0; i < 14; i++) noise(i * 0.045, 0.04, 0.2, 2500); tone(N.G5, 0.65, 0.15, 'square', 0.3); tone(N.C6, 0.8, 0.35, 'square', 0.35); },
+    // Kort vibration (Android). Följer ljudknappen.
+    buzz(p) { if (!on) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} },
+    // Tryck: knack i valnöt, lite fylligare för huvudknappen
+    tap(main) { main ? knock(0, .5, jit(900)) : knock(0, .32, jit(1500)); },
+    // Rätt: två slag på en liten mässingsklocka
+    right() { bell(1318.5, 0, .22); bell(1760, .12, .2, 1.6); partial(3520, .14, .5, .02); },
+    // Fel: två dova slag, nedåt
+    wrong() { knock(0, .4, 520); thud(233, .02, .32, .38); thud(185, .2, .6, .34); },
+    // Ny runda: en lugn tvåtonsklocka
+    round() { bell(784, 0, .16, 1.6); bell(1174.7, .16, .14, 1.9); },
+    // Lämna över: knack knack på bordet
+    pass() { knock(0, .55, 980); knock(.17, .48, 1060); },
+    // Räkneverk: ett litet mekaniskt klick per siffra
+    tick() { noise(0, .012, .22, 'highpass', jit(3200, .1), 1.5); },
+    // Räkneverket stannar
+    settle() { knock(0, .3, 1800); partial(2637, .01, .35, .05); },
+    // Ställning: mynt som läggs i en hög
+    board() { for (let i = 0; i < 6; i++) { const t = i * .085 + Math.random() * .02; bell(jit(2400, .12), t, .05, .35); noise(t, .02, .12, 'highpass', 4000); } bell(1046.5, .6, .12, 1.4); },
+    // Kvällens vinnare: klockspel uppåt och en skur av mynt
     win() {
-      const mel = [[N.C5, 0, .14], [N.E5, .15, .14], [N.G5, .3, .14], [N.C6, .45, .35], [N.G5, .85, .14], [N.C6, 1.0, .8]];
-      for (let i = 0; i < 18; i++) noise(i * 0.04, 0.035, 0.18, 2500);
-      mel.forEach(([f, t, d]) => { tone(f, 0.8 + t, d, 'square', 0.3); tone(f * 2, 0.8 + t, d, 'triangle', 0.15); });
-      noise(2.6, 0.6, 0.2, 4000);
+      [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(f, .15 + i * .14, .15, 1.8));
+      bell(1568, .85, .12, 2.4); bell(2093, .85, .1, 2.4);
+      for (let i = 0; i < 14; i++) { const t = 1 + i * .06 + Math.random() * .04; bell(jit(2800, .2), t, .035, .3); }
     }
   };
 })();
