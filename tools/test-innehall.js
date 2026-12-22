@@ -38,6 +38,7 @@ for (const p of files) {
     if (!Array.isArray(q.q)) f('frågan finns bara på ett språk');
     const texts = TEXTS.map(k => q[k]).concat(q.w || [], (q.items || []).flatMap(i => [i.x, i.v]), q.clues || []);
     for (const x of texts) if (Array.isArray(x) && (x.length !== 2 || x.some(s => !String(s).trim()))) f('en text saknar svenska eller engelska');
+    if (texts.some(x => Array.isArray(x) && x.join().length > 5 && /\p{L}/u.test(x[0]) !== /\p{L}/u.test(x[1] || ''))) f('en text har bokstäver på ena språket men inte på andra');
     if (texts.some(x => /  |\s[,.?!]|(?<!\.)\.\.(?!\.)|undefined/.test(sv(x) + '|' + en(x)))) f('slarvig text (dubbla mellanslag eller punkter)');
     if (q.type !== 'order' && !/\?["”)]?$|\)$|:$/.test(sv(q.q))) hint(p, `slutar inte med frågetecken: ${t}`);
     if (q.type === 'classic' || q.type === 'clues') {
