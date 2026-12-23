@@ -4,11 +4,11 @@ const GULD=['#7a4a12','#cf9428','#f7d877'],KONT='rgba(70,40,6,.13)',MORK='#4a2b0
 const former=p=>{const x=duk(300,236,1);mjuk(x,p);return(a,b)=>x.isPointInPath(a,b)};
 const kontur=(x,P,w=1.3,f='rgba(60,34,6,.85)')=>{mjuk(x,P);x.lineWidth=w;x.strokeStyle=f;x.stroke()};
 const guld=(x,P,guide,box,ton)=>{x.save();mjuk(x,P);x.clip();x.fillStyle=GULD[1];x.fillRect(0,0,300,236);maladyta(x,{guide,inne:former(P),box,ton,farger:GULD,kont:KONT});x.restore();kontur(x,P)};
-const CX=150,SY=47;                                      // stammens mitt och stjärnans mitt
+const CX=150,SY=51,SR=36,B=9.6;                                      // stammens mitt och stjärnans mitt
 const tri=(r,v)=>[0,1,2].map(i=>[CX+Math.cos(v+i*TAU/3)*r,SY+Math.sin(v+i*TAU/3)*r]);
 // stjärnan: två flätade trianglar i blå emalj med vit linje. Där den ena ska gå över ritas den en gång till, men bara i korsningens romb
-const stjarna=(x,[m,n,l],linjef,ytter)=>{const B=8.2,dist=(p,a,b)=>Math.abs((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]))/Math.hypot(b[0]-a[0],b[1]-a[1]),rikt=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[0]-a[0])/d,(b[1]-a[1])/d]};
- const ny=v=>{const P=tri(31,v),S=[];for(let i=0;i<3;i++)for(let j=0;j<16;j++){const a=P[i],b=P[(i+1)%3],[dx,dy]=rikt(a,b),t=.04+R()*.84,o=(R()<.5?-1:1)*(1.8+R()*.8);S.push([t,t+.04,t+.08].map(q=>[lerp(a[0],b[0],q)-dy*o,lerp(a[1],b[1],q)+dx*o]))}return{P,S}};
+const stjarna=(x,[m,n,l],linjef,ytter)=>{const dist=(p,a,b)=>Math.abs((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]))/Math.hypot(b[0]-a[0],b[1]-a[1]),rikt=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[0]-a[0])/d,(b[1]-a[1])/d]};
+ const ny=v=>{const P=tri(SR,v),S=[];for(let i=0;i<3;i++)for(let j=0;j<16;j++){const a=P[i],b=P[(i+1)%3],[dx,dy]=rikt(a,b),t=.04+R()*.84,o=(R()<.5?-1:1)*(1.8+R()*.8);S.push([t,t+.04,t+.08].map(q=>[lerp(a[0],b[0],q)-dy*o,lerp(a[1],b[1],q)+dx*o]))}return{P,S}};
  const U=ny(-Math.PI/2),N=ny(Math.PI/2);
  const hel=({P,S})=>{x.lineJoin='miter';x.miterLimit=6;for(const[w,f]of[[B+3,ytter],[B,m],[B-1.6,n],[2,linjef]]){x.lineWidth=w;x.strokeStyle=f;x.beginPath();P.forEach((p,i)=>x[i?'lineTo':'moveTo'](...p));x.closePath();x.stroke()}x.lineJoin='round';for(const s of S)linje(x,s,.9,.5,l)};
  hel(U);hel(N);
@@ -16,11 +16,12 @@ const stjarna=(x,[m,n,l],linjef,ytter)=>{const B=8.2,dist=(p,a,b)=>Math.abs((b[0
   x.save();x.beginPath();[[1,1],[1,-1],[-1,-1],[-1,1]].forEach(([e,f],q)=>x[q?'lineTo':'moveTo'](p[0]+k*(e*u[0]+f*v[0]),p[1]+k*(e*u[1]+f*v[1])));x.clip();hel(U);x.restore()}};
 /* ---------- glimten: strålar och en ljusare stjärna. Syns bara vid rätt svar ---------- */
 const kropp=()=>{const x=duk(300,236,6);fr=5;
- const g=x.createRadialGradient(CX,SY,8,CX,SY,43);g.addColorStop(0,'rgba(255,240,180,.75)');g.addColorStop(1,'rgba(255,225,130,0)');x.fillStyle=g;x.beginPath();x.arc(CX,SY,43,0,TAU);x.fill();
- for(let i=0;i<6;i++)for(const k of[-1,0,1]){const v=i*TAU/6+k*.22,sida=i%3===0,r=k?35:31,l=(k?11:17)*(sida?1.7:1);drag(x,CX+Math.cos(v)*r,SY+Math.sin(v)*r,v,l,4,0,.6);x.fillStyle=k?'#ffe9a6':'#fff7d8';x.fill()}
+ const g=x.createRadialGradient(CX,SY,9,CX,SY,50);g.addColorStop(0,'rgba(255,240,180,.75)');g.addColorStop(1,'rgba(255,225,130,0)');x.fillStyle=g;x.beginPath();x.arc(CX,SY,50,0,TAU);x.fill();
+ for(let i=0;i<6;i++)for(const k of[-1,0,1]){const v=i*TAU/6+k*.22,sida=i%3===0,r=k?41:36,l=(k?10:16)*(sida?1.7:.86);drag(x,CX+Math.cos(v)*r,SY+Math.sin(v)*r,v,l,4,0,.6);x.fillStyle=k?'#ffe9a6':'#fff7d8';x.fill()}
  stjarna(x,['#2f66c9','#8fbcff','#ffffff'],'#ffffff','#fff0bd');return x};
 /* ---------- menoran: sju armar i guld med tända lågor ---------- */
 const ben=()=>{const x=duk(300,236,6);fr=19;stjarna(x,BLA,'#f7efdc','#e2ae48');
+ x.translate(CX,234.4);x.scale(.92,.92);x.translate(-CX,-234.4); // plats åt en stor stjärna
  const Y0=132,arm=(r,h)=>{const n=40,Y=[],I=[];for(let i=0;i<=n;i++){const t=Math.PI*i/n;Y.push([CX-Math.cos(t)*(r+3.6),Y0+Math.sin(t)*(h+3.6)]);I.push([CX-Math.cos(t)*(r-3.6),Y0+Math.sin(t)*(h-3.6)])}return[...Y.map((p,i)=>i===0||i===n?[...p,1]:p),...I.reverse().map((p,i)=>i===0||i===n?[...p,1]:p)]};
  const R_=[[93,69],[62,47],[31,25]];
  for(const[r,h]of R_){const P=arm(r,h);guld(x,P,(a,b)=>[Math.atan2((b-Y0)/h,(a-CX)/r)+Math.PI/2+G()*.03,26,2.6],[CX-r-5,Y0-2,2*r+10,h+8],(a,b)=>{const d=Math.hypot((a-CX)/r,(b-Y0)/h);return .60-(d-1)*r/9-(a-CX)/420});
@@ -48,7 +49,7 @@ const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12),c=PER/2;fr=3;x.fillStyle=B
  for(const[a,b,v]of[[-3,8.6,-.45],[3,21.4,-.45]]){x.save();x.translate(c+a,b);x.rotate(v);for(const[k,f]of[[1.14,'#6b4308'],[1,'#d29a2c'],[.72,'#e9bd55']]){x.beginPath();x.ellipse(0,0,3.3*k,4.1*k,0,0,TAU);x.fillStyle=f;x.fill()}prick(x,-.9,-1.2,.75,'#fff3c4');x.restore()}
  return[x,m]};
 /* ---------- hörnen: ett uppskuret granatäpple, upprätt i alla fyra hörn. Skalet, det ljusa fruktköttet och kärnorna är det man känner igen ---------- */
-const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=14;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);
+const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=14;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);x.translate(c,c);x.scale(.94,.94);x.translate(-c,-c+.3);
  const F=[[c-2.6,8.2,1],[c-4.9,3.4,1],[c-2.1,5.0,1],[c,2.6,1],[c+2.1,5.0,1],[c+4.9,3.4,1],[c+2.6,8.2,1],[c+7.4,10.2],[c+10.3,15.4],[c+8.6,22.2],[c+3.6,26.2],[c,26.8],[c-3.6,26.2],[c-8.6,22.2],[c-10.3,15.4],[c-7.4,10.2]];
  mjuk(x,F);x.fillStyle='#b8232f';x.fill();x.save();mjuk(x,F);x.clip();
  for(let i=0;i<150;i++){const v=R()*TAU,r=8.4+R()*2.6;drag(x,c+Math.cos(v)*r,17+Math.sin(v)*r*.94,v+Math.PI/2,4.4,1.3,.1,.7);x.fillStyle=bl('#7d0f1c','#e2505a',Math.max(0,Math.min(1,.5-Math.cos(v)*.32-Math.sin(v)*.34+G()*.12)));x.fill()}
@@ -57,4 +58,4 @@ const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=14;x.fillStyle=BOTTEN
  // tre rum med kärnor, ljusa hinnor emellan
  for(const[a,b]of[[-2.6,13.2],[-5.1,14.4],[-2.5,16.2],[-5.5,17.4],[-3.5,19.1],[2.6,13.2],[5.1,14.4],[2.5,16.2],[5.5,17.4],[3.5,19.1],[-1.5,22],[1.5,22],[0,20]]){prick(x,c+a,b,1.62,'#7d0f1c');prick(x,c+a-.1,b-.1,1.28,'#d92b3c');prick(x,c+a-.45,b-.5,.48,'#ffc9c4')}
  return[x,m]};
-const LAND={kropp,ben,kant,horn,falt:'#153a86',val:'uppratt ljus'};
+const LAND={kropp,ben,kant,horn,falt:'#14306b',val:'uppratt ljus'};

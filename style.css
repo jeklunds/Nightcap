@@ -318,7 +318,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .plak.trang~.opts .opt{min-height:51px;padding-block:4px}.plak.trang~.btn.clue{min-height:48px;padding-block:8px;margin-block:0}
 .plak .clues{border-color:color-mix(in srgb,var(--ptext) 22%,transparent)}
 .plak .clues li{color:inherit;border-color:color-mix(in srgb,var(--ptext) 14%,transparent)}
-.plak .clues b i{color:inherit;opacity:.75}
+.plak .clues b i{color:inherit;opacity:.9}
 /* Före frågan och bredvid domen: samma plakett i mindre format */
 .plak.visa{width:min(272px,76vw);aspect-ratio:1.2;animation:settle .6s var(--ease) both}
 .plak.visa .figur{width:98%;right:1%;bottom:-6px}
@@ -331,8 +331,8 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .clues li:last-child{border-bottom:0;padding-bottom:0}
 .clues b{flex:none;width:26px;font:400 20px var(--title);color:var(--brass-hi)}
 .clues b i{font:400 14px var(--body);margin-left:1px;color:#a9b1ad}
-.clues li:not(.now):not(.wait) b{opacity:.45}
-.clues li.wait b{opacity:.45}
+.clues li:not(.now):not(.wait) b{opacity:.8}
+.clues li.wait b{opacity:.65}
 .clues li.wait span{flex:1;align-self:center;height:1px;background:repeating-linear-gradient(90deg,rgba(240,235,224,.22) 0 5px,transparent 5px 10px)}
 .clues li.now span{animation:chalk .45s var(--ease) both}
 @keyframes chalk{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -2% 0 0)}}

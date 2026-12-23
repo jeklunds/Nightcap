@@ -9,7 +9,8 @@ const inne=(()=>{const x=duk(300,236,1);mjuk(x,HAST);return(a,b)=>x.isPointInPat
 // en rad runda blommor på en slinga: blå vågkant, vitt, grön ring, gul mitt, röda prickar emellan
 const slinga=(x,P,r)=>{const L=[[1.34,BLA[0]],[1.06,BLA[1]],[.86,VIT],[.56,GRON],[.34,GUL]];for(const[k,f]of L)for(const[a,b]of P)prick(x,a,b,r*k,f);
  for(let i=1;i<P.length;i++)prick(x,(P[i][0]+P[i-1][0])/2,(P[i][1]+P[i-1][1])/2,r*.40,DOV)};
-const kropp=()=>{const x=duk(300,236,6);
+const NED=15;                                         // figuren står på ramens kant: marken slutar vid 234
+const kropp=()=>{const x=duk(300,236,6);x.translate(0,NED);
  for(const p of BORTRE){mjuk(x,p);x.fillStyle=MORK;x.fill()}
  x.save();mjuk(x,HAST);x.clip();x.fillStyle=ROD[1];x.fillRect(0,0,300,236);maladyta(x,{guide:riktare(RIKT),inne,box:[30,10,226,204],ton:(a,b)=>.82-(b-30)/210-(a>225?(a-225)/90:0),farger:ROD,kont:KONT});
  // tömmar och grimma: enkla vita drag
@@ -33,7 +34,7 @@ const kropp=()=>{const x=duk(300,236,6);
  x.fillStyle='#2a0f0a';x.beginPath();x.ellipse(78,68,4.7,2.3,.38,0,TAU);x.fill();
  return x};
 /* ---------- marken: gräs och prästkragar som står still ---------- */
-const ben=()=>{const x=duk(300,236,6);fr=31;
+const ben=()=>{const x=duk(300,236,6);x.translate(0,NED);fr=31;
  const topp=[];for(let i=0;i<=26;i++)topp.push([62+i*7.4,i%2?203+G()*2.5:209+G()*1.5,1]);const P=[[60,219,1],...topp,[258,219,1]];
  for(const[a,h]of[[64,28],[160,33],[176,24],[254,31]])linje(x,[[a,216],[a+1.5,216-h*.5],[a,216-h]],5,4.4,'#5b8a44');
  mjuk(x,P);x.fillStyle='#3f6e3a';x.fill();x.save();mjuk(x,P);x.clip();
@@ -51,13 +52,13 @@ const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12),c=PER/2;x.fillStyle=BOTTEN
  ros(x,c,15,9.6,['#b03222','#f7efdc',KBLA[0]]);m.strokeStyle='#fff';m.lineWidth=.8;m.beginPath();m.arc(c,15,10,0,TAU);m.stroke();
  return[x,m]};
 /* ---------- hörnen: kanelbulle ovanifrån ---------- */
-const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=9;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);for(const y of[x,m]){y.translate(c,c);y.scale(.86,.86);y.translate(-c+.4,-c+.4)}
- m.strokeStyle='#fff';m.lineWidth=.9;m.beginPath();m.arc(c,c,11.6,0,TAU);m.stroke();
- x.beginPath();for(let i=0;i<=60;i++){const t=i/60*TAU,r=11.4+.35*Math.sin(t*3+1);x[i?'lineTo':'moveTo'](c+Math.cos(t)*r,c+Math.sin(t)*r)}x.fillStyle='#8a4f22';x.fill();
- const sp=t=>{const r=10.6-t/TAU*3.0;return[c+Math.cos(t+.6)*r,c+Math.sin(t+.6)*r]};
- for(let i=0;i<150;i++){const t=i/150*TAU*3.1,[a,b]=sp(t),l=Math.sin(t+.6)<0?1:0,g=t+.6+Math.PI/2;drag(x,a-Math.cos(g)*1.3,b-Math.sin(g)*1.3,g,2.6,2.5,0,.8);x.fillStyle=bl('#b9732f','#e6ac5c',Math.max(0,Math.min(1,.45-.45*Math.sin(t+.6)+G()*.2)));x.fill()}
- const L=[];for(let i=0;i<=90;i++){const t=i/90*TAU*3.0,r=9.1-t/TAU*3.0;L.push([c+Math.cos(t+.6)*r,c+Math.sin(t+.6)*r])}x.beginPath();L.forEach((p,i)=>x[i?'lineTo':'moveTo'](...p));x.lineWidth=.85;x.strokeStyle='#4f2610';x.stroke();
- for(let i=0;i<30;i++){const t=R()*TAU,r=Math.sqrt(R())*9.8;x.save();x.translate(c+Math.cos(t)*r,c+Math.sin(t)*r);x.rotate(R()*3);x.fillStyle='rgba(70,34,12,.55)';x.fillRect(-.5,-.3,1.25,1.2);x.fillStyle='#fffaf0';x.fillRect(-.6,-.6,1.15,1.05);x.restore()}
+const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=9;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);for(const y of[x,m]){y.translate(c,c);y.scale(.8,.8);y.translate(-c+.4,-c+.4)}
+// mörk kant, få och breda varv och stora korn pärlsocker: tunna spiraler syns inte i 30 pixlar
+ prick(x,c,c,13.6,'#4a210c');prick(x,c,c,12.3,'#a55a22');
+ const sp=t=>{const r=10.9-t/TAU*4.3;return[c+Math.cos(t+.6)*r,c+Math.sin(t+.6)*r]};
+ for(let i=0;i<150;i++){const t=i/150*TAU*2.4,[a,b]=sp(t),g=t+.6+Math.PI/2;drag(x,a-Math.cos(g)*1.6,b-Math.sin(g)*1.6,g,3.4,3.7,0,.8);x.fillStyle=bl('#b9692a','#f2c078',Math.max(0,Math.min(1,.5-.45*Math.sin(t+.6)+G()*.18)));x.fill()}
+ x.beginPath();for(let i=0;i<=90;i++){const t=i/90*TAU*2.3,r=8.8-t/TAU*4.3;if(r<0)break;x[i?'lineTo':'moveTo'](c+Math.cos(t+.6)*r,c+Math.sin(t+.6)*r)}x.lineWidth=1.5;x.strokeStyle='#4a210c';x.stroke();
+ for(let i=0;i<15;i++){const t=i*2.4+G()*.3,r=Math.sqrt((i+.5)/15)*10.6;x.save();x.translate(c+Math.cos(t)*r,c+Math.sin(t)*r);x.rotate(R()*3);x.fillStyle='rgba(60,26,8,.7)';x.fillRect(-.9,-.6,2.3,2.1);x.fillStyle='#fffdf6';x.fillRect(-1.05,-1,2.1,1.9);x.restore()}
  return[x,m]};
 // kropp = det som rör sig, ben = det som står still, kant = ett varv av mönstret, horn = hörnrutan, falt = fältets färg.
 const LAND={kropp,ben,kant,horn,falt:'#0c3557',skylt:'#0c3557'};
