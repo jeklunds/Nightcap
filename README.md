@@ -59,8 +59,10 @@ The repository includes an empty `.nojekyll` file so that GitHub Pages serves th
 | `sw.js`, `version.js` | Offline support. Bump the number in `version.js` for every release. |
 | `packs/` | Question content. See below. |
 | `tools/` | Tests, the pack register and the single-file build. Not part of the app. |
+| `tools/skarmar/` | `mat.js` puts every question on screen and measures that nothing scrolls or gets cut off; `bilder.js` photographs every screen. Run both after changes to the look, and `mat.js` after adding questions. |
+| `tools/medaljonger/` | Draws the brass medallions (`img/cat-*`, `typ-*`, `tit-*`). See `docs/bildstil.md`. |
 | `tools/landstema/` | Drawing tools for the country plaques that frame the questions. The finished pictures are in `img/land/`. Read `docs/landsguide.md` before making a country. |
-| `img/` | Optional images (see `img/README.md`): home mark, winner picture, per-country icons. The app looks complete without them. |
+| `img/` | Logo, textures, medallions and country plaques (see `img/README.md`). A missing medallion is simply left out. |
 
 ## Question packs
 

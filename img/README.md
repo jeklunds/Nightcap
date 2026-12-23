@@ -1,13 +1,14 @@
-# Bildplatser
-
-Appen ser bra ut utan bilder. Lägg en fil med rätt namn här så dyker den upp. Saknas filen visas inget (eller flaggan).
+# Bilder
 
 | Fil | Var | Storlek |
 |---|---|---|
-| `mark.webp` | liten bild ovanför Nightcap på hemskärmen | 256 x 256, genomskinlig |
-| `vinnare.webp` | ovanför resultatlistan på slutskärmen | 512 x 512, genomskinlig |
-| `land-se.webp`, `land-au.webp`, `land-fi.webp`, `land-il.webp`, `land-de.webp`, `land-us.webp`, `land-it.webp` | landsremsan ovanför frågan i Culture Clash, på lämna-över-skärmen och som expertmärke | 512 x 512, genomskinlig |
+| `logo-nightcap.webp` | logotypen på hemskärmen | 1000 x 387, genomskinlig |
+| `tex-*.webp` | valnöt, skiffer, mässing och skinn som material i `style.css` | |
+| `cat-<kategori>.webp`, `cat-oceanic.webp`, `cat-trophy.webp` | medaljong för kategorin eller paketet: på frågan, på svaret, i kategorivalet och i statistiken | 128 x 128, genomskinlig |
+| `typ-<rundtyp>.webp`, `typ-p1.webp` till `typ-p3.webp` | medaljong inför varje runda. `p1` till `p3` är rundorna i Culture Clash | 288 x 288, genomskinlig |
+| `tit-<namn>.webp` | utmärkelser på resultatskärmen, titlar och rekord i statistiken | 128 x 128, genomskinlig |
 | `land/<kod>/*.webp` | landets plakett i Culture Clash, fem bilder. Ritas med `tools/landstema`, se `docs/landsguide.md` | högst 150 kB tillsammans |
-| `cat-<kategori>.webp` | liten medaljong bredvid kategorin på frågan. `art`, `body`, `faith`, `trad`, `people` och `life` är ritade i kod och kan bytas mot Gemini-bilder med samma namn | som de andra `cat-`-filerna, genomskinlig |
 
-Bilderna ligger alltid i en egen remsa och täcks aldrig av frågan.
+Medaljongerna ritas med `tools/medaljonger` (se `docs/bildstil.md`). `art`, `body`, `faith`, `life`, `people`, `trad` och `oceanic` och alla `typ-` och `tit-` är gjorda så, de andra tolv kommer från Gemini. Ny bild direkt i `img/` ska också in i listan `FILES` i `sw.js`.
+
+`mark.webp`, `vinnare.webp` och `tex-leather.webp` används inte i appen just nu.

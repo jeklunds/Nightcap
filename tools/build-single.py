@@ -14,12 +14,15 @@ assets={p.replace(root+'/',''):uri(p.replace(root+'/','')) for p in glob.glob(ro
 pics={p.replace(root+'/',''):uri(p.replace(root+'/','')) for p in sorted(glob.glob(root+'/img/land/*/*.webp'))}
 app=rd('app.js')
 n0=app.count('img/')
-reps=[("src=\"img/cat-${c}.webp\"","src=\"${__A(`img/cat-${c}.webp`)}\""),
- ("src=\"img/cat-trophy.webp\"","src=\"${__A('img/cat-trophy.webp')}\""),
+reps=[("src=\"img/${n}.webp\"","src=\"${__A(`img/${n}.webp`)}\""),
  ("src=\"img/logo-nightcap.webp\"","src=\"${__A('img/logo-nightcap.webp')}\"")]
 for a,b in reps:
     assert a in app,a
     app=app.replace(a,b)
+# En ensam fil har ingen sw.js att registrera
+a="'serviceWorker' in navigator && location.protocol"
+assert app.count(a)==1
+app=app.replace(a,"false && location.protocol")
 scripts={}
 def inline(m):
     src=m.group(1)
@@ -30,7 +33,6 @@ def inline(m):
     if src=='app.js': return '<script>window.__ASSETS='+json.dumps(assets)+';window.__A=p=>window.__ASSETS[p]||p;</script>\n<script>'+app.replace('</script','<\\/script')+'</script>'
     return '<script>'+rd(src).replace('</script','<\\/script')+'</script>'
 html=re.sub(r'<script src="([^"]+)"></script>',inline,html)
-html=re.sub(r'<script>if\("serviceWorker".*?</script>\n?','',html,flags=re.S)
 html=re.sub(r'<link rel="(manifest|apple-touch-icon)"[^>]*>\n?','',html)
 html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>')
 os.makedirs(os.path.join(root,'dist'),exist_ok=True)

@@ -100,7 +100,7 @@ Så blir det en plakett:
   - *Vrida*: kiwin, hästen, katten.
   - *Flytta*: kängurun hoppar. Marken är `ben` och ligger kvar, annars syns inte hoppet. Högst 7 % av figurens höjd, annars når öronen frågan.
   - *Tona*: ångan stiger, tonar bort och börjar om litet vid skorstenen. Stjärnans sken är osynligt i vila och tänds bara vid rätt svar.
-- **Om det blir trångt** mäter appen skärmen (`fitPlaque` i `app.js`) och går ned ett steg i taget tills alla svar syns: mindre figur (`lagom`, `liten`), ingen figur (`utan`), smalare ram (`trang`). På 360 × 740 ryms alla 438 frågor för de sex länderna, på svenska och engelska. Figuren är alltid med före frågan och på svarsskärmen.
+- **Om det blir trångt** mäter appen skärmen (`fitBoard` i `app.js`) och går ned ett steg i taget tills alla svar syns: stor text och figur (`stor`), vanlig, mindre figur (`lagom`, `liten`), ingen figur (`utan`), smalare ram (`trang`, `minst`). På 360 × 740 ryms alla 438 frågor för de sex länderna, på svenska och engelska. Figuren är alltid med före frågan och på svarsskärmen.
 
 Tre värden hör till landet: **leden** som figuren vrids kring, **skyltens färg** (samma som fältet) och **luften** under frågan, som ska vara figurens höjd plus några pixlar. Nya Zeeland har 112, alla andra 124.
 

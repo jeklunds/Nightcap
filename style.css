@@ -35,7 +35,7 @@
   --brass-lo:#7b5b3c;     /* mässing i skugga */
   --ink:#efe4d0;          /* text */
   --dim:#b09a80;          /* sekundär text */
-  --faint:#6e5947;        /* avstängt */
+  --faint:#937a62;        /* tredje rangen och avstängt, ljus nog att läsa */
   --chalk:#f0ebe0;        /* krita på skiffer */
   --verd:#7fae96;         /* ärg: rätt */
   --oxb:#c96b58;          /* oxblod: fel (ljus nog att läsa) */
@@ -54,13 +54,14 @@
   --ease:cubic-bezier(.2,.8,.2,1);
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
 }
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;
+  font-variant-numeric:lining-nums!important}   /* font: i en regel nollställer annars siffrorna till gemena (1p, 300) */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 img,svg{-webkit-user-drag:none;user-drag:none}
 input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 html,body{height:100%}
 html{overflow-x:clip}
-body{margin:0;background:var(--night);color:var(--ink);font:18px/1.45 var(--body);font-feature-settings:"lnum" 1;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;background:var(--night);color:var(--ink);font:18px/1.45 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
 h1,h2,h3{font-family:var(--title);font-weight:400;line-height:1.08;margin:0}
@@ -100,7 +101,12 @@ main.enter>*:nth-child(2){animation-delay:.03s}main.enter>*:nth-child(3){animati
   transition:transform .18s var(--spring),box-shadow .18s var(--ease),filter .18s}
 .btn:active{transform:translateY(2px) scale(.992);filter:brightness(.94);transition-duration:.06s;
   box-shadow:inset 0 2px 6px rgba(60,35,10,.45),0 0 0 2px #1a0c05,0 0 0 7px var(--mah),0 0 0 8px #1a0c05,0 4px 8px rgba(0,0,0,.5)}
-.btn:disabled{opacity:.42;filter:saturate(.7);pointer-events:none}
+/* Avstängd: mässing betyder "tryck här", så en knapp som väntar har ingen mässing alls */
+.btn:disabled{pointer-events:none;color:var(--faint);background:rgba(10,5,2,.3);box-shadow:inset 0 0 0 1px var(--hair2)}
+/* Huvudknappens plats längst ned. .long sätts i app.js när sidan är högre än skärmen: då ligger knappen kvar medan man skrollar. */
+.dock{margin-top:auto;position:relative;z-index:5}
+.long .dock{position:sticky;bottom:calc(14px + var(--sab))}
+.long .dock::before{content:"";position:absolute;inset:-26px -22px calc(-26px - var(--sab));z-index:-1;pointer-events:none;background:linear-gradient(rgba(22,10,4,0),rgba(22,10,4,.96) 30px)}
 .btn .stack{display:flex;flex-direction:column;align-items:center;line-height:1.12}
 .btn small{font:500 14.5px/1.3 var(--body);color:rgba(38,20,10,.75);margin-top:2px}
 /* Andraknapp: tunn mässingslinje, mässingstext */
@@ -119,6 +125,7 @@ main.enter>*:nth-child(2){animation-delay:.03s}main.enter>*:nth-child(3){animati
 
 /* ---------- Topprad ---------- */
 .top{display:flex;align-items:center;gap:12px;min-height:46px}
+.top .rn{flex:1;font-size:17px;color:var(--dim)}
 .ttl{flex:1}
 .ttl h2{font-size:26px;color:var(--ink)}
 .ttl p{font-style:italic;color:var(--dim);font-size:16px;margin-top:2px}
@@ -136,30 +143,35 @@ main.enter>*:nth-child(2){animation-delay:.03s}main.enter>*:nth-child(3){animati
 .ticks i.now{background:var(--brass-hi);box-shadow:0 0 6px rgba(218,191,146,.4)}
 
 /* ---------- Hem ---------- */
-.logo{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:clamp(18px,7vh,64px)}
+/* Allt på startsidan ryms på 360 x 740, även med ett sparat spel. Luften mellan logon och knappen tar upp resten. */
+.logo{display:flex;flex-direction:column;align-items:center;text-align:center;margin-block:auto}
 .logo h1{width:min(100%,340px);line-height:0;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6));animation:logo .9s var(--ease) both}
 .logo h1 img{display:block;width:100%;height:auto}
 @keyframes logo{from{opacity:0;transform:translateY(-6px) scale(.97)}}
-.logo .tag{margin-top:14px;font-style:italic;font-size:19px;line-height:1.35;color:var(--dim);max-width:22ch;text-wrap:balance}
-.logo .packnote{margin-top:10px;font-size:15px;color:var(--faint)}
-.menu{margin-top:auto;display:flex;flex-direction:column;gap:0}
-.menu .btn{min-height:72px;margin-bottom:22px}
+.logo .tag{margin-top:10px;font-style:italic;font-size:19px;line-height:1.3;color:var(--dim);max-width:22ch;text-wrap:balance}
+.menu{display:flex;flex-direction:column}
+.menu .btn{min-height:70px;margin:8px 0 20px}
 .rows{border-top:1px solid var(--hair)}
-.mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 4px;border-bottom:1px solid var(--hair);text-align:left;transition:background .15s}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;padding:9px 4px;border-bottom:1px solid var(--hair);text-align:left;transition:background .15s}
 .mrow:active{background:rgba(184,149,95,.08)}
+.mrow:disabled{pointer-events:none}.mrow:disabled b,.mrow:disabled .chev{color:var(--faint)}
 .mrow .tx{flex:1;display:flex;flex-direction:column;line-height:1.2}
-.mrow b{font:400 23px var(--title);color:var(--brass-hi)}
-.mrow small{font-size:15px;color:var(--dim);margin-top:3px}
+.mrow b{font:400 22px/1.15 var(--title);color:var(--brass-hi)}
+.mrow small{font-size:15px;color:var(--dim);margin-top:2px}
 .mrow .chev{color:var(--brass-lo);flex:none}
-.mrow.go b{color:var(--brass-hi)}
-.links{display:flex;justify-content:space-between;gap:6px;margin-top:10px}
-.links button{min-height:46px;padding:0 4px;font-size:16px;color:var(--dim);transition:color .15s}
+.mrow.go .chev{color:var(--brass-hi)}
+/* Enradiga rader: namn till vänster, läget till höger */
+.rows.sm{margin-top:2px}.rows.sm:empty{display:none}
+.rows.sm .mrow{min-height:52px;padding-block:6px}.rows.sm b{font-size:19px}.rows .val{font-size:16px;color:var(--dim)}
+.links{display:flex;justify-content:space-between;gap:6px;margin-top:4px}
+.links button{min-height:46px;padding:0 4px;font-size:17px;color:var(--dim);transition:color .15s}
 .links button:active{color:var(--ink)}
-.ver{text-align:center;color:var(--faint);font-size:13px;margin-top:2px}
+.ver{text-align:center;color:var(--faint);font-size:14px;line-height:1.35;text-wrap:balance}
 
 /* ---------- Formulär och listor ---------- */
 .card{display:grid;gap:4px;padding:18px 0 6px;border-top:1px solid var(--hair)}
 .card:first-of-type{border-top:0}
+.card .seg:last-child{border-bottom-color:transparent}
 .lbl{font:400 20px var(--title);color:var(--brass-hi);margin:0 0 6px}
 .seg{display:flex;gap:4px;border-bottom:1px solid var(--hair)}
 .seg button{flex:1;min-height:50px;padding:0 6px;font:500 17px var(--body);color:var(--dim);text-align:center;position:relative;transition:color .2s}
@@ -171,12 +183,12 @@ input[type=text],input[type=number],textarea,select{width:100%;min-height:54px;p
 input::placeholder,textarea::placeholder{color:var(--faint)}
 input:focus,textarea:focus,select:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--brass),inset 0 2px 6px rgba(0,0,0,.5)}
 textarea{min-height:110px;resize:vertical;line-height:1.4}
+.field textarea{min-height:78px}
 .err{color:var(--oxb);min-height:1.4em;font-size:16px}
 .err:empty{min-height:0}
-.plist{display:grid;gap:12px;padding-top:4px}
+.plist{display:grid;gap:11px;padding-top:4px}
 .prow{display:flex;gap:12px;align-items:center;animation:enter .3s var(--ease) both}
 .prow input{flex:1;min-width:96px}
-.prow.cl{flex-wrap:wrap}
 .dot{width:14px;height:14px;border-radius:50%;flex:none;background:var(--pc,currentColor);box-shadow:inset 0 -2px 2px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.3),0 0 0 2px rgba(0,0,0,.45)}
 .addrow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:6px;color:var(--brass-hi);font-weight:500;font-size:17px;
   box-shadow:inset 0 0 0 1px var(--hair2);background-image:linear-gradient(90deg,var(--hair) 50%,transparent 0),linear-gradient(90deg,var(--hair) 50%,transparent 0);
@@ -184,10 +196,11 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .addrow:active{background-color:rgba(184,149,95,.08)}
 .plist .hint{font-size:15.5px;color:var(--dim);line-height:1.4;padding-top:4px}
 .plist .hint:empty{display:none}
-.cultbtn{flex:1 1 100%;order:3;display:flex;align-items:center;gap:12px;min-height:54px;margin-left:26px;padding:6px 14px 6px 8px;border-radius:6px;color:var(--dim);font-size:17px;text-align:left;
-  box-shadow:inset 0 0 0 1px var(--hair2);transition:background .15s}
-.cultbtn:active{background:rgba(184,149,95,.08)}
-.cultbtn.set{color:var(--ink)}.cultbtn .cn{flex:1}.cultbtn .chev{color:var(--brass);flex:none}
+/* Hemlandet: flaggan bredvid namnet, eller ordet tills man valt */
+.cultbtn{flex:none;display:grid;place-items:center;min-width:64px;height:54px;padding:0 9px;border-radius:6px;color:var(--brass-hi);font-size:16px;
+  background:linear-gradient(90deg,var(--hair) 50%,transparent 0) 0 0/10px 1px repeat-x,linear-gradient(90deg,var(--hair) 50%,transparent 0) 0 100%/10px 1px repeat-x;box-shadow:inset 0 0 0 1px var(--hair2);transition:background-color .15s}
+.cultbtn.set{background:none}
+.cultbtn:active{background-color:rgba(184,149,95,.1)}
 .medbox{flex:none;width:40px;height:40px;display:grid;place-items:center}
 .medbox img.med{width:40px;height:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .nomed{display:block;width:34px;height:34px;border-radius:50%;border:1.5px dashed var(--hair)}
@@ -217,18 +230,27 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .modal>.card .btn{margin:6px 0 2px}
 @keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px)}}
 .modal.sheet{place-items:end center;padding:0}
-.modal.sheet>.card{max-width:520px;border-radius:14px 14px 0 0;border-bottom:0;gap:4px;padding:20px 18px calc(18px + var(--sab));animation:sheetup .3s var(--ease) both}
+.modal.sheet>.card{max-width:520px;max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain;border-radius:14px 14px 0 0;border-bottom:0;gap:4px;padding:18px 16px calc(16px + var(--sab));animation:sheetup .3s var(--ease) both}
 @keyframes sheetup{from{transform:translateY(60px);opacity:0}}
 .sheet .opt{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 6px;border-bottom:1px solid var(--hair2);font-size:19px;text-align:left;width:100%;transition:background .15s}
 .sheet .opt:last-of-type{border-bottom:0}
 .sheet .opt .cn{flex:1}.sheet .opt .tick{color:var(--brass-hi);font-size:20px}
 .sheet .opt.on{color:var(--brass-hi)}
 .sheet .opt:active{background:rgba(184,149,95,.1)}
+/* Kategorier: medaljongen är knappen. Bortvalda ligger kvar, nedtonade. */
+.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 6px;padding:6px 0}
+.mdl{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 2px 3px;border-radius:8px;font-size:15px;line-height:1.15;text-align:center;color:var(--ink);transition:background .15s,color .2s}
+.mdl span{display:grid;place-items:center;min-height:2.3em;text-wrap:balance}
+.mdl .ic{width:52px;height:52px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55));transition:transform .2s var(--spring),filter .25s,opacity .25s}
+.mdl:active .ic{transform:scale(.92)}
+.mdl[aria-pressed=false]{color:var(--faint)}
+.mdl[aria-pressed=false] .ic{opacity:.34;filter:grayscale(.75)}
 .mrowline{display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid var(--hair2);font-size:18px}
 .mrowline>span{flex:1}
-.toast{position:fixed;left:50%;bottom:calc(28px + var(--sab));transform:translateX(-50%);padding:12px 20px;border-radius:7px;font:400 18px var(--title);color:#26140a;z-index:60;
-  background:var(--brassface);background-blend-mode:multiply,normal;box-shadow:0 0 0 2px #1a0c05,0 0 0 6px var(--mah),0 0 0 7px #1a0c05,0 10px 20px rgba(0,0,0,.6);animation:toast .3s var(--spring) both;white-space:nowrap;max-width:90vw}
-@keyframes toast{from{opacity:0;transform:translate(-50%,14px)}}
+/* Besked: en lugn, mörk skylt högst upp. Aldrig mässing (det är inget att trycka på) och aldrig ovanpå huvudknappen. */
+.toast{position:fixed;left:50%;top:calc(62px + var(--sat));transform:translateX(-50%);padding:12px 20px;border-radius:7px;font:500 17px/1.3 var(--body);color:var(--ink);z-index:60;text-align:center;
+  background:#24130a;box-shadow:inset 0 0 0 1px var(--hair),0 0 0 1px #0e0703,0 12px 24px rgba(0,0,0,.65);animation:toast .3s var(--ease) both;width:max-content;max-width:calc(100vw - 44px)}
+@keyframes toast{from{opacity:0;transform:translate(-50%,-14px)}}
 
 /* ---------- Rundintro och lämna över ---------- */
 .intro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:12px 0}
@@ -236,16 +258,9 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .intro h2{font-size:clamp(36px,11vw,50px);color:var(--brass-hi);text-shadow:0 2px 0 var(--mah-dk),0 3px 0 #0e0703;text-wrap:balance}
 .intro p{color:var(--dim);font-size:19px;max-width:28ch;text-wrap:balance}
 .intro.lead{flex:none;align-items:flex-start;text-align:left;padding:4px 0 0;gap:6px}
-.intro.lead h2{font-size:clamp(34px,10vw,44px)}
-/* Mässingsmynt med mahognykant */
-.coin{flex:none;display:grid;place-items:center;border-radius:50%;width:92px;height:92px;color:#26140a;font:400 32px var(--title);white-space:nowrap;
-  background:var(--brassface);background-blend-mode:multiply,normal;
-  box-shadow:inset 0 2px 0 rgba(255,240,205,.55),inset 0 -3px 0 rgba(80,50,20,.45),inset 0 0 0 7px rgba(0,0,0,.06),0 0 0 2px #1a0c05,0 0 0 8px var(--mah),0 0 0 9px #1a0c05,0 14px 24px rgba(0,0,0,.6);
-  animation:coin .7s var(--spring) both}
-.coin[data-t=order]{font-size:22px;letter-spacing:.04em}
-.coin[data-t=clues]{font-size:22px;letter-spacing:.04em}
+.intro.lead h2{font-size:clamp(32px,9.4vw,42px);text-wrap:pretty}
 @keyframes coin{from{opacity:0;transform:rotateY(80deg) scale(.8)}}
-.intro .coin{margin-bottom:12px}
+.rmed{display:block;width:132px;height:132px;margin-bottom:8px;filter:drop-shadow(0 12px 16px rgba(0,0,0,.6));animation:coin .7s var(--spring) both}
 .pass{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
 .pass .to{color:var(--dim);font-size:19px;margin-top:20px}
 .pass .who{font:400 clamp(48px,15vw,72px)/1.02 var(--title);color:var(--brass-hi);text-shadow:0 3px 0 var(--mah-dk),0 4px 0 #0e0703;word-break:break-word;text-wrap:balance;animation:enter .5s .1s var(--ease) both}
@@ -271,40 +286,58 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .cband .tx{flex:1;display:flex;flex-direction:column;line-height:1.2}
 .cband b{font:400 21px/1.15 var(--title);color:var(--ink)}
 .cband small{font-size:15px;color:var(--dim)}
-/* Skiffertavla i snidad träram */
-.slate{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:clamp(180px,31vh,290px);padding:22px 22px 26px;border-radius:8px;border:9px solid transparent;
+/* Skiffertavla i snidad träram. Den växer tills skärmen är full, och fitBoard i app.js väljer den största texten som ryms. */
+.slate{position:relative;flex:1 1 auto;display:flex;flex-direction:column;min-height:120px;max-height:440px;padding:16px 18px 18px;border-radius:8px;border:9px solid transparent;
   background:linear-gradient(rgba(20,28,30,.35),rgba(20,28,30,.35)) padding-box,url(img/tex-slate.webp) center/600px auto padding-box,var(--woodframe) border-box;
   box-shadow:0 0 0 1.5px #0e0703,inset 0 0 0 1px #0e0703,inset 0 3px 8px rgba(0,0,0,.55),0 -1px 0 1.5px rgba(255,205,160,.10),0 18px 30px rgba(0,0,0,.6);
   animation:settle .45s var(--ease) both}
 .slate::after{content:"";position:absolute;inset:6px;border:1px solid rgba(236,212,155,.13);border-radius:2px;pointer-events:none}
 @keyframes settle{from{opacity:0;transform:translateY(-6px) scale(.985)}}
-.slate .cat{display:flex;align-items:center;gap:8px;font-size:15px;color:#a9b1ad;margin-bottom:12px}
-.slate .cat img{width:26px;height:26px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
-.slate .q{font:400 clamp(24px,7vw,29px)/1.22 var(--title);color:var(--chalk);text-wrap:pretty;overflow-wrap:break-word;hyphens:manual}
-.slate .qpack{margin-top:12px;font-size:14.5px;font-style:italic;color:#a9b1ad}
-
-/* Land utan plakett: flagga och namn överst på skiffertavlan */
-.om{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:12px}
-.om .cf.med{width:30px}.om b{flex:1;font:400 18px/1.2 var(--title);color:var(--brass-hi)}.om .cat{margin:0}
+.slate .cat{display:flex;align-items:center;gap:9px;font-size:16px;line-height:1.2;color:#b4bcb7}
+.slate .cat img{width:36px;height:36px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.slate .q{margin-block:auto;padding:8px 0;font:400 29px/1.2 var(--title);color:var(--chalk);text-wrap:pretty}
+.slate.stor .q{font-size:36px;line-height:1.16;text-wrap:balance}
+.slate.mellan .q{font-size:32px;line-height:1.18;text-wrap:balance}
+.nb{white-space:nowrap}
+.slate.lagom .q{font-size:26px}
+.slate.liten{padding-block:12px 13px}.slate.liten .q{font-size:23px;padding:5px 0}
+.slate.trang{padding:9px 14px 9px}.slate.trang .q{font-size:20.5px;padding:3px 0;overflow-wrap:break-word}
+.slate:is(.liten,.trang) .cat img{width:28px;height:28px}
+/* Med ledtrådar: frågan överst, raderna fyller resten */
+.slate.has-clues .q{margin-block:0;font-size:25px}
+.slate.has-clues.stor .q{font-size:29px;padding:12px 0 10px}.slate.has-clues.mellan .q{font-size:27px}
+.slate.has-clues.liten .q{font-size:22px}.slate.has-clues.trang .q{font-size:20px}
+/* Land utan plakett: namnet på en skylt i ramen och flaggan nere till höger, som på plaketterna */
+.slate.land{margin-top:12px;padding-top:22px}
+.slate .namn{position:absolute;top:-19px;left:50%;transform:translateX(-50%);--skylt:#2b150a}
+.slate .foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.slate .foot .cf.med{width:78px}
+.slate:is(.liten,.trang) .foot .cf.med{width:48px}
+.slate.land.trang{padding-top:16px}
 
 /* Landets plakett: handmålad emalj, ritad med tools/landstema (se docs/landsguide.md).
    Ramen är fyra hörn och ett varv av mönstret som upprepas i hela varv, så att inget motiv klipps. */
 .plak{position:relative;border:30px solid transparent;border-image:var(--ram) 90/30px round;border-radius:11px;background:var(--falt) center/cover border-box;color:var(--ptext);box-shadow:0 14px 22px rgba(0,0,0,.6)}
+.plak.fr{flex:1 1 auto;max-height:430px}.fr.has-clues{max-height:560px}
 .enter .plak.fr{animation:settle .45s var(--ease) both}
 .rad{position:absolute;inset:-30px 0 auto;height:30px;display:flex}
 .rad::before,.rad::after{content:"";flex:1;background:var(--kant) 0 0/66px 30px round}
 .namn{position:relative;top:-1px;height:32px;padding:0 15px;display:grid;place-items:center;white-space:nowrap;font:400 20px/1 var(--title);border-radius:3px 3px 6px 6px;color:#e9cd92;background:var(--skylt);
   box-shadow:inset 0 0 0 1.5px #a9854c,inset 0 2.5px 0 #e7cd93,0 2px 4px rgba(0,0,0,.7);text-shadow:0 1px 0 #5d3f1a,0 -1px 0 rgba(255,246,216,.35)}
 .plak .txt{padding:16px 10px var(--luft) 12px}
-.plak .q{font:400 25px/1.24 var(--title);text-wrap:pretty;overflow-wrap:break-word}
+.plak .q{font:400 25px/1.24 var(--title);text-wrap:pretty}
 .plak .cat{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 172px);display:grid;gap:5px;justify-items:start;font-size:15.5px;line-height:1.2;opacity:.86}
 .plak .cat img{width:34px;height:34px;display:block}
 .figur{position:absolute;right:2px;bottom:-9px;width:152px;aspect-ratio:300/236;pointer-events:none}
 .figur i{position:absolute;inset:0;background:var(--ben) center/100% 100%}
 .figur .kropp{background-image:var(--kropp);transform-origin:var(--led);opacity:var(--vila,1)}
 .glans{position:absolute;inset:-28px;border-radius:9px;pointer-events:none;background:linear-gradient(104deg,transparent 42%,rgba(255,244,214,.2) 50%,transparent 58%) 160% 0/250% 100% no-repeat}
-/* Ont om plats: fitPlaque i app.js går nedåt i listan tills allt syns utan att skrolla */
-.plak.lagom .q,.plak.liten .q,.plak.utan .q{font-size:22px}.plak.trang .q{font-size:20px}
+/* fitBoard i app.js väljer det största steget där allt syns utan att skrolla */
+.plak.stor .q{font-size:29px;line-height:1.2}
+.plak.stor .txt{padding-bottom:calc(var(--luft) + 18px)}.plak.stor .figur{width:160px}
+.plak.stor .cat{max-width:calc(100% - 180px)}.plak.stor .cat img{width:40px;height:40px}
+.plak.stor.has-clues .q{font-size:25px}
+.plak.lagom .q,.plak.liten .q,.plak.utan .q{font-size:22px}.plak.trang .q{font-size:20px;overflow-wrap:break-word}
 .plak.lagom .txt{padding-bottom:calc(var(--luft) - 24px)}.plak.lagom .figur{width:122px}
 .plak.liten .txt{padding:12px 10px calc(var(--luft) - 50px) 12px}.plak.liten .figur{width:92px}
 .plak.utan .txt{padding:10px 8px 36px}.plak.utan .figur{display:none}
@@ -315,10 +348,22 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .trang .rad{inset:-22px 0 auto;height:22px}.trang .rad::before,.trang .rad::after{background-size:48.4px 22px}.trang .namn{height:25px;font-size:17px}
 .plak.trang .txt{padding:7px 8px 32px}.plak.trang .cat{left:8px;bottom:4px}
 .trang .clues{margin-top:5px}.trang .clues li{padding:4px 0;min-height:33px;font-size:17px}
-.plak.trang~.opts .opt{min-height:51px;padding-block:4px}.plak.trang~.btn.clue{min-height:48px;padding-block:8px;margin-block:0}
+.fr.trang~.opts .opt{min-height:51px;padding-block:4px}
+.plak.utan.has-clues .q{font-size:24px}.plak.utan.has-clues .clues li{font-size:18px;min-height:48px;padding-block:5px}.plak.utan.has-clues .txt{padding-bottom:38px}
+/* Ledtrådarna delar på plakettens höjd, precis som på tavlan */
+.plak.fr.has-clues,.plak.has-clues .txt,.plak .clues{display:flex;flex-direction:column}.plak.has-clues .txt,.plak .clues,.plak .clues li{flex:1 1 auto}
+/* Sista utvägen på riktigt små skärmar */
+.slate.minst{padding:6px 12px 7px;border-width:7px}.slate.minst .q{font-size:19px;line-height:1.16;padding:2px 0}.slate.minst .cat img{width:24px;height:24px}
+.slate.land.minst{padding-top:15px}.slate.minst .foot .cf.med{width:36px}
+.plak.minst{border-width:16px;border-image-width:16px}.plak.minst .figur{display:none}.plak.minst .q{font-size:19px;line-height:1.16}
+.plak.minst .txt{padding:8px 8px 27px}.plak.minst .cat{display:flex;align-items:center;gap:7px;left:8px;bottom:2px;max-width:none;font-size:14.5px}.plak.minst .cat img{width:22px;height:22px}
+.minst .clues{margin-top:3px}.fr.minst .clues li{font-size:16.5px;line-height:1.2;min-height:30px;padding-block:3px}.minst .clues .next button{margin-block:2px}
+.fr.minst~.opts .opt{min-height:44px;padding-block:2px}.fr.minst~.opts.two .opt{min-height:46px;font-size:17px}
 .plak .clues{border-color:color-mix(in srgb,var(--ptext) 22%,transparent)}
 .plak .clues li{color:inherit;border-color:color-mix(in srgb,var(--ptext) 14%,transparent)}
 .plak .clues b i{color:inherit;opacity:.9}
+.plak .clues li{align-items:center}
+.plak .next button{background:color-mix(in srgb,var(--ptext) 10%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ptext) 50%,transparent)}.plak .next em{color:inherit}
 /* Före frågan och bredvid domen: samma plakett i mindre format */
 .plak.visa{width:min(272px,76vw);aspect-ratio:1.2;animation:settle .6s var(--ease) both}
 .plak.visa .figur{width:98%;right:1%;bottom:-6px}
@@ -329,18 +374,32 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .clues{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid rgba(240,235,224,.16)}
 .clues li{display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid rgba(240,235,224,.10);font-size:18.5px;line-height:1.28;color:var(--chalk);min-height:43px}
 .clues li:last-child{border-bottom:0;padding-bottom:0}
+/* Tavlan med ledtrådar: raderna delar på höjden */
+.slate .clues{flex:1 1 auto;display:flex;flex-direction:column;margin-top:4px}.slate .clues li{flex:1 1 auto;align-items:center}
+.slate.stor .clues li{font-size:20px;min-height:54px}
+.slate:is(.liten,.trang) .clues li{font-size:17.5px;min-height:36px;padding-block:4px}
+.fr .clues li.next{padding-block:0}
 .clues b{flex:none;width:26px;font:400 20px var(--title);color:var(--brass-hi)}
 .clues b i{font:400 14px var(--body);margin-left:1px;color:#a9b1ad}
 .clues li:not(.now):not(.wait) b{opacity:.8}
-.clues li.wait b{opacity:.65}
-.clues li.wait span{flex:1;align-self:center;height:1px;background:repeating-linear-gradient(90deg,rgba(240,235,224,.22) 0 5px,transparent 5px 10px)}
-.clues li.now span{animation:chalk .45s var(--ease) both}
+.clues li.wait b{opacity:.6}
+/* Texten finns redan på plats men syns inte: raden är lika hög före och efter */
+.clues .wait .led,.clues .next .led{visibility:hidden}
+.clues li.wait{position:relative}
+.clues li.wait::after{content:"";position:absolute;left:38px;right:0;top:50%;height:1px;background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 10px);opacity:.22}
+.clues li.next{padding:0;border-bottom-color:transparent}
+.clues .next button{position:relative;flex:1;align-self:stretch;display:flex;align-items:center;gap:12px;margin:3px -8px;padding:4px 8px;border-radius:6px;line-height:inherit;
+  background:rgba(218,191,146,.10);box-shadow:inset 0 0 0 1.5px rgba(218,191,146,.6);transition:background .15s}
+.clues .next button:active{background:rgba(218,191,146,.26)}
+.clues .next em{position:absolute;left:46px;top:50%;transform:translateY(-50%);font:400 18px/1.2 var(--title);color:var(--brass-hi)}
+.clues li.now .led{animation:chalk .45s var(--ease) both}
 @keyframes chalk{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -2% 0 0)}}
-.has-clues{justify-content:flex-start}
-.has-clues .q{font-size:clamp(21px,6vw,25px)}
-.btn.clue{margin-top:2px}
-/* Alla fyra svar ska synas även när sista ledtråden är framme */
-.has-clues~.opts .opt{min-height:56px;padding-block:5px}
+/* Ledtrådsfrågor har korta svar: två och två, så att tavlan får plats för ledtrådarna */
+.opts.two{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.opts.two .opt{min-height:62px;padding:6px 2px;gap:10px;font-size:18px;line-height:1.16}
+.opts.two .opt .k{width:32px;height:32px;font-size:16px}
+.fr.trang~.opts.two .opt{min-height:52px}
+.opts.two .opt .m{width:16px;font-size:17px}
 .opts{margin-top:auto;border-top:1px solid var(--hair);padding-top:0}
 .opt{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 6px;border-bottom:1px solid var(--hair);text-align:left;font-size:19.5px;line-height:1.25;color:var(--ink);overflow:hidden;
   animation:optin .4s var(--ease) both;transition:background .2s}
@@ -352,7 +411,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
   background:var(--brassface);background-blend-mode:multiply,normal;
   box-shadow:inset 0 1px 0 rgba(255,240,200,.5),0 0 0 2px var(--mah),0 0 0 3px #1a0c05,0 3px 5px rgba(0,0,0,.4);transition:transform .2s var(--spring)}
 .opt:active .k{transform:scale(.9)}
-.opt .t{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto}
+.opt .t{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:14 5 5}
 .opt .v{flex:0 1 auto;max-width:46%;text-align:right;color:var(--dim);font-size:16px;line-height:1.25;overflow-wrap:anywhere}
 .opt .m{flex:none;width:22px;text-align:center;font-size:20px}
 /* Det valda alternativet lyser till innan svaret visas */
@@ -365,16 +424,18 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 @keyframes pickk{from{transform:scale(.6)}}
 .hint-o{font-size:16px;color:var(--dim);text-align:center;margin-top:auto}
 .hint-o+.opts{margin-top:8px}
-/* Vem/vilken störst: två stora rader */
 /* Facit */
-.opts.locked .opt{pointer-events:none;animation:none}
+.opts.locked .opt{pointer-events:none;animation:none;min-height:50px;padding-block:6px}
 .opt.ok{background:linear-gradient(90deg,rgba(127,174,150,.20),rgba(127,174,150,.02));color:#f3f6ee}
 .opt.ok .k{background:var(--verd);color:#0f2117;box-shadow:0 0 0 2px #2f4d3e,0 0 0 3px #0b140f}
 .opt.ok .m,.opt.ok .v{color:var(--verd)}
 .opt.no{background:linear-gradient(90deg,rgba(201,107,88,.18),rgba(201,107,88,.02))}
 .opt.no .k{background:var(--oxb);color:#2a0d08;box-shadow:0 0 0 2px var(--oxb-dk),0 0 0 3px #140503}
 .opt.no .m{color:var(--oxb)}
-.opt.dim{color:var(--faint)}.opt.dim .k{opacity:.35}
+.opt.dim{color:var(--faint)}.opt.dim .k{opacity:.4}
+/* Ordna: rätt ordning visas lugnt, bara myntet säger om man hade den på rätt plats */
+.opt.off .k{background:var(--oxb);color:#2a0d08;box-shadow:0 0 0 2px var(--oxb-dk),0 0 0 3px #140503}
+.opt .t small{display:block;font-size:15px;color:var(--dim);margin-top:1px}
 .reveal .opt.ok{animation:sweep .6s .15s var(--ease) both}
 .reveal .opt.no{animation:shake .4s .1s both}
 @keyframes sweep{from{background-size:0 100%}to{background-size:100% 100%}}
@@ -382,15 +443,10 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 @keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
 
 /* Gissa siffran */
-.say{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0}
-.say p{font:400 22px var(--title);color:var(--ink)}
-.say .unit{font-size:16px}
-.mouth{display:flex;justify-content:center;align-items:center;gap:7px;height:52px}
-.mouth i{width:7px;border-radius:99px;background:var(--brass);animation:eq 1.2s ease-in-out infinite}
-.mouth i:nth-child(2){animation-delay:.15s}.mouth i:nth-child(3){animation-delay:.3s}.mouth i:nth-child(4){animation-delay:.45s}.mouth i:nth-child(5){animation-delay:.6s}
-@keyframes eq{0%,100%{height:8px;opacity:.6}50%{height:44px;opacity:1}}
 .answer{margin-top:auto;display:flex;flex-direction:column;align-items:center;padding:6px 0 2px}
 .answer .lab{font-size:16px;color:var(--dim)}
+.answer .lab.say{font:400 22px var(--title);color:var(--ink)}
+.big.ask{color:var(--brass);opacity:.8}
 .big{font:400 clamp(60px,19vw,84px)/1 var(--title);color:var(--brass-hi);text-shadow:0 3px 0 var(--mah-dk),0 4px 0 #0e0703;margin-top:4px}
 .unit{text-align:center;color:var(--dim);font-size:18px;margin-top:4px}
 .tol{text-align:center;color:var(--dim);font-size:16.5px}.tol b{color:var(--ink);font-weight:500}
@@ -399,7 +455,8 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 /* ---------- Svaret ---------- */
 .qmini{font-style:italic;font-size:17px;line-height:1.35;color:var(--dim);margin-top:2px}
 .verdict h2{font-size:clamp(50px,16vw,62px);color:var(--brass-hi);text-shadow:0 2px 0 var(--mah-dk),0 3px 0 #0e0703;animation:stamp .45s var(--spring) both;transform-origin:left 60%}
-.verdict.med{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.verdict{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.verdict .stamp{flex:none;width:84px;height:84px;margin-right:4px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6));animation:coin .6s .1s var(--spring) both}
 .verdict.no h2{color:#e2b9a6}
 .verdict .rule{display:block;width:56px;height:2px;margin:14px 0 12px;background:var(--verd);transform-origin:left;animation:grow .5s .18s var(--ease) both}
 .verdict.no .rule{background:var(--oxb)}
@@ -408,26 +465,39 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 @keyframes stamp{0%{opacity:0;transform:scale(1.35)}60%{opacity:1}100%{transform:scale(1)}}
 .quip{font-style:italic;font-size:18px;color:var(--ink);margin-top:-8px;animation:enter .4s .3s var(--ease) both}
 .reveal{margin-top:4px}
+/* Små skärmar: svarssidan drar ihop sig i två steg innan den börjar skrolla */
+.tat{gap:9px}.tat .verdict h2{font-size:46px}.tat .verdict .rule{margin:8px 0 7px}.tat .stamp{width:68px;height:68px}.tat .opts.locked .opt{min-height:44px;padding-block:4px}
+.tat .fun{font-size:17px;line-height:1.35}.tat .lnk.rep{min-height:36px}.tat .quip{margin-top:-5px}
+.tatare{gap:6px}.tatare .verdict h2{font-size:38px}.tatare .verdict .rule{margin:4px 0}.tatare .stamp{width:56px;height:56px}
+.tatare .opts.locked .opt{min-height:38px;padding-block:2px;font-size:17.5px}.tatare .opts.locked .opt .k{width:30px;height:30px;font-size:15px}
+.tatare .plak.mini{width:104px;height:83px}.tatare .quip{font-size:16.5px;margin-top:-3px}.tatare .fun{font-size:16.5px;line-height:1.3}.tatare .lnk.rep{min-height:30px}
 .reveal .opts{margin-top:0}
-.fun{position:relative;padding:2px 0 2px 16px;font-size:17px;line-height:1.5;color:var(--dim);border-left:1.5px solid var(--brass);animation:enter .45s .35s var(--ease) both}
+.fun{padding:0 4px;font-size:18px;line-height:1.45;color:var(--ink);text-wrap:pretty;animation:enter .45s .35s var(--ease) both}
 .res-num{display:flex;flex-direction:column;align-items:center;padding:4px 0}
 .res-num .big{font-size:56px}
 
 /* ---------- Ställning ---------- */
 .board{display:grid;border-top:1px solid var(--hair)}
-.brow{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 4px;border-bottom:1px solid var(--hair);overflow:hidden;animation:enter .4s var(--ease) both}
+.brow{position:relative;overflow:hidden;min-height:64px;display:grid;grid-template-columns:22px 14px 1fr auto auto;align-items:center;gap:0 12px;padding:9px 4px 10px;border-bottom:1px solid var(--hair2);animation:enter .4s var(--ease) both}
 .brow:nth-child(2){animation-delay:.08s}.brow:nth-child(3){animation-delay:.16s}.brow:nth-child(4){animation-delay:.24s}.brow:nth-child(n+5){animation-delay:.32s}
+.brow .rk{font:400 18px var(--title);color:var(--brass)}
+.brow .nm{font:400 22px/1.15 var(--title);color:var(--ink);overflow-wrap:anywhere}
+.brow .plus{color:var(--verd);font-size:17px}
+.brow .sc{min-width:44px;text-align:right;font:400 30px/1.2 var(--title);color:var(--brass-hi)}
+/* Hela raden fylls efter poängen, ledaren har full rad */
 .brow .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(184,149,95,.05),rgba(184,149,95,.16));box-shadow:inset -2px 0 0 rgba(218,191,146,.35);transition:width 1.2s var(--ease) .2s}
-.brow>*:not(.fill){position:relative}
-.brow .rk{width:20px;font:400 18px var(--title);color:var(--brass)}
-.brow .nm{flex:1;font:400 22px var(--title);color:var(--ink)}
-.brow .plus{color:var(--verd);font-size:16px}
-.brow .sc{min-width:48px;text-align:right;font:400 30px var(--title);color:var(--brass-hi)}
+.brow>:not(.fill){position:relative}
+.board.few .brow{min-height:78px}.board.few .nm{font-size:26px}.board.few .sc{font-size:38px}
+.board.many .brow{min-height:52px;padding-block:5px}.board.many .nm{font-size:20px}.board.many .sc{font-size:26px}.board.many~.upnext .ic{width:36px;height:36px}
+.upnext{display:flex;align-items:center;gap:12px;margin-top:auto;padding:4px 4px 0;font-size:16px;color:var(--dim)}
+.upnext .ic{width:44px;height:44px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+.upnext b{display:block;font:400 20px/1.2 var(--title);color:var(--ink)}
+.upnext+.dock{margin-top:0}
 
 /* ---------- Kvällens slut ---------- */
-.final-head{display:flex;flex-direction:column;gap:4px;padding-top:4px}
-.final-head .rn{font-size:16px;color:var(--dim);animation:enter .4s var(--ease) both}
-.final-head h2{font-size:clamp(46px,15vw,60px);color:var(--brass-hi);text-shadow:0 2px 0 var(--mah-dk),0 3px 0 #0e0703;animation:stamp .6s 1.05s var(--spring) both;transform-origin:left 60%;overflow-wrap:anywhere}
+.final-head{display:flex;flex-direction:column;gap:4px}
+.row.last{margin-top:auto;padding-top:8px}
+.final-head h2{font-size:clamp(46px,15vw,60px);color:var(--brass-hi);text-shadow:0 2px 0 var(--mah-dk),0 3px 0 #0e0703;animation:stamp .6s 1.05s var(--spring) both;transform-origin:left 60%;text-wrap:balance}
 .final-head .ttl2{font-style:italic;font-size:20px;color:var(--ink);animation:enter .5s 1.3s var(--ease) both}
 /* Pall: snidade valnötsblock med mässingskant, steg 2 till vänster, 1 i mitten, 3 till höger */
 .pall{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px 0 0}
@@ -436,15 +506,15 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .pod .plab{width:100%;padding:0 2px;margin-bottom:8px;text-align:center;display:flex;flex-direction:column;align-items:center}
 .pod .pnm{display:block;width:100%;font:400 21px/1.08 var(--title);color:var(--ink);text-wrap:balance}
 .pod.r1 .pnm{color:var(--brass-hi)}
-.pod .psc{font-size:15px;color:var(--dim);white-space:nowrap;margin-top:2px}
-.blk{position:relative;width:100%;height:var(--h);display:grid;place-items:start center;padding-top:12px;border-radius:3px 3px 0 0;
+.pod .ptt{display:block;width:100%;font-style:italic;font-size:15px;line-height:1.2;color:var(--dim);margin-top:3px;text-wrap:balance}
+.pod .psc{font-size:15.5px;color:var(--dim);white-space:nowrap;margin-top:3px}
+.blk{position:relative;width:100%;height:var(--h);display:flex;flex-direction:column;align-items:center;padding-top:12px;border-radius:3px 3px 0 0;
   background:linear-gradient(rgba(97,61,41,.5),rgba(40,20,10,.75)),url(img/tex-wood.webp) var(--bp,40%) 0/360px auto;
   box-shadow:inset 0 4px 0 var(--metal-c,var(--brass)),inset 0 5px 0 rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.5),inset 1px 0 0 rgba(255,210,170,.08),0 14px 20px rgba(0,0,0,.5)}
-.blk .cap{display:none}
 .blk .num{font:400 var(--fs) var(--title);line-height:1;color:var(--metal-c,var(--brass-hi));text-shadow:0 -1px 0 rgba(0,0,0,.8),0 1px 0 rgba(255,225,170,.18)}
 .r1{--h:150px;--fs:56px;--bp:12%;--metal-c:#dabf92}
 .r2{--h:108px;--fs:44px;--bp:55%;--metal-c:#c4c2bc}
-.r3{--h:78px;--fs:38px;--bp:88%;--metal-c:#b97c55}
+.r3{--h:84px;--fs:38px;--bp:88%;--metal-c:#b97c55}
 .plist.fin{gap:0;border-top:1px solid var(--hair);padding-top:0}
 .pr{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 2px;border-bottom:1px solid var(--hair);animation:enter .45s both}
 .pr .rk{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:400 15px/1 var(--title);color:#26140a;background:var(--brassface);background-blend-mode:multiply,normal;box-shadow:0 0 0 2px var(--mah),0 0 0 3px #1a0c05}
@@ -455,16 +525,13 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .sect{font:400 21px var(--title);color:var(--brass-hi);margin:10px 0 -8px}
 .titlelist{display:grid;border-top:1px solid var(--hair)}
 .tl{display:flex;gap:14px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--hair);animation:enter .45s both}
-.tl .badge{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#26140a;background:var(--brassface);background-blend-mode:multiply,normal;box-shadow:inset 0 1px 0 rgba(255,240,205,.5),0 0 0 2px var(--mah),0 0 0 3px #1a0c05,0 4px 6px rgba(0,0,0,.4)}
-.tl img.badge{background:none;box-shadow:none;width:48px;height:48px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
-.tl .fb.badge .flag{width:28px;height:auto}
+.tl .badge{flex:none;width:50px;height:50px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 .tl .t{flex:1;font:400 19px/1.2 var(--title);color:var(--ink)}
 .tl .t small{display:block;font:400 16px var(--body);color:var(--brass-hi);margin-top:2px}
 .tl .t .why{display:block;font:italic 400 15px var(--body);color:var(--dim);margin-top:1px}
 
 /* ---------- Statistik ---------- */
 .ttl h2,.pr .n,.hs-ps span{overflow-wrap:anywhere}
-.tl img.badge{margin:0 -2px}
 .note{font-size:15.5px;line-height:1.4;color:var(--dim)}
 .hs,.drs,.cats,.cmp{border-top:1px solid var(--hair)}
 .sect+.hs,.sect+.drs,.sect+.cats,.sect+.hs-games{margin-top:4px}
@@ -478,8 +545,11 @@ button.hs-row:active,.dr:active{background:rgba(184,149,95,.08)}
 .hs-w{flex:none;font:400 30px/1 var(--title);text-align:right;color:var(--brass-hi);white-space:nowrap}
 .hs-w small{display:block;font:400 14.5px var(--body);color:var(--dim);margin-top:4px}
 .hs-w.sm{font:400 15px var(--body);color:var(--dim)}
+/* Direkt under flikarna räcker flikarnas egen linje */
+.seg+:is(.hs,.drs,.recs){border-top:0;margin-top:-14px}
 /* Namn och filter att trycka på */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.form .chips.two{display:grid;grid-template-columns:1fr 1fr}.form .chips.two .chip{padding:4px 10px;font-size:16px;line-height:1.15;white-space:normal}
 .chip{min-height:44px;padding:0 15px;border-radius:6px;font:400 17px var(--title);color:var(--brass-hi);box-shadow:inset 0 0 0 1px var(--hair);transition:background .15s,transform .16s var(--spring);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip:active{transform:scale(.96);background:rgba(184,149,95,.14)}
 .chip[aria-pressed=false]{color:var(--dim)}
@@ -548,17 +618,22 @@ button.hs-row:active,.dr:active{background:rgba(184,149,95,.08)}
 /* Låga skärmar: tätare så att svaren syns utan skrollning */
 @media (max-height:780px){
   main{gap:12px}
-  .slate{min-height:150px;padding:16px 18px 18px}
   .opt{min-height:58px}
   .verdict h2{font-size:clamp(46px,13vw,56px)}
 }
+/* Stora telefoner: större text på tavlan och i svaret */
+@media (min-width:390px) and (min-height:820px){
+  .slate.stor .q{font-size:40px}.slate.mellan .q{font-size:35px}.slate.has-clues.stor .q{font-size:32px}.slate.stor .clues li{font-size:21px}
+  .plak.stor .q{font-size:33px}.plak.stor.has-clues .q{font-size:27px}.plak.stor .figur{width:186px}.plak.stor .cat{max-width:calc(100% - 204px)}.plak.stor .txt{padding-bottom:calc(var(--luft) + 40px)}
+  .plak.stor .clues li{font-size:19.5px}
+  .fun{font-size:19.5px}.qmini,.quip{font-size:18.5px}
+}
 @media (max-height:700px){
-  main{gap:12px}
-  .slate{min-height:130px;padding:16px 18px 18px}
-  .slate .cat{margin-bottom:8px}
-  .slate .q{font-size:clamp(22px,6.4vw,26px)}
-  .opt{min-height:56px}
+  main{gap:10px}
+  .opt{min-height:54px}
   .btn{min-height:56px}
+  .mrow{min-height:60px;padding-block:7px}.menu .btn{min-height:62px;margin-bottom:16px}
+  .rmed{width:104px;height:104px}
 }
 @media (max-width:370px){
   .brd{padding:12px 8px}.brd span{gap:12px}
@@ -575,9 +650,9 @@ button.hs-row:active,.dr:active{background:rgba(184,149,95,.08)}
 /* Landsflaggor (ersätter mässingsmedaljongerna) */
 .cf{display:inline-block;flex:none;line-height:0;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(15,7,3,.9),0 0 0 2.5px var(--brass),0 3px 6px rgba(0,0,0,.55)}
 .cf .flag{display:block;width:100%;height:auto}
-.cf.med{width:42px}.cf.badge{width:40px;border-radius:3px}.cf.medal{width:132px;border-radius:5px;box-shadow:0 0 0 1px rgba(15,7,3,.9),0 0 0 4px var(--brass),0 10px 18px rgba(0,0,0,.65)}
+.cf.med{width:42px}.cf.medal{width:132px;border-radius:5px;box-shadow:0 0 0 1px rgba(15,7,3,.9),0 0 0 4px var(--brass),0 10px 18px rgba(0,0,0,.65)}
 .medbox{width:48px}.medbox .cf{box-shadow:0 0 0 1px rgba(15,7,3,.9),0 0 0 2px var(--brass),0 2px 4px rgba(0,0,0,.5)}
-.tl .cf.badge{margin:0 2px}
+.tl .cf.badge{width:46px;height:auto;margin:0 2px;filter:none}
 .cband .cf.med{width:40px}
 .chl{display:flex;align-items:center;justify-content:space-between}
 .lnk{min-height:44px;padding:0 4px;color:var(--brass-hi);font-size:15.5px}
@@ -587,13 +662,14 @@ button.hs-row:active,.dr:active{background:rgba(184,149,95,.08)}
 
 /* Länder, kategorier och rapporterade frågor */
 .chips.pad{padding:6px 0 12px}
-.lnk.left{justify-self:start;padding:0;text-align:left}
-.lnk.rep{align-self:center;color:var(--dim)}
+.lnk.rep{align-self:flex-start;min-height:40px;margin-block:-4px;color:var(--faint)}
 .card.rowsonly{padding:0;border-top:0}
 .rowsonly .mrow:first-child{border-top:1px solid var(--hair)}
 .toggle.land{gap:12px}
 .toggle.land:last-child{border-bottom:0}
 .sheet .opt .cn small{display:block;font-size:15px;color:var(--dim)}
-.sheet #cultList{max-height:min(56vh,460px);overflow-y:auto;overscroll-behavior:contain}
+.sheet #cultList{display:grid;grid-template-columns:1fr 1fr;gap:0 6px;max-height:min(56vh,460px);overflow-y:auto;overscroll-behavior:contain;margin-top:4px}
+.sheet #cultList .opt{gap:9px;padding-inline:4px;font-size:17px}.sheet #cultList .medbox{width:40px}.sheet #cultList .cf.med{width:36px}.sheet #cultList .note{grid-column:1/3;padding:12px 0}
+.sheet #cultList .on{background:rgba(184,149,95,.16);box-shadow:inset 0 0 0 1.5px var(--brass);border-radius:6px}
 .citem .tx small.fixed{color:var(--verd)}
 .rowsonly+.card{border-top:0;padding-top:8px}
