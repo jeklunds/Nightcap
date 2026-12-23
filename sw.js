@@ -1,4 +1,4 @@
-// Nightcap: fungerar offline.
+// Nightcap version 26: fungerar offline. Numret skrivs hit av tools/register.js, för alla webbläsare märker en ändrad sw.js, men äldre iPhones märker inte en ändrad version.js.
 // Appens filer ligger i en cache per version. Frågepaketen ligger i en egen cache som överlever nya versioner (se bibliotek.js).
 importScripts('version.js', 'packs/register.js');
 const VERSION='nightcap-v'+self.NC_VERSION+'-'+self.NC_REGISTER.h;
@@ -91,7 +91,18 @@ async function saveArt(c,p){
 }
 self.addEventListener('install',e=>{e.waitUntil(Promise.all([caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))),savePacks()]).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!==PACKS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-// Nätet först (max 4 s), cachen som reserv: nya filer syns direkt när det finns nät, och appen funkar ändå offline.
+// Appen startar alltid som en hel version. Har nätet samma version hämtas filerna därifrån, men en start väntar högst 1,5 sekunder på nätet sammanlagt.
+// Sedan, eller om något inte kommer fram, tas resten ur cachen. Har nätet en nyare version körs den som ligger på telefonen, och den nya hämtas hel
+// i bakgrunden (install). Annars kan gamla och nya filer blandas när täckningen är dålig, och då startar appen inte alls.
+const WAIT=1500;
+let until=0;                                    // så länge frågar vi nätet, sätts när sidan öppnas
+async function sameVersion(){
+  const r=await fetch('version.js',{cache:'no-store'});
+  if(!r.ok)throw new Error(r.status);
+  const v=+(/NC_VERSION='(\d+)'/.exec(await r.text())||[])[1];
+  if(v>+self.NC_VERSION)self.registration.update().catch(()=>{});
+  return v===+self.NC_VERSION;
+}
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   if(/\/packs\/.+\.json$/.test(new URL(e.request.url).pathname))return; // frågepaketen sköter bibliotek.js
@@ -101,12 +112,16 @@ self.addEventListener('fetch',e=>{
     return;
   }
   e.respondWith((async()=>{
-    try{
-      const r=await Promise.race([fetch(e.request,{cache:'no-cache'}),new Promise((_,no)=>setTimeout(no,4000))]);
-      if(r.ok&&new URL(e.request.url).origin===location.origin){const cp=r.clone();caches.open(VERSION).then(c=>c.put(e.request,cp))}
-      return r;
-    }catch(_){
-      return (await caches.match(e.request,{ignoreSearch:true}))||(await caches.match('index.html'));
-    }
+    const page=e.request.mode==='navigate',c=await caches.open(VERSION);
+    if(page)until=Date.now()+WAIT;
+    const own=(await c.match(e.request,{ignoreSearch:true}))||(page&&await c.match('index.html')),left=until-Date.now();
+    if(own&&left<=0)return own;
+    const net=fetch(e.request,{cache:'no-cache'});
+    const keep=r=>{if(r.ok&&new URL(e.request.url).origin===location.origin)c.put(e.request,r.clone()).catch(()=>{});return r};
+    if(!own)return net.then(keep);              // finns inte på telefonen, så då finns bara nätet
+    const good=Promise.all([net,!page||sameVersion()]).then(([r,same])=>{if(!r.ok||!same)throw new Error(r.status);return r});
+    good.catch(()=>{});
+    try{return keep(await Promise.race([good,new Promise((_,no)=>setTimeout(no,left))]))}
+    catch(_){until=0;return own}
   })());
 });

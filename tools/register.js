@@ -1,6 +1,6 @@
-// Bygger packs/register.js, listan över alla frågepaket som appen läser vid start.
-// Kör: node tools/register.js          efter varje ändring i packs/
-//      node tools/register.js --kolla  testar bara att registret stämmer med filerna
+// Bygger packs/register.js, listan över alla frågepaket som appen läser vid start, och skriver versionsnumret överst i sw.js.
+// Kör: node tools/register.js          efter varje ändring i packs/ och efter nytt nummer i version.js
+//      node tools/register.js --kolla  testar bara att allt stämmer
 // Nytt land: lägg en fil i packs/land/ och kör det här. Ingen annan fil behöver ändras.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { root, load, LAND_CATS } = require('./paket');
@@ -31,10 +31,16 @@ const out = `// Skapas av tools/register.js. Ändra inte för hand.\nself.NC_REG
 self.NC_PLAK=p=>p.plak?${JSON.stringify(PLAK)}.map(n=>'img/land/'+p.culture+'/'+n+'.webp?h='+p.plak.h):[];
 `;
 const dst = path.join(root, 'packs', 'register.js');
+// En ny version märks säkert på alla telefoner först när sw.js själv har ändrats, så numret i version.js skrivs även där
+const sw = path.join(root, 'sw.js'), swText = fs.readFileSync(sw, 'utf8'), ver = (/NC_VERSION='(\d+)'/.exec(fs.readFileSync(path.join(root, 'version.js'), 'utf8')) || [])[1];
+if (!ver) throw new Error("version.js ska ha ett heltal: self.NC_VERSION='26';");
+const swOut = swText.replace(/^\/\/ Nightcap version \d+/, '// Nightcap version ' + ver);
+if (!swOut.startsWith(`// Nightcap version ${ver}:`)) throw new Error('sw.js ska börja med "// Nightcap version ..."');
 if (process.argv.includes('--kolla')) {
-  const ok = fs.existsSync(dst) && fs.readFileSync(dst, 'utf8') === out;
+  const ok = fs.existsSync(dst) && fs.readFileSync(dst, 'utf8') === out, okSw = swOut === swText;
   console.log(ok ? 'OK   registret stämmer med paketfilerna' : 'FEL  registret är gammalt, kör node tools/register.js');
-  process.exit(ok ? 0 : 1);
+  console.log(okSw ? 'OK   sw.js har samma versionsnummer som version.js' : 'FEL  sw.js har ett gammalt versionsnummer, kör node tools/register.js');
+  process.exit(ok && okSw ? 0 : 1);
 }
-fs.writeFileSync(dst, out);
+fs.writeFileSync(dst, out); if (swOut !== swText) fs.writeFileSync(sw, swOut);
 console.log(`${packs.length} paket, ${packs.reduce((a, p) => a + p.n, 0)} frågor, register ${Math.round(out.length / 1024)} kB`);

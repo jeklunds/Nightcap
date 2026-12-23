@@ -32,6 +32,9 @@ window.Engine = (() => {
     return 3;
   }
 
+  // Inklistrade egna frågor kan ha vilken svårighet som helst, men bara 1, 2 och 3 finns
+  const level = q => Math.max(1, Math.min(maxPts(q), Math.round(q.d) || 1));
+
   // Vad frågan ger just nu. Ledtrådar: 3 poäng efter den första, sedan ett mindre för varje ny ledtråd.
   const worth = (q, view) => q.type === 'clues' ? CLUES + 1 - ((view && view.shown) || 1) : q.d;
 
@@ -62,7 +65,7 @@ window.Engine = (() => {
         if (!valid(q)) continue;
         const id = qid(p.id, q);
         if (no.has(id) || (q.c && (p.culture ? landCats : cats)[q.c] === false)) continue;
-        map[id] = Object.assign({}, q, { id, d: Math.min(q.d, maxPts(q)), pack: p.id, cult: p.culture || null });
+        map[id] = Object.assign({}, q, { id, d: level(q), pack: p.id, cult: p.culture || null });
       }
     }
     return map;
@@ -318,7 +321,7 @@ window.Engine = (() => {
 
   // Registrera svar. correct = true/false
   function answer(g, map, correct) {
-    const q = currentQ(g, map);
+    const q = currentQ(g, map) || {};                  // saknas frågan i ett gammalt sparat spel blir det inga poäng
     const p = g.players[turn(g)];
     const pts = correct ? worth(q, g.view) : 0;
     const hard = q.d === 3 && q.type !== 'clues';
@@ -358,8 +361,10 @@ window.Engine = (() => {
   // Titlar och utmärkelser till slutskärmen
   function awards(g, titles) {
     const st = standings(g);
-    // Samma titel delas inte ut två gånger så länge det finns fler att ta av
-    const used = new Set(), pickOne = a => { const l = a.filter(x => !used.has(x)), t = (l.length ? l : a)[Math.floor(Math.random() * (l.length || a.length))]; used.add(t); return t; };
+    // Samma titel delas inte ut två gånger så länge det finns fler att ta av.
+    // Slumpen sparas i spelet, så att var och en behåller sin titel när man byter språk (listorna står i samma ordning).
+    const dice = g.dice = g.dice || g.players.map(() => Math.random());
+    const used = new Set(), pickOne = a => { const free = a.filter(x => !used.has(x)), l = free.length ? free : a, t = l[Math.floor(dice[used.size % dice.length] * l.length)]; used.add(t); return t; };
     const top = st[0].score;
     const res = { titles: {}, list: [] };
     st.forEach((p, k) => {

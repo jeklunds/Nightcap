@@ -95,6 +95,10 @@ Frågan är skärmens största text och tavlan fyller all plats som blir över.
 
 Telefonens Back-knapp gör samma sak som ringen uppe till vänster: en skärm eller en ruta i taget. Nya skärmar och rutor ska alltid gå att backa ur.
 
+## Dubbeltryck
+
+Ett andra tryck på samma ställe inom en halv sekund räknas inte. Annars hamnar det på nästa skärm, där samma ställe kan vara ett svar. Det gäller alla knappar utom "Ångra", som ska gå att trycka på flera gånger i snabb följd. En ny knapp som är tänkt för snabba tryck får läggas till i `twice` i `app.js`.
+
 ## Statistik
 
 - Listor med hårlinjer, som resten av spelet. Inga kort, inga diagramrutor.

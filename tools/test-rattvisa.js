@@ -109,4 +109,20 @@ for (const mode of ['evening', 'quick', 'clash']) {
   const fixed = Object.assign({}, old, { a: 'rätt', was: [id] }), p = [{ id: 'base', questions: [fixed] }], al = E.aliases(p), now = E.qid('base', fixed);
   check('en rättad fråga får nytt id men räknas som sedd', now !== id && E.migrateIds([id, 'base:number:zz'], al).join() === now + ',base:number:zz');
 }
+// Inklistrade egna frågor kan ha vilken svårighet som helst. En enda sådan får inte stoppa alla spel.
+{
+  const mine = ['3', 2.5, -1, 9, 'svår'].map((d, i) => ({ type: 'classic', d, q: 'E' + i, a: 'a', w: ['b', 'c', 'd'] }));
+  let got = 'kraschade';
+  try {
+    const map = E.pool([{ id: 'custom', questions: mine }], { custom: true });
+    E.newGame({ mode: 'quick', players: table(1), types, map, seen: [] }); got = mine.map(q => (map[E.qid('custom', q)] || {}).d).join();
+  } catch (e) {}
+  check('egna frågor med konstig svårighet får en som finns', got === '3,3,1,3,1', `(${got})`);
+}
+// Ett sparat spel där frågan inte finns kvar: spelaren får inga poäng, men spelet går vidare
+{
+  const g = E.newGame({ mode: 'quick', players: table(2), types, map: FULL, seen: [] }); let ok = false;
+  try { g.phase = 'question'; E.answer(g, {}, false); E.advance(g); ok = g.i === 1 && g.phase === 'pass' && g.players.every(p => p.score === 0); } catch (e) {}
+  check('en försvunnen fråga stoppar inte ett sparat spel', ok);
+}
 process.exit(fail ? 1 : 0);
