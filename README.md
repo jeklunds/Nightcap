@@ -78,13 +78,14 @@ Packs are saved on the phone in their own cache, which survives new versions of 
 1. Copy a file in `packs/land/` and name it after the country code, for example `fr.json`.
 2. Change `id`, `culture`, `name`, `adj`, `desc`, `expert` (the award title), `tone` (the colour) and `flag` (SVG, 24 × 16). No code needs to change.
 3. Optional: give the country its own plaque, with five pictures in `img/land/<code>/` and a `plak` line in the same file. See `docs/landsguide.md`. Without it the slate board is used.
-4. Write the questions. Keep `"src": true` in the header and give each question a source in `src`.
+4. Write the questions, each with a source in `src` (see below).
 5. Run `node tools/register.js` and then the tests below.
 
 ### Adding or changing a question
 
 A text is a plain string or a pair `["Svenska", "English"]`. Each question has a `type` (`classic`, `order`, `number` or `clues`), points `d`, a category `c`, a topic `tag` and a `fun` fact. Copy an existing line of the same type for the exact format.
 
+- Every question has a source in `src`: one web address that backs up the answer, and preferably the fun fact too. The content test stops questions without one. Numbers that change every year (inhabitants, records, sales) need a wide enough margin, or a text that says which year it was.
 - Categories in the base game: `geo`, `hist`, `sci`, `nat`, `body`, `food`, `art`, `film`, `music`, `sport`, `tech`, `lang`, `faith` and `misc`. Use `misc` only when nothing else fits.
 - Categories in a country: `food`, `hist`, `lang`, `sport`, `trad`, `people`, `life` and `faith`.
 - A `clues` question has `clues`, three pairs of texts from hard to easy, plus `a` and three wrong answers `w`. `d` is always 3. The first clue should be possible to reason from, and the last should give it away to most people.
