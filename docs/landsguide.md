@@ -43,6 +43,7 @@ Undvik:          maoriska mönster, idrottslagens märken
 
 - **Välj det folk känner igen direkt.** En smart omväg som måste förklaras är fel val. En kea byttes mot en kiwi av just det skälet.
 - **Inga heliga eller ärvda mönster som dekor**: maoriska kōwhaiwhai och koru, samiska kolt- och trummönster, aboriginsk prickmålning, religiösa symboler.
+  - **Undantag: Israel.** Davidsstjärnan och menoran är Joels val (december 2026), för judiska symboler är det folk känner igen. Granatäpplet som huvudmotiv var förvirrande och sitter nu i hörnen. Undvik statens vapen (menoran från Titusbågen mellan två olivkvistar), Jerusalems silhuett och hebreiska bokstäver. Ett annat land får bara religiösa symboler om Joel väljer det för just det landet.
 - **Inga skyddade märken**: lagloggor, företag, figurer. Man får låna en färgkänsla, som svart och vitt, men motivet ska vara egenritat. Ett ensamt vitt ormbunksblad på svart ligger för nära rugbylandslagets märke, därför är bladen en krans.
 - **Se upp med röda stjärnor.** De läses som sovjetiska. Nya Zeelands flaggstjärnor byttes mot blommor i hörnen.
 - Skämta gärna med land, mat och djur, aldrig med folk.
@@ -71,6 +72,7 @@ En landsfil lämnar ifrån sig `LAND`:
 | `kant()` | **ett varv** av kantmönstret, 84 × 30, och en mask för var mässingstråden går. Hela motivet ska rymmas inom varvet med ett par ritmått luft i båda ändar, inget får sticka ut. |
 | `horn()` | hörnets ornament, 30 × 30, med **samma bottenfärg som kanten** och minst 3 ritmått luft runt om |
 | `falt` | fältets färg bakom frågan. Mörk, så att ljus text syns. |
+| `val` | får utelämnas. `uppratt`: hörnen vrids inte, för motiv som har ett upp och ett ned. `ljus`: `kropp` är sken och får ingen mässing. |
 
 Så blir det en plakett:
 
@@ -78,9 +80,13 @@ Så blir det en plakett:
 - **Bredvid namnskylten** ligger hela varv ur `kant.webp`, så mönstret slutar rent även där, hur långt namnet än är.
 - **Namnet är vanlig text**, inte en bild. Svenska och engelska fungerar utan extra filer.
 - **Rörelsen är två bilder**: kroppen vrids kring en led ovanpå benen. Leden anges i procent av bilden. Ingen rörelse om telefonen är inställd på minskad rörelse.
+- **Tre sätt att röra sig.** Appen kan i dag bara det första. De andra två finns i förhandsvisningen och behöver ett litet tillägg i `moveFigure` när Australien, Finland och Israel byggs in: varje steg får även sidled, höjdled, storlek och synlighet, och landet kan ange hur kroppen syns i vila.
+  - *Vrida*: kiwin, hästen, katten.
+  - *Flytta*: kängurun hoppar. Marken är `ben` och ligger kvar, annars syns inte hoppet. Högst 7 % av figurens höjd, annars når öronen frågan.
+  - *Tona*: ångan stiger, tonar bort och börjar om litet vid skorstenen. Stjärnans sken är osynligt i vila och tänds bara vid rätt svar.
 - **Om det blir trångt** mäter appen skärmen (`fitPlaque` i `app.js`) och går ned ett steg i taget tills alla svar syns: mindre figur (`lagom`, `liten`), ingen figur (`utan`), smalare ram (`trang`). På 360 × 740 ryms alla 213 frågor för de tre första länderna, på svenska och engelska. Figuren är alltid med före frågan och på svarsskärmen.
 
-Tre värden hör till landet: **leden** som figuren vrids kring, **skyltens färg** (samma som fältet) och **luften** under frågan, som ska vara figurens höjd plus några pixlar. Nya Zeeland har 112, Sverige och Japan 124.
+Tre värden hör till landet: **leden** som figuren vrids kring, **skyltens färg** (samma som fältet) och **luften** under frågan, som ska vara figurens höjd plus några pixlar. Nya Zeeland har 112, alla andra 124.
 
 ## Så läggs landet in i spelet
 
@@ -105,7 +111,9 @@ Bilderna sparas på telefonen tillsammans med landets frågor och tas bort om ma
 - **Fjädrar och päls:** `fro` och `riktare` i `verkstad.js`, används i `nz.js`.
 - **Målad yta**, trä eller porslin: `maladyta`, med landets tre toner.
 - **Blommor:** `ros`. **Kurbitsblad:** `kblad`. **Prickar:** `prick`. **Mjuka linjer:** `linje` med `kurva`.
-- **I landsfilerna:** rad av runda blommor (`slinga` i `se.js`), kattfläckar (`flack` i `jp.js`), körsbärsblomma (`horn` i `jp.js`).
+- **Släta föremål** (trä, snö, guld, päls med kontur): `yta` i `fi.js`, `guld` i `il.js`, `lem` i `au.js`. Alla är en form, en riktning och tre toner.
+- **Flätade band:** `stjarna` i `il.js`. Korsningen ritas en gång till, men bara i korsningens romb.
+- **I landsfilerna:** björkblad med sågad kant (`blad` i `fi.js`), fluffig wattleboll (`boll` i `au.js`), snöflinga (`horn` i `fi.js`), rad av runda blommor (`slinga` i `se.js`), kattfläckar (`flack` i `jp.js`), körsbärsblomma (`horn` i `jp.js`).
 
 ### Fjädrar och päls
 
@@ -154,6 +162,11 @@ Plakett
 | En fråga på 85 tecken blev 5 pixlar för hög | Gränsen för lång fråga låg på 85, och japanska namn är breda | Gränsen är 75 |
 | Lång fråga gjorde skärmen för hög | Samma textstorlek för alla | Appen mäter och väljer själv, se "Om det blir trångt" |
 | Figuren försvann för alla frågor på en skärm med gott om plats | Storleken från förra frågan låg kvar | Storleken räknas om för varje ny fråga |
+| Björkkvasten såg ut som ett träd | Den stod rakt upp, med smalt skaft och stor krona | Luta den mot väggen, långt skaft av ljusa kvistar och tydligt rep |
+| Skorstenen försvann bakom taket | Huset fyllde hela rutan | Lämna en fjärdedel av höjden åt det som ska stiga |
+| Strålarna runt stjärnan blev till larver | Mässingstråden lades även runt ljuset | `val: 'ljus'` |
+| Granatäpplena låg ned i två av hörnen | Hörnbilden vrids ett kvarts varv för varje hörn | `val: 'uppratt'` |
+| Låret och armen såg pålimmade ut | Hel kontur runt varje kroppsdel | Öppen kontur upptill, så att delen växer ur kroppen |
 | Ledtrådarna rymdes inte | Tre rader till och en knapp | Steget `trang`: smalare ram och tätare rader |
 
 ## Logg
@@ -163,6 +176,11 @@ Plakett
 | Nya Zeeland | svart, varmbrunt, rött | vit och mörk ormbunke | pohutukawa | kiwi | kiwin pickar | 104 kB | godkänd, i spelet från version 22 |
 | Sverige | djupblått, gult, rött | kurbits på gult | kanelbulle | dalahäst | hästen gungar | 92 kB | godkänd, i spelet från version 22 |
 | Japan | mörkrött, vitt, guld | asanohastjärnor i rött på vitt | körsbärsblomma | lyckokatt | katten vinkar | 85 kB | godkänd, i spelet från version 22 |
+| Australien | petrolblått, ockra, rödbrunt | eukalyptusblad och gul wattle på rödjord | gumnöt | känguru | kängurun hoppar | 86 kB | ritad, väntar på Joels ja |
+| Finland | nattblått, flaggblått, vitt | vita och isblå björkblad på blått | snöflinga | bastu med björkkvast och stäva | ångan stiger | 104 kB | ritad, väntar på Joels ja |
+| Israel | blått, vitt, guld | olivkvist i blått på vitt | granatäpple | davidsstjärna och menora | stjärnan glimmar | 115 kB | ritad, väntar på Joels ja |
+
+**Vad Australien, Finland och Israel lärde oss:** tre länder går att rita i samma varv när korten är godkända. Fyra länder har blått i flaggan, så låt kanten skilja dem åt: gul, rödbrun, blå eller vit. Titta på figuren i 150 pixlars bredd tidigt, för det är där en kvast blir ett träd. Ett föremål (hus, ljusstake) går fortare än ett djur, eftersom ingen hållning behöver stämma.
 
 **Vad bygget i spelet lärde oss:** mät på riktiga frågor, inte på teckenantal. Ledtrådar och "ordna" tar mest plats, inte långa frågor. Figuren gör mest nytta på svarsskärmen, där den rör sig utan att någon behöver vänta.
 

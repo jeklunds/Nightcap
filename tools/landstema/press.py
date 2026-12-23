@@ -5,6 +5,7 @@ from PIL import Image,ImageDraw
 from scipy import ndimage as nd
 H=os.path.dirname(os.path.abspath(__file__));LAND=sys.argv[1] if len(sys.argv)>1 else 'nz';U=f'{H}/arbete/{LAND}/';B_=f'{H}/ut/{LAND}/';K=3;T=30;P=66;S=2*T+P
 os.makedirs(B_,exist_ok=True)
+VAL=open(U+'val.txt').read().split() if os.path.exists(U+'val.txt') else []   # LAND.val: 'uppratt' = hörnen vrids inte, 'ljus' = kropp är sken, ingen mässing
 las=lambda n:Image.open(U+n+'.png').convert('RGBA')
 def brus(h,w,sig,fro=0):
     r=np.random.default_rng(fro).normal(size=(h,w));q=nd.gaussian_filter(r,sig,mode='wrap');return q/q.std()
@@ -33,7 +34,7 @@ def ram():
         c=las(nm).resize((T*k,T*k),Image.LANCZOS)
         for x in(0,1):
             for y in(0,1):
-                q=pm(c.rotate(90*(x+2*y)))
+                q=pm(c if 'uppratt' in VAL else c.rotate(90*(x+2*y)))
                 if nm=='horn':q=emalj(q,k,ton=np.outer(ton(T*k,y,1-y),ton(T*k,x,1-x)))
                 mal[y*(n-T*k):y*(n-T*k)+T*k,x*(n-T*k):x*(n-T*k)+T*k]=q
     for nm,mal in(('kant',a),('kantm',am)):
@@ -54,6 +55,7 @@ def ram():
 def figur(del_,w=780):
     im=las(del_);im=im.resize((w*2,round(w*2*236/300)),Image.LANCZOS);a=pm(im);k=w*2/300*1.6
     ram_=int(k*3);a=np.pad(a,((ram_,ram_),(ram_,ram_),(0,0)))
+    if del_=='kropp' and 'ljus' in VAL:h,w2=a.shape[:2];return till(skala(a,round(w2/2),round(h/2)),del_,84),(round(w2/2),round(h/2))
     d=nd.distance_transform_edt(nd.binary_opening(a[...,3]>.5,iterations=int(k*.9))<.5);a=over(massing(np.clip(k*1.25-d,0,1),k),emalj(a,k))
     inn=nd.gaussian_filter((d>0).astype(np.float32),k*.9)*(d<=0);a[...,:3]*=(1-.75*inn)[...,None]          # mörk rand innanför tråden
     h,w2=a.shape[:2];return till(skala(a,round(w2/2),round(h/2)),del_,84),(round(w2/2),round(h/2))
