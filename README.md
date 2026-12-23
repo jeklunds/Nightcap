@@ -13,7 +13,7 @@ Harder questions are worth more, 1 to 3 points (see Points below). The game keep
 
 - **Evening game**: 4 rounds of about 8 questions each, one question type per round. Takes about 40 minutes.
 - **Quick game**: 1 mixed round. Takes about 10 minutes.
-- **Culture Clash**: 3 mixed rounds where every question is about another player's home country, never your own. Each player (or team) picks a home country in the setup. Ten countries are included: Australia, Finland, Germany, Israel, Italy, Japan, New Zealand, Sweden, the United Kingdom and the USA. The strip at the top always shows who is answering, and the board shows which country the question is about. Japan, New Zealand and Sweden have their own hand-painted plaque with a figure that reacts to the answer. The other countries use the slate board with their flag. The final screen hands out an expert award per culture.
+- **Culture Clash**: 3 mixed rounds where every question is about another player's home country, never your own. Each player (or team) picks a home country in the setup. Ten countries are included: Australia, Finland, Germany, Israel, Italy, Japan, New Zealand, Sweden, the United Kingdom and the USA. The strip at the top always shows who is answering, and the board shows which country the question is about. Australia, Finland, Israel, Japan, New Zealand and Sweden have their own hand-painted plaque with a figure that reacts to the answer. The other countries use the slate board with their flag. The final screen hands out an expert award per culture.
 
 All modes also work solo: enter one name and the phone is never passed on.
 
