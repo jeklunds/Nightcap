@@ -124,7 +124,10 @@ for (const [namn, gor, knapp, las, vill, antal] of [
 async function installerad(ctx) {
   const nat = ctx.nat, V = Number((/NC_VERSION='(\d+)'/.exec(fs.readFileSync(path.join(root, 'version.js'), 'utf8')) || [])[1]);
   // app.js får veta vilken version den hör till, så att det syns om gamla och nya filer blandas
-  nat.byt = (p, t) => p === '/version.js' ? t.replace(/NC_VERSION='\d+'/, `NC_VERSION='${V + !!nat.ny}'`) : p === '/app.js' ? t + `\n;window.__app=${V + !!nat.ny};` : t;
+  nat.byt = (p, t) => {
+    const nr = V + !!nat.ny;
+    return p === '/version.js' ? t.replace(/NC_VERSION='\d+'/, `NC_VERSION='${nr}'`) : p === '/sw.js' ? t.replace(/^\/\/ Nightcap version \d+/, '// Nightcap version ' + nr) : p === '/app.js' ? t + `\n;window.__app=${nr};` : t;
+  };
   const t = await telefon(ctx.url, { sw: 'allow' });
   await t.p.evaluate(() => navigator.serviceWorker.ready);
   for (let n = 0, m = -1; n !== m;) { m = n; await paus(700); n = await t.p.evaluate(async () => (await (await caches.open('nightcap-paket')).keys()).length); }
