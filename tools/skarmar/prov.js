@@ -1,4 +1,4 @@
-// Spelar appen som en människa och provar det som brukar gå sönder. Kör före varje ny version, det tar ungefär en och en halv minut.
+// Spelar appen som en människa och provar det som brukar gå sönder. Kör före varje ny version, det tar drygt en minut.
 //   export NODE_PATH=$(npm root -g)
 //   node tools/skarmar/prov.js [mapp] [filter]       filter: spel, bakåt, dubbeltryck, utan nät, ny version eller en del av ett namn
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), serve = require('./server');
@@ -51,7 +51,7 @@ async function steg(p) {
     const fas = JSON.parse(localStorage.getItem('qor.game')).phase, de = document.documentElement; if (!k) return { fel: 'inget att trycka på: ' + fas };
     const r = k.getBoundingClientRect(), x = r.left + r.width * (vanster ? .25 : .75), y = r.top + r.height / 2, t = document.elementFromPoint(x, y);
     const fel = r.bottom > innerHeight + 1 ? 'knappen syns inte' : !t || !k.contains(t) ? 'något ligger över knappen' : de.scrollWidth > innerWidth ? 'bredare än skärmen' : de.scrollHeight > innerHeight + 1 ? 'måste skrollas' : '';
-    return { x, y, svar: /pick|judge|ordCheck/.test(k.dataset.act), fel: fel && `${fel}: ${fas}, ${k.dataset.act}, ${(document.querySelector('.q') || {}).textContent || ''}` };
+    return { x, y, fel: fel && `${fel}: ${fas}, ${k.dataset.act}, ${(document.querySelector('.q') || {}).textContent || ''}` };
   }, [slump(1000), slump(1000), slump(3) > 0, p.sida = !p.sida]);
   if (s.x) await p.touchscreen.tap(s.x, s.y);
   await p.waitForTimeout(s.vanta ? 60 : 30);
@@ -65,9 +65,9 @@ for (const [namn, setup, lang] of [
   ['kvällsomgång, två spelare', TVA], ['Culture Clash, två spelare', CC], ['Culture Clash, lag', Object.assign({ mode: 'clash', tcults: ['il', 'au'] }, LAG)],
   ['Culture Clash, en spelare utan land', { mode: 'clash', names: SEX.slice(0, 3), cults: ['se', '', 'it'] }], ['snabbspel, ensam', { mode: 'quick', names: ['Astrid'] }], ['snabbspel, lag, engelska', Object.assign({ mode: 'quick' }, LAG), 'en']
 ]) prov.push(['spel: ' + namn, async ({ url }) => {
-  const { p, fel, cx } = await telefon(url, { setup, lang }), obs = new Set(); let n = 0, k = 0, s = {};
+  const { p, fel, cx } = await telefon(url, { setup, lang }), obs = new Set(); let k = 0, s = {};
   await p.starta(setup.mode);
-  while (!s.slut && k++ < 1500) { s = await steg(p); if (s.svar) n++; if (s.fel) obs.add(s.fel); }
+  while (!s.slut && k++ < 1500) { s = await steg(p); if (s.fel) obs.add(s.fel); }
   const h = await p.evaluate(() => JSON.parse(localStorage.getItem('qor.history') || '[]')), antal = ((h[0] || {}).p || []).map(x => x.r + x.w);
   if (!s.slut) obs.add('kom aldrig till slutet'); if (h.length !== 1) obs.add(`${h.length} spel sparade i statistiken`); if (new Set(antal).size > 1) obs.add('olika många frågor var: ' + antal);
   await cx.close(); return [[...fel, ...obs], `${antal.reduce((a, b) => a + b, 0)} frågor`];
