@@ -1,5 +1,5 @@
 // Skapas av tools/register.js. Ändra inte för hand.
-self.NC_REGISTER={h:'e26f0fb3',landCats:["food","hist","lang","sport","trad","people","life","faith"],packs:[
+self.NC_REGISTER={h:'6088ddf9',landCats:["food","hist","lang","sport","trad","people","life","faith"],packs:[
 {"file":"packs/bas/geo.json","kind":"bas","id":"base","cat":"geo","std":true,"langs":["sv","en"],"n":119,"d":[21,58,40],"types":{"classic":62,"order":24,"number":28,"clues":5},"kb":62,"h":"736bb1f9"},
 {"file":"packs/bas/hist.json","kind":"bas","id":"base","cat":"hist","std":true,"langs":["sv","en"],"n":78,"d":[16,37,25],"types":{"classic":50,"order":13,"number":10,"clues":5},"kb":42,"h":"9c840685"},
 {"file":"packs/bas/sci.json","kind":"bas","id":"base","cat":"sci","std":true,"langs":["sv","en"],"n":113,"d":[27,44,42],"types":{"classic":75,"order":12,"number":18,"clues":8},"kb":60,"h":"60258743"},
@@ -9,7 +9,7 @@ self.NC_REGISTER={h:'e26f0fb3',landCats:["food","hist","lang","sport","trad","pe
 {"file":"packs/bas/film.json","kind":"bas","id":"base","cat":"film","std":true,"langs":["sv","en"],"n":90,"d":[23,40,27],"types":{"classic":62,"order":10,"number":13,"clues":5},"kb":47,"h":"e720d760"},
 {"file":"packs/bas/music.json","kind":"bas","id":"base","cat":"music","std":true,"langs":["sv","en"],"n":120,"d":[30,45,45],"types":{"classic":87,"number":13,"order":11,"clues":9},"kb":63,"h":"7968a342"},
 {"file":"packs/bas/art.json","kind":"bas","id":"base","cat":"art","std":true,"langs":["sv","en"],"n":118,"d":[31,33,54],"types":{"classic":88,"order":9,"number":10,"clues":11},"kb":70,"h":"4d1c0e28"},
-{"file":"packs/bas/sport.json","kind":"bas","id":"base","cat":"sport","std":true,"langs":["sv","en"],"n":76,"d":[27,25,24],"types":{"classic":47,"order":10,"number":15,"clues":4},"kb":39,"h":"430d8e9b"},
+{"file":"packs/bas/sport.json","kind":"bas","id":"base","cat":"sport","std":true,"langs":["sv","en"],"n":125,"d":[41,43,41],"types":{"classic":84,"order":13,"number":20,"clues":8},"kb":67,"h":"7a1074f3"},
 {"file":"packs/bas/tech.json","kind":"bas","id":"base","cat":"tech","std":true,"langs":["sv","en"],"n":81,"d":[20,33,28],"types":{"classic":52,"order":12,"number":13,"clues":4},"kb":39,"h":"8cab123b"},
 {"file":"packs/bas/lang.json","kind":"bas","id":"base","cat":"lang","std":true,"langs":["sv","en"],"n":117,"d":[30,39,48],"types":{"classic":91,"number":12,"order":5,"clues":9},"kb":62,"h":"3ae252c7"},
 {"file":"packs/bas/faith.json","kind":"bas","id":"base","cat":"faith","std":true,"langs":["sv","en"],"n":100,"d":[23,29,48],"types":{"classic":78,"number":7,"order":5,"clues":10},"kb":59,"h":"8545ceca"},
