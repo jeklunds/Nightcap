@@ -1,11 +1,11 @@
 // Skapas av tools/register.js. Ändra inte för hand.
-self.NC_REGISTER={h:'fd78908c',landCats:["food","hist","lang","sport","trad","people","life","faith"],packs:[
+self.NC_REGISTER={h:'f2630a46',landCats:["food","hist","lang","sport","trad","people","life","faith"],packs:[
 {"file":"packs/bas/geo.json","kind":"bas","id":"base","cat":"geo","std":true,"langs":["sv","en"],"n":119,"d":[21,58,40],"types":{"classic":62,"order":24,"number":28,"clues":5},"kb":62,"h":"736bb1f9"},
 {"file":"packs/bas/hist.json","kind":"bas","id":"base","cat":"hist","std":true,"langs":["sv","en"],"n":122,"d":[30,49,43],"types":{"classic":84,"order":16,"number":13,"clues":9},"kb":68,"h":"d9d76176"},
 {"file":"packs/bas/sci.json","kind":"bas","id":"base","cat":"sci","std":true,"langs":["sv","en"],"n":113,"d":[27,44,42],"types":{"classic":75,"order":12,"number":18,"clues":8},"kb":60,"h":"60258743"},
 {"file":"packs/bas/nat.json","kind":"bas","id":"base","cat":"nat","std":true,"langs":["sv","en"],"n":94,"d":[21,44,29],"types":{"classic":61,"order":14,"number":14,"clues":5},"kb":51,"h":"efa60e52"},
 {"file":"packs/bas/body.json","kind":"bas","id":"base","cat":"body","std":true,"langs":["sv","en"],"n":111,"d":[26,44,41],"types":{"classic":77,"number":18,"clues":10,"order":6},"kb":61,"h":"7f98b7a1"},
-{"file":"packs/bas/food.json","kind":"bas","id":"base","cat":"food","std":true,"langs":["sv","en"],"n":83,"d":[22,35,26],"types":{"classic":60,"number":9,"order":9,"clues":5},"kb":42,"h":"26d5b1dd"},
+{"file":"packs/bas/food.json","kind":"bas","id":"base","cat":"food","std":true,"langs":["sv","en"],"n":117,"d":[34,45,38],"types":{"classic":90,"number":9,"order":10,"clues":8},"kb":62,"h":"595ad7d7"},
 {"file":"packs/bas/film.json","kind":"bas","id":"base","cat":"film","std":true,"langs":["sv","en"],"n":90,"d":[23,40,27],"types":{"classic":62,"order":10,"number":13,"clues":5},"kb":47,"h":"e720d760"},
 {"file":"packs/bas/music.json","kind":"bas","id":"base","cat":"music","std":true,"langs":["sv","en"],"n":120,"d":[30,45,45],"types":{"classic":87,"number":13,"order":11,"clues":9},"kb":63,"h":"7968a342"},
 {"file":"packs/bas/art.json","kind":"bas","id":"base","cat":"art","std":true,"langs":["sv","en"],"n":118,"d":[31,33,54],"types":{"classic":88,"order":9,"number":10,"clues":11},"kb":70,"h":"4d1c0e28"},
