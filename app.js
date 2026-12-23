@@ -538,6 +538,15 @@
     q.d = Math.min(q.d, Engine.maxPts(q));
     return q;
   }
+  // Inklistrade frågor kan ha svaren på två språk, men formuläret visar bara svenskan. En text som inte ändrats behåller sin engelska.
+  function keepEn(q, old) {
+    const pairs = [old.a, old.unit, old.fun, ...(old.w || []), ...(old.clues || []), ...(old.items || []).flatMap(it => [it.x, it.v])].filter(t => Array.isArray(t) && t[1]);
+    const back = t => pairs.find(p => p[0].trim() === t) || t;
+    for (const k of ['a', 'unit', 'fun']) if (q[k] != null) q[k] = back(q[k]);
+    for (const k of ['w', 'clues']) if (q[k]) q[k] = q[k].map(back);
+    for (const it of q.items || []) { it.x = back(it.x); if (it.v) it.v = back(it.v); }
+    return q;
+  }
   const fld = (k, label, opt = {}) => `<div class="field"><label for="ed_${k}">${label}</label>${opt.area ? `<textarea id="ed_${k}" data-inp="edit" data-k="${k}" rows="2">${esc(S.edit[k])}</textarea>` : `<input type="${opt.num ? 'text' : 'text'}" ${opt.num ? 'inputmode="decimal"' : ''} id="ed_${k}" data-inp="edit" data-k="${k}" value="${esc(S.edit[k])}" autocomplete="off">`}</div>`;
 
   screens.custom = () => {
@@ -881,9 +890,11 @@
   async function launch(s, roster) {
     if (S.busy) return;
     const homes = roster.map(p => p.culture).filter(Boolean), want = filesFor(s.mode, homes);
+    const run = S.run = {};                     // går man därifrån avbryts starten (se go och setup)
     S.err = ''; S.from = S.screen;
     if (want.some(p => !Lib.ready(p))) { S.busy = true; render(); }
     const bad = await Lib.need(want);
+    if (S.run !== run) return;
     S.busy = false;
     if (S.screen !== S.from) return render();   // man hann gå tillbaka medan frågorna hämtades
     // Ett valt hemland som inte gick att hämta stoppar starten. Saknas något annat spelar vi med det som finns.
@@ -894,10 +905,10 @@
     rebuild();
     const g = Engine.newGame({ mode: s.mode, players: roster, types: settings.types, map: MAP, seen: seenIds() });
     if (!g.rounds.length) return stop(bad.length ? L().noNet : L().tooFew);
-    g.team = !!s.team;
+    g.team = !!s.team; g.setup = s;
     g.bank = Object.fromEntries(g.used.map(id => [id, MAP[id]]));
     store.set('seen', seenIds());
-    await showArt(g); if (S.screen !== S.from) return render();
+    await showArt(g); if (S.run !== run) return; if (S.screen !== S.from) return render();
     S.game = g; S.screen = 'game'; Sfx.round();
     render();
   }
@@ -925,7 +936,7 @@
   }
 
   const acts = {
-    go(to) { parts = []; S.trail = []; if (S.screen === 'game') S.game = null; S.screen = to; S.err = ''; S.edit = null; S.exportText = ''; S.importOpen = false; render(); },
+    go(to) { parts = []; S.trail = []; S.run = null; S.busy = false; if (S.screen === 'game') S.game = null; S.screen = to; S.err = ''; S.edit = null; S.exportText = ''; S.importOpen = false; render(); },
     // Statistikens sidor: varje steg in läggs på spåret, tillbaka går ett steg ut
     push(to, set) { S.trail.push({ screen: S.screen, tab: S.tab, who: S.who, duel: S.duel, y: scrollY }); parts = []; Object.assign(S, set); S.screen = to; render(); },
     lands() { S.find = ''; S.err = ''; acts.push('lands', {}); Lib.scan().then(() => { if (S.screen === 'lands') render(); }); },
@@ -970,7 +981,7 @@
     nearYes() { const x = S.near; S.setup.names = S.setup.names.map(n => Stats.key(n) === Stats.key(x.typed) ? x.hit : n); S.modal = null; startGame(); },
     nearNo() { S.nearOk.push(Stats.key(S.near.typed)); S.modal = null; startGame(); },
     lang(l) { settings.lang = l; saveSettings(); if (S.game && S.game.awards) S.game.awards = null; render(); },
-    setup(mode) { S.trail = []; S.row = -1; S.setup.mode = mode; S.screen = 'setup'; S.err = ''; render(); },
+    setup(mode) { S.trail = []; S.run = null; S.busy = false; S.row = -1; S.setup.mode = mode; S.screen = 'setup'; S.err = ''; render(); },
     team(v) { S.setup.team = v === '1'; S.err = ''; render(); },
     addPlayer() { if (S.setup.names.length < 6) S.setup.names.push(''); render(); const i = document.getElementById('pl' + (S.setup.names.length - 1)); if (i) i.focus(); },
     rmPlayer(i) { S.row = -1; S.setup.names.splice(+i, 1); if (S.setup.cults) S.setup.cults.splice(+i, 1); render(); },
@@ -1041,6 +1052,8 @@
       }
       const mg = Engine.modernGame(g), was = S.screen;
       await showArt(mg); if (S.screen !== was) return;   // man hann gå någon annanstans
+      // "Spela igen" gäller det här spelet, även om man hunnit titta på ett annat läge eller ändra namn innan man fortsatte
+      if (mg.setup) S.setup = mg.setup;
       S.game = mg; S.screen = 'game'; S.modal = null; render();
     },
     again() { S.game = null; startGame(); },
@@ -1098,7 +1111,7 @@
       const q = fromEdit(S.edit);
       if (!q) { S.err = L().fillAll; return render(); }
       const list = store.get('custom', []);
-      if (S.edit.idx >= 0) list[S.edit.idx] = q; else list.push(q);
+      if (S.edit.idx >= 0) list[S.edit.idx] = keepEn(q, list[S.edit.idx]); else list.push(q);
       store.set('custom', list);
       settings.packs.custom = true; saveSettings();
       S.edit = null; S.err = ''; render(); toast(L().saved);
@@ -1174,11 +1187,21 @@
   });
   // Behåll fokus i namnfältet när man trycker på ett förslag, annars hinner tangentbordet flytta knappen
   app.addEventListener('mousedown', e => { if (e.target.closest('#saved .chip')) e.preventDefault(); });
+  // Ett dubbeltryck är ett tryck. Annars landar det andra trycket på nästa skärm, där samma ställe kan vara ett svar.
+  // Bara "Ångra" får tryckas flera gånger i snabb följd. Tangentbord och hjälpmedel (detail 0) berörs inte.
+  const TWICE = 500, FINGER = 30;
+  let tapped = { t: -TWICE, x: 0, y: 0 };
+  function twice(e, act) {
+    if (!e.detail || act === 'ordUndo') return false;
+    if (e.timeStamp - tapped.t < TWICE && Math.hypot(e.clientX - tapped.x, e.clientY - tapped.y) < FINGER) return true;
+    tapped = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+    return false;
+  }
   app.addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
     if (!b || b.tagName === 'INPUT') return;
-    const f = acts[b.dataset.act];
-    if (f) f(b.dataset.arg, b, e);
+    const act = b.dataset.act, f = acts[act];
+    if (f && !twice(e, act)) f(b.dataset.arg, b, e);
   });
   app.addEventListener('change', e => {
     const b = e.target.closest('input[type=checkbox][data-act]');
