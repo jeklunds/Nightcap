@@ -9,7 +9,7 @@
  "expert": ["Sverigeexperten", "The Sweden Expert"],
  "tone": "#e0c36a",
  "flag": "<rect width=\"24\" height=\"16\" fill=\"#006AA7\"/><rect x=\"7\" width=\"3.5\" height=\"16\" fill=\"#FECC00\"/><rect y=\"6.25\" width=\"24\" height=\"3.5\" fill=\"#FECC00\"/>",
- "plak": {"led": "74.6% 87.9%", "skylt": "#0c3557", "luft": 124, "text": "#fbf3de", "figur": ["Målad dalahäst", "Painted Dala horse"], "ratt": [1500, [0, 0], [0.2, 8], [0.4, -1.5], [0.58, 5], [0.74, -1], [0.88, 2], [1, 0]], "fel": [900, [0, 0], [0.35, -2.5], [0.75, -2.5], [1, 0]]},
+ "plak": {"led": "74.6% 94.3%", "skylt": "#0c3557", "luft": 124, "text": "#fbf3de", "figur": ["Målad dalahäst", "Painted Dala horse"], "ratt": [1500, [0, 0], [0.2, 8], [0.4, -1.5], [0.58, 5], [0.74, -1], [0.88, 2], [1, 0]], "fel": [900, [0, 0], [0.35, -2.5], [0.75, -2.5], [1, 0]]},
  "questions": [
   {"type":"classic","c":"food","d":1,"q":["Vad är fika?","What is fika?"],"a":["En kaffepaus med något sött","A coffee break with something sweet"],"w":[["En skogspromenad","A walk in the forest"],["En bastukväll","A sauna evening"],["En sillrätt","A herring dish"]],"fun":["Många svenska arbetsplatser har fasta fikapauser, ofta två om dagen.","Many Swedish workplaces have fixed fika breaks, often two a day."],"tag":"fika"},
   {"type":"classic","c":"trad","d":2,"q":["Vad firar svenskar den 4 oktober?","What do Swedes celebrate on 4 October?"],"a":["Kanelbullens dag","Cinnamon Bun Day"],"w":[["Semlans dag","Semla Day"],["Våffeldagen","Waffle Day"],["Lussekattens dag","Saffron Bun Day"]],"fun":["Dagen hittades på 1999 av Hembakningsrådet för att fira rådets 40-årsjubileum.","The day was invented in 1999 by the Home Baking Council to celebrate its 40th anniversary."],"tag":"bakverk"},

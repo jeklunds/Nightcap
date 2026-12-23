@@ -71,18 +71,18 @@ const ben=()=>{const x=duk(300,236,6);fr=23;
 /* ---------- kanten: en björkkvist per varv, vita och isblå blad ---------- */
 const PER=84,BOTTEN='#1d5291';
 const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12),c=PER/2;fr=6;x.fillStyle=BOTTEN;x.fillRect(0,0,PER,T);
- // björkblad: brett nedtill, sågad kant, spets
+ // björkblad: brett nedtill, sågad kant, spets. Sex stora med få nerver: åtta små blev grötiga i 30 pixlar.
  const blad=(a,b,g,l,f,h)=>{const C=Math.cos(g),S=Math.sin(g),P=(u,v)=>[a+C*u-S*v,b+S*u+C*v],p=[[0,0]];const n=6,br=t=>l*.40*Math.sin(Math.PI*Math.min(1,.10+t*.86)**.62);for(let i=1;i<=n;i++){const t=i/n;p.push([l*(t-.10),br(t-.10)]);p.push([l*(t-.03),br(t-.06)*1.13])}
-  const Q=[...p,[l*1.10,0],...p.slice(1).reverse().map(q=>[q[0],-q[1]])];x.beginPath();Q.forEach((q,i)=>x[i?'lineTo':'moveTo'](...P(...q)));x.closePath();x.fillStyle=f;x.fill();x.lineJoin='round';x.lineWidth=.28;x.strokeStyle='rgba(8,28,58,.7)';x.stroke();
-  linje(x,[P(0,0),P(l*.5,0),P(l*.95,0)],.75,.4,h);for(const u of[-1,1])for(const t of[.2,.4,.6])linje(x,[P(l*t,0),P(l*(t+.1),u*l*.12),P(l*(t+.17),u*l*.24*(1.1-t))],.42,.26,h)};
- const kv=kurva([[6,15.6],[24,14.2],[42,15.4],[60,16],[78,14.6]],8);linje(x,kv,1.7,1,'#e9d9b4');m.strokeStyle='#fff';m.lineWidth=.8;m.beginPath();kv.forEach((p,i)=>m[i?'lineTo':'moveTo'](...p));m.stroke();
- const V=['#f6f8f6','#6f97bd'],I=['#a9cbe4','#2f659b'];
- for(const[a,b,g,l,k]of[[14,15,-.72,11,V],[21,14.6,.76,11,I],[31,14.6,-.80,11.4,I],[39,15,.74,11.6,V],[49,15.6,-.78,11.4,V],[57,16,.72,11,I],[66,15.6,-.72,10.6,I],[69,15.4,.66,10,V]])blad(a,b,g,l,...k);
+  const Q=[...p,[l*1.10,0],...p.slice(1).reverse().map(q=>[q[0],-q[1]])];x.beginPath();Q.forEach((q,i)=>x[i?'lineTo':'moveTo'](...P(...q)));x.closePath();x.fillStyle=f;x.fill();x.lineJoin='round';x.lineWidth=.5;x.strokeStyle='#0a2850';x.stroke();
+  linje(x,[P(0,0),P(l*.5,0),P(l*.95,0)],.95,.5,h);for(const u of[-1,1])for(const t of[.2,.48])linje(x,[P(l*t,0),P(l*(t+.1),u*l*.12),P(l*(t+.17),u*l*.24*(1.1-t))],.6,.35,h)};
+ const kv=kurva([[6,15.6],[24,14.2],[42,15.4],[60,16],[78,14.6]],8);linje(x,kv,2,1.3,'#f3e2b8');m.strokeStyle='#fff';m.lineWidth=.8;m.beginPath();kv.forEach((p,i)=>m[i?'lineTo':'moveTo'](...p));m.stroke();
+ const V=['#ffffff','#5c8cbb'],I=['#9fcbee','#1f5590'];
+ for(const[a,b,g,l,k]of[[13,15,-.64,14,V],[23,14.6,.66,14,I],[36,14.6,-.66,14,V],[45,15,.64,14,I],[58,15.6,-.62,14,V],[65,15.4,.56,13,I]])blad(a,b,g,l,...k);
  // hängen
- for(const[a,b]of[[8,11.8],[8.6,19]]){drag(x,a+3,b,Math.PI+(b<15?.5:-.5),7,2.8,0,.7);x.fillStyle='#e7c06a';x.fill();x.lineWidth=.25;x.strokeStyle='#5a3a10';x.stroke()}
+ for(const s of[-1,1]){drag(x,11,15.4+s*1.4,Math.PI-s*.60,9,3.6,0,.75);x.fillStyle='#f0bf4c';x.fill();x.lineWidth=.35;x.strokeStyle='#5a3a10';x.stroke()}
  return[x,m]};
 /* ---------- hörnen: snöflinga med sex armar ---------- */
-const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2+.3;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);
+const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);x.translate(c,c);x.scale(.93,.93);x.translate(-c,-c);
  for(let i=0;i<6;i++){const g=i*TAU/6+TAU/12,P=(r,v=0)=>[c+Math.cos(g)*r-Math.sin(g)*v,c+Math.sin(g)*r+Math.cos(g)*v];linje(x,[P(0),P(6),P(11.2)],1.7,1.3,'#ffffff');
   for(const[r,l]of[[4.4,2.6],[7.2,3.2]])for(const u of[-1,1])linje(x,[P(r),P(r+l*.4,u*l*.42),P(r+l*.8,u*l*.85)],1.3,.9,'#e4eff7');prick(x,...P(11.4),1.05,'#bcd8ec')}
  x.beginPath();for(let i=0;i<6;i++)x[i?'lineTo':'moveTo'](c+Math.cos(i*TAU/6)*2.7,c+Math.sin(i*TAU/6)*2.7);x.closePath();x.fillStyle='#a9cbe4';x.fill();prick(x,c,c,1,'#ffffff');return[x,m]};

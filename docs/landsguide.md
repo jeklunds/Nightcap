@@ -15,12 +15,12 @@ Varje land i Culture Clash får en egen plakett som frågan står i. Alla ritas 
 
 | Steg | Vad | Vem |
 |---|---|---|
-| 1. Motivkort | Fyll i kortet nedan. Fem rader. | Claude |
+| 1. Motivkort | Fyll i kortet nedan. Åtta rader. | Claude |
 | 2. Ja till kortet | Ett kort meddelande till Joel, innan något ritas | Joel |
 | 3. Foton | Titta på 3–5 riktiga foton av symbolen för att få hållning och proportioner rätt. Inget kopieras. | Claude |
 | 4. Landsfil | Kopiera `lander/nz.js` till `lander/<kod>.js` och rita om | Claude |
 | 5. Rita och tryck | `node rita.js <kod>` och `python3 press.py <kod>`, titta, rätta, igen. Några sekunder respektive en kvart minut. | Claude |
-| 6. Kontrollista | Gå igenom den nedan i `visa.html` | Claude |
+| 6. Granska | `python3 granska.py <kod>` ska ge "Inga fel". Titta sedan i `ut/granskning.png`, där alla länder ligger bredvid varandra i telefonens storlek, och gå igenom kontrollistan. Är landet svagare än de andra ritas det om nu, inte efteråt. | Claude |
 | 7. Förhandsvisning | Egen sida med hela frågeskärmen, bredvid ett tidigare land | Joel säger ja eller nej |
 | 8. In i spelet | Se "Så läggs landet in i spelet" nedan. Ingen kod ändras. | Claude, efter ja |
 | 9. Lärdomar | Uppdatera loggen och tabellen "Det här har gått snett" | Claude |
@@ -33,8 +33,9 @@ Inget läggs in i appen före steg 7.
 Land:            Nya Zeeland
 Känns igen på:   kiwi, vit ormbunke på svart
 Färger:          svart, varmbrunt, lite rött
-Kantmönster:     ormbunksblad, vartannat vitt och vartannat mörkt
+Kantmönster:     ormbunksblad, vartannat vitt och vartannat svart med ljus kontur
 Hörn:            pohutukawa, det röda julträdets blomma
+Syns mot botten: vitt på svart, svart med ljus kontur på svart, rött på svart
 Rör sig vid rätt svar: kiwin pickar
 Undvik:          maoriska mönster, idrottslagens märken
 ```
@@ -44,7 +45,7 @@ Undvik:          maoriska mönster, idrottslagens märken
 - **Välj det folk känner igen direkt.** En smart omväg som måste förklaras är fel val. En kea byttes mot en kiwi av just det skälet.
 - **Inga heliga eller ärvda mönster som dekor**: maoriska kōwhaiwhai och koru, samiska kolt- och trummönster, aboriginsk prickmålning, religiösa symboler.
   - **Undantag: Israel.** Davidsstjärnan och menoran är Joels val (december 2026), för judiska symboler är det folk känner igen. Granatäpplet som huvudmotiv var förvirrande och sitter nu i hörnen. Undvik statens vapen (menoran från Titusbågen mellan två olivkvistar), Jerusalems silhuett och hebreiska bokstäver. Ett annat land får bara religiösa symboler om Joel väljer det för just det landet.
-- **Inga skyddade märken**: lagloggor, företag, figurer. Man får låna en färgkänsla, som svart och vitt, men motivet ska vara egenritat. Ett ensamt vitt ormbunksblad på svart ligger för nära rugbylandslagets märke, därför är bladen en krans.
+- **Inga skyddade märken**: lagloggor, företag, figurer. Man får låna en färgkänsla, som svart och vitt, men motivet ska vara egenritat. Ett ensamt vitt ormbunksblad på svart ligger för nära rugbylandslagets märke, därför sitter bladen i rad, vartannat svart.
 - **Se upp med röda stjärnor.** De läses som sovjetiska. Nya Zeelands flaggstjärnor byttes mot blommor i hörnen.
 - Skämta gärna med land, mat och djur, aldrig med folk.
 - Två länder får inte ha samma kombination av färg och kantmönster. Se loggen längst ned.
@@ -58,6 +59,7 @@ tools/landstema/
   rita.js          ritar teckningen till arbete/<kod>/*.png
   press.py         ger teckningen material: emalj och mässing
   visa.html        visar plaketten med kort, vanlig och lång fråga
+  granska.py       mäter om allt syns i telefonens storlek, och lägger länderna bredvid varandra
   mat.js           mäter alla landets frågor i appen, efter steg 8
 ```
 
@@ -73,6 +75,20 @@ En landsfil lämnar ifrån sig `LAND`:
 | `horn()` | hörnets ornament, 30 × 30, med **samma bottenfärg som kanten** och minst 3 ritmått luft runt om |
 | `falt` | fältets färg bakom frågan. Mörk, så att ljus text syns. |
 | `val` | får utelämnas. `uppratt`: hörnen vrids inte, för motiv som har ett upp och ett ned. `ljus`: `kropp` är sken och får ingen mässing. |
+
+### Det som ska vara rätt från början
+
+De första sex länderna fick putsas efteråt. Nästan allt berodde på att teckningen bedömdes i stort format. I telefonen är ramen 30 pixlar bred.
+
+1. **Få och stora former i kanten.** Två till sex per varv. Åtta små björkblad blev grötiga, sex större går att se.
+2. **Konturen ska sticka av mot botten**, inte bara mitten. Gult på gult fungerar med mörkgröna blad bakom, brunt på gult med en nästan svart kant. Mörkgrått på svart syns inte alls, svart med en ljus kontur gör det.
+3. **Silhuetten ska räcka.** Fyll motivet med svart i tanken: är det fortfarande en ormbunke? Mellanrummen mellan flikarna gör den till en ormbunke, utan dem är den en fjäder.
+4. **Luddigt ritas luddigt.** En wattleboll av strån med ojämn kant är en blomma, en slät cirkel med kontur är en pärla.
+5. **Figuren står på ramen.** Lägsta punkten ligger mellan 232 och 236 av rutans 236 ritmått. Marken räknas.
+6. **Två delar i en figur** (stjärna och ljusstake): den minsta ska vara minst en fjärdedel av höjden.
+7. **Fältet är dämpat.** Det är bakgrund till frågan, inte landets klaraste färg.
+
+`granska.py` mäter 2, 5 och 7, luften, textens kontrast och storleken. Gränserna är satta så att de gamla svaga versionerna underkänns. Resten går bara att se med ögonen.
 
 Så blir det en plakett:
 
@@ -114,7 +130,7 @@ Bilderna sparas på telefonen tillsammans med landets frågor och tas bort om ma
 - **Blommor:** `ros`. **Kurbitsblad:** `kblad`. **Prickar:** `prick`. **Mjuka linjer:** `linje` med `kurva`.
 - **Släta föremål** (trä, snö, guld, päls med kontur): `yta` i `fi.js`, `guld` i `il.js`, `lem` i `au.js`. Alla är en form, en riktning och tre toner.
 - **Flätade band:** `stjarna` i `il.js`. Korsningen ritas en gång till, men bara i korsningens romb.
-- **I landsfilerna:** björkblad med sågad kant (`blad` i `fi.js`), fluffig wattleboll (`boll` i `au.js`), snöflinga (`horn` i `fi.js`), rad av runda blommor (`slinga` i `se.js`), kattfläckar (`flack` i `jp.js`), körsbärsblomma (`horn` i `jp.js`).
+- **I landsfilerna:** björkblad med sågad kant (`blad` i `fi.js`), fluffig wattleboll och bladkrans (`boll`, `krans` i `au.js`), ormbunksblad (`ormbunke` i `nz.js`), kanelbulle (`horn` i `se.js`), snöflinga (`horn` i `fi.js`), rad av runda blommor (`slinga` i `se.js`), kattfläckar (`flack` i `jp.js`), körsbärsblomma (`horn` i `jp.js`).
 
 ### Fjädrar och päls
 
@@ -134,6 +150,9 @@ Teckning
 - [ ] Drar det åt souvenirpin? Då är färgerna för klara eller konturen för jämn.
 
 Plakett
+- [ ] `granska.py <kod>` säger "Inga fel".
+- [ ] I `ut/granskning.png`: går kantens och hörnens motiv att känna igen i den lilla bilden till vänster?
+- [ ] Är landet minst lika starkt som de andra i samma bild?
 - [ ] Alla motiv i kanten är hela: i alla fyra hörn, på båda sidor om namnskylten och i kort, vanlig och lång fråga.
 - [ ] Hörnen har samma botten som kanten, ingen hård färgväxling.
 - [ ] Inga skarvar eller hack där mönstret upprepas. Titta på den inre linjen också.
@@ -170,18 +189,27 @@ Plakett
 | Strålarna runt stjärnan blev till larver | Mässingstråden lades även runt ljuset | `val: 'ljus'` |
 | Granatäpplena låg ned i två av hörnen | Hörnbilden vrids ett kvarts varv för varje hörn | `val: 'uppratt'` |
 | Låret och armen såg pålimmade ut | Hel kontur runt varje kroppsdel | Öppen kontur upptill, så att delen växer ur kroppen |
+| Ormbunken såg ut som en fjäder, och varannan försvann | Täta strån utan mellanrum, och mörkgrått på svart | Åtta flikar per sida med luft emellan, brett vid foten. Svart med ljus kontur i stället för mörkgrått. Grönt syntes också, men Joel vill ha vitt och svart (23 december 2026). |
+| Wattlen såg ut som pärlor | Släta bollar med ljuspunkt och mörk kontur | Strån, ojämn kant och mörka blad bakom |
+| Björkbladen blev grötiga | Åtta blad på 11 ritmått med sex nerver var | Sex blad på 14 ritmått med fyra nerver |
+| Hästen svävade | Gräset slutade på 219 av 236 | Allt flyttat ned 15 ritmått, och `led` lika mycket |
+| Hörnen försvann mot botten | Ljusbrun bulle på gult, ljusrosa blomma på vitt | Mörk kant på bullen, mörkrosa kant på kronbladen |
+| Stjärnan blev liten bredvid ljusstaken | Ljusstaken fick bestämma storleken | Ljusstaken krymptes 8 % och stjärnan växte 16 % |
+| Förbrukade poäng på ledtrådar gick inte att läsa | 45 % synlighet gånger 75 % | 80 % gånger 90 % |
 | Ledtrådarna rymdes inte | Tre rader till och en knapp | Steget `trang`: smalare ram och tätare rader |
 
 ## Logg
 
 | Land | Färger | Kant | Hörn | Symbol | Rör sig | Storlek | Läget |
 |---|---|---|---|---|---|---|---|
-| Nya Zeeland | svart, varmbrunt, rött | vit och mörk ormbunke | pohutukawa | kiwi | kiwin pickar | 104 kB | godkänd, i spelet från version 22 |
-| Sverige | djupblått, gult, rött | kurbits på gult | kanelbulle | dalahäst | hästen gungar | 92 kB | godkänd, i spelet från version 22 |
-| Japan | mörkrött, vitt, guld | asanohastjärnor i rött på vitt | körsbärsblomma | lyckokatt | katten vinkar | 85 kB | godkänd, i spelet från version 22 |
-| Australien | mörkgrönt, guldgult | eukalyptusblad och wattle på guld | gumnöt | känguru | kängurun hoppar | 92 kB | godkänd, i spelet från version 23 |
-| Finland | nattblått, flaggblått, vitt | vita och isblå björkblad på blått | snöflinga | bastu med vihta och stäva | ångan stiger | 90 kB | godkänd, i spelet från version 23 |
-| Israel | blått, vitt, guld | olivkvist i blått på vitt | uppskuret granatäpple | davidsstjärna och menora | stjärnan glimmar | 116 kB | godkänd, i spelet från version 23 |
+| Nya Zeeland | svart, varmbrunt, rött | vit och svart ormbunke | pohutukawa | kiwi | kiwin pickar | 104 kB | i spelet från version 22, putsad i 24 |
+| Sverige | djupblått, gult, rött | kurbits på gult | kanelbulle | dalahäst | hästen gungar | 93 kB | i spelet från version 22, putsad i 24 |
+| Japan | mörkrött, vitt, guld | asanohastjärnor i rött på vitt | körsbärsblomma | lyckokatt | katten vinkar | 86 kB | i spelet från version 22, putsad i 24 |
+| Australien | mörkgrönt, guldgult | eukalyptusblad och wattle på guld | wattleblomma i bladkrans | känguru | kängurun hoppar | 94 kB | i spelet från version 23, putsad i 24 |
+| Finland | nattblått, flaggblått, vitt | vita och isblå björkblad på blått | snöflinga | bastu med vihta och stäva | ångan stiger | 91 kB | i spelet från version 23, putsad i 24 |
+| Israel | blått, vitt, guld | olivkvist i blått på vitt | uppskuret granatäpple | davidsstjärna och menora | stjärnan glimmar | 117 kB | i spelet från version 23, putsad i 24 |
+
+**Vad putsningen i version 24 lärde oss:** lägg alla länder bredvid varandra i telefonens storlek innan Joel får se något. Svagheter som inte syns när man tittar på ett land i taget syns direkt då. En ny version ska alltid jämföras med den gamla: Finlands första nya blad såg ut som lönn och var sämre än de som redan satt där.
 
 **Vad Australien, Finland och Israel lärde oss:** tre länder går att rita i samma varv när korten är godkända. Titta på figuren i 150 pixlars bredd tidigt, för det är där en vihta blir ett träd. Är jag själv osäker på en detalj ska den ritas om innan Joel får se den, inte nämnas som en brasklapp. Hörnen är 30 pixlar: välj den vy av saken som går att känna igen på formen och två färger. Ett föremål (hus, ljusstake) går fortare än ett djur, eftersom ingen hållning behöver stämma.
 

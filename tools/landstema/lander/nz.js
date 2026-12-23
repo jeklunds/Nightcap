@@ -43,10 +43,17 @@ const blad=(x,x0,y0,L,H,typ)=>{const n=15,sp=t=>[x0+L*t,y0-H*(.40-.98*t+.38*t*t)
   if(typ==='vit'){drag(x,a,b,g,l,w,-u*.10,.5);x.fillStyle=u<0?'#f6f1e2':'#d3d2c6';x.fill();x.lineWidth=.22;x.strokeStyle='#4b4d49';x.stroke();drag(x,a,b,g,l*.8,w*.28,-u*.10,.5);x.fillStyle=u<0?'#c9cbc0':'#9fa59e';x.fill()}
   if(typ==='mork'){drag(x,a,b,g,l,w,-u*.10,.5);x.fillStyle=u<0?'#3d4644':'#242b2a';x.fill();x.lineWidth=.22;x.strokeStyle='#090b0b';x.stroke();drag(x,a,b,g,l*.8,w*.22,-u*.10,.5);x.fillStyle='#66716c';x.globalAlpha=.7;x.fill();x.globalAlpha=1}}}
  return[0,.12,.25,.38,.5,.62,.75,.88,1].map(sp)};
-const PER=84;                                           // ett varv i kanten: ett vitt och ett mörkt blad
+const PER=84;                                           // ett varv i kanten: ett vitt och ett svart blad
+// ormbunksblad: brett vid foten och smalt mot spetsen, med tydliga mellanrum mellan flikarna. Utan mellanrummen läses det som en fjäder.
+const ormbunke=(x,m,a,b,l,w,bo,[f,h,mork,kl=.22])=>{const P=t=>[a+l*t,b+bo*Math.sin(Math.PI*t)],n=8;
+ for(const u of[-1,1])for(let i=n-1;i>=0;i--){const t=.07+i*.112+(u>0?.03:0),[p,q]=P(t),k=w*(i?1-t*.86:.80),g=u*(1.18-t*.42);
+  drag(x,p,q,g,k,4,u*-.10,.75);x.fillStyle=f;x.fill();x.lineWidth=kl;x.strokeStyle=mork;x.stroke();linje(x,[0,.4,.8].map(s=>[p+Math.cos(g)*k*s,q+Math.sin(g)*k*s]),.6,.35,h)}
+ drag(x,...P(.90),-bo*.03,l*.10,3,0,.8);x.fillStyle=f;x.fill();x.lineWidth=kl;x.strokeStyle=mork;x.stroke();
+ const S=[0,.2,.4,.6,.8,.97].map(P);linje(x,kurva(S),1.5,.8,h);m.strokeStyle='#fff';m.lineWidth=.62;m.beginPath();S.forEach((p,i)=>m[i?'lineTo':'moveTo'](...p));m.stroke()};
 const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12);x.fillStyle='#0b0d0e';x.fillRect(0,0,PER,T);
+ // det svarta bladet har ljus kontur, annars försvinner det mot botten
  // båda bladen är hela inom varvet, så att inget klipps av i hörnen
- for(const[typ,o,l]of[['mork',41,37],['vit',2,45]]){const s=blad(x,o,15.2,l,19,typ);m.strokeStyle='#fff';m.lineWidth=.95;mjuk(m,s,0);m.stroke()}
+ ormbunke(x,m,2.5,15.4,40,14.4,-.9,['#eef1ea','#9fb0a6','#2a3330']);ormbunke(x,m,44,14.6,37.5,13.6,.9,['#121516','#121516','#eef1ea',.74]);
  return[x,m]};
 // hörnen: pohutukawa, det röda julträdets blomma, som en krans av ståndare
 const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=3;x.fillStyle='#0b0d0e';x.fillRect(0,0,T,T);x.translate(c,c);x.scale(.84,.84);x.translate(-c+.3,-c+.3);

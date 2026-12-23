@@ -57,9 +57,9 @@ const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12);x.fillStyle=BOTTEN;x.fillR
  for(const c of[28,56])for(const b of[5.2,24.8])prick(x,c,b,1.5,GULD);
  return[x,m]};
 /* ---------- hörnen: körsbärsblomma, fem blad med hack ---------- */
-const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);m.strokeStyle='#fff';m.lineWidth=.7;
- for(let i=0;i<5;i++){for(const y of[x,m]){y.save();y.translate(c+.3,c+.3);y.rotate(i*TAU/5-Math.PI/4);mjuk(y,[[0,0,1],[3.4,-4.4],[8,-4.6],[11,-1.8,1],[9.4,0,1],[11,1.8,1],[8,4.6],[3.4,4.4]])}
-  x.fillStyle='#e58d98';x.fill();mjuk(x,[[2,0,1],[4.4,-2.8],[7.6,-2.9],[9.2,-1],[8.6,0],[9.2,1],[7.6,2.9],[4.4,2.8]]);x.fillStyle='#f8cdd0';x.fill();m.stroke();
-  for(const u of[-.34,0,.34]){linje(x,[[1,0],[2.6,u*2.6],[4.6,u*4.6]],.6,.45,ROD);prick(x,4.8,u*4.8,.6,GULD)}x.restore();m.restore()}
- prick(x,c+.3,c+.3,1.5,ROD);return[x,m]};
+const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);m.strokeStyle='#fff';m.lineWidth=.7;for(const y of[x,m]){y.translate(c,c);y.scale(.9,.9);y.translate(-c,-c)}
+ for(let i=0;i<5;i++){for(const y of[x,m]){y.save();y.translate(c+.3,c+.3);y.rotate(i*TAU/5-Math.PI/4);mjuk(y,[[0,0,1],[3.6,-5],[8.6,-5.2],[12,-2,1],[10.2,0,1],[12,2,1],[8.6,5.2],[3.6,5]])}
+  x.fillStyle='#c93650';x.fill();mjuk(x,[[2,0,1],[4.6,-3.3],[8.2,-3.5],[10.3,-1.3],[9.2,0],[10.3,1.3],[8.2,3.5],[4.6,3.3]]);x.fillStyle='#f5a3b1';x.fill();m.stroke();
+  for(const u of[-.34,0,.34]){linje(x,[[1,0],[2.6,u*2.6],[4.6,u*4.6]],1,.8,'#8e1226');prick(x,5.2,u*5.4,.85,'#ffe08a')}x.restore();m.restore()}
+ prick(x,c+.3,c+.3,2,'#8e1226');return[x,m]};
 const LAND={kropp,ben,kant,horn,falt:'#6a0f19'};
