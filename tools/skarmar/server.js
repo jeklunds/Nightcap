@@ -1,13 +1,16 @@
-// Enkel statisk server för en mapp. Används bara för skärmbilder.
+// Enkel statisk server för en mapp, till skärmbilder och prov. Med nat.fore(sökväg, svar) kan proven göra nätet dåligt:
+// ger den true har den tagit hand om svaret själv. Med nat.byt(sökväg, innehåll) kan de släppa en ny version.
 const http = require('http'), fs = require('fs'), path = require('path');
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', ttf: 'font/ttf', woff2: 'font/woff2', webmanifest: 'application/manifest+json', svg: 'image/svg+xml' };
-module.exports = root => new Promise(ok => {
-  const s = http.createServer((q, r) => {
+module.exports = (root, nat = {}) => new Promise(ok => {
+  const s = http.createServer(async (q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
     const f = path.join(root, p);
+    if (nat.fore && await nat.fore(p, r)) return;
     if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' });
+    if (nat.byt && f.endsWith('.js')) return r.end(nat.byt(p, fs.readFileSync(f, 'utf8')));
     fs.createReadStream(f).pipe(r);
   });
-  s.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, close: () => s.close() }));
+  s.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, close: () => { s.closeAllConnections(); s.close(); } }));
 });

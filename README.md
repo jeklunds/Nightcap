@@ -56,13 +56,21 @@ The repository includes an empty `.nojekyll` file so that GitHub Pages serves th
 | `i18n.js` | Interface text in Swedish and English, plus the funny titles and wrong-answer lines. |
 | `sfx.js` | Sound and vibration. Wood knocks, brass bells and a counter tick, made with Web Audio. There are no audio files. |
 | `style.css` | The look, "Klubbrummet": dark walnut, brass with carved mahogany edges like the logo, and a slate board for the question. Rules in `docs/stilguide.md`. |
-| `sw.js`, `version.js` | Offline support. Bump the number in `version.js` for every release. |
+| `sw.js`, `version.js` | Offline support and updates. Bump the number in `version.js` for every release. See below. |
 | `packs/` | Question content. See below. |
 | `tools/` | Tests, the pack register and the single-file build. Not part of the app. |
-| `tools/skarmar/` | `mat.js` puts every question on screen and measures that nothing scrolls or gets cut off; `bilder.js` photographs every screen. Run both after changes to the look, and `mat.js` after adding questions. |
+| `tools/skarmar/` | Browser tests, run with Playwright. `prov.js` plays the app like a person: whole games in every mode, the Back button, double taps, no network and a new release over a bad network. Run it before every release. `mat.js` puts every question on screen and measures that nothing scrolls or gets cut off; `bilder.js` photographs every screen. Run both after changes to the look, and `mat.js` after adding questions. |
 | `tools/medaljonger/` | Draws the brass medallions (`img/cat-*`, `typ-*`, `tit-*`). See `docs/bildstil.md`. |
 | `tools/landstema/` | Drawing tools for the country plaques that frame the questions. The finished pictures are in `img/land/`. Read `docs/landsguide.md` before making a country. |
 | `img/` | Logo, textures, medallions and country plaques (see `img/README.md`). A missing medallion is simply left out. |
+
+## Offline and updates
+
+The phone always runs one complete version of the app, never a mix of old and new files.
+
+- At start, `sw.js` waits at most 1.5 seconds for the network. If the network has the same version, the files are loaded from there. If the network is slow, or has a newer version, the app starts from the copy on the phone.
+- A newer version is downloaded in full in the background. On the start page the app then reloads by itself. In the middle of a game nothing happens until you are back on the start page, where a row says that a new version is ready.
+- `sw.js` tells versions apart by the number in `version.js`, so a change in `app.js`, `style.css` or any other app file needs a new number. Changes in `packs/` do not.
 
 ## Question packs
 
