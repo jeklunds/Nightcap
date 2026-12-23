@@ -14,3 +14,18 @@ const riktare=RIKT=>(x,y)=>{let s=[0,0,0,0],W=0;for(const r of RIKT){const d=(r[
 // Sprider ut fjädrar jämnt i formen. t = täthet längs och tvärs, inne(x,y) = ligger punkten i formen. Bakifrån och fram, som taktegel.
 const fro=(t,n,guide,inne,[x0,y0,bw,bh])=>{fr=11;const p=[];for(let i=0;i<n;i++){const x=x0+R()*bw,y=y0+R()*bh;if(!inne(x,y))continue;const[a,l,w]=guide(x,y);if(p.some(q=>{const d=[x-q.x,y-q.y],c=Math.cos(a),s=Math.sin(a);return((d[0]*c+d[1]*s)/(l*t[0]))**2+((-d[0]*s+d[1]*c)/(w*t[1]))**2<1}))continue;p.push({x,y,a,l,w})}
  return p.sort((q,r)=>(r.x*.9+r.y*.35)-(q.x*.9+q.y*.35))};
+const VIT='#f7efdc';
+// Målad yta: långa drag som följer formen. ton(x,y) 0 = skugga, 1 = ljus. farger = [mörk, mellan, ljus].
+const maladyta=(x,{guide,inne,box,ton,farger:[m,n,l],kont,tat=[.34,.42]})=>{
+ for(const p of fro(tat,9000,guide,inne,box)){const t=Math.max(0,Math.min(1,ton(p.x,p.y)+G()*.09)),c=t<.5?bl(m,n,t*2):bl(n,l,t*2-1);
+  drag(x,p.x-Math.cos(p.a)*p.l*.5,p.y-Math.sin(p.a)*p.l*.5,p.a+G()*.05,p.l*1.25,p.w*1.1,G()*.06,.7);x.fillStyle=c;x.fill();x.lineWidth=.5;x.strokeStyle=kont;x.stroke()}};
+// ett kurbitsblad: runt i ytteränden och smalt in mot blomman. Mörkt drag, ljusare inuti, vit kant på ena sidan.
+const kblad=(x,a,b,g,l,w,bo,[m,l2]=['#1c568a','#6fa6ca'])=>{const c=Math.cos(g),s=Math.sin(g),P=(u,v)=>[a+c*u-s*(v+bo*u*u/l),b+s*u+c*(v+bo*u*u/l)],n=bo<0?1:-1,
+  form=(k,sk,o)=>{x.beginPath();x.moveTo(...P(0,0));x.bezierCurveTo(...P(l*.35*k,-w*.16*sk+o*.3),...P(l*.55*k,-w*.62*sk+o),...P(l*.86*k,-w*.5*sk+o));x.bezierCurveTo(...P(l*1.04*k,-w*.36*sk+o),...P(l*1.04*k,w*.36*sk+o),...P(l*.86*k,w*.5*sk+o));x.bezierCurveTo(...P(l*.55*k,w*.62*sk+o),...P(l*.35*k,w*.16*sk+o*.3),...P(0,0))};
+ form(1,1,0);x.fillStyle=m;x.fill();form(.93,.58,n*w*.14);x.fillStyle=l2;x.fill();form(.86,.22,n*w*.27);x.fillStyle=VIT;x.fill()};
+// rosett: ytterblad, innerblad, mitt
+const ros=(x,a,b,r,[y,i,m],n=8)=>{for(const[R0,f,w,v]of[[r,y,.95,0],[r*.70,i,.62,.5]])for(let j=0;j<n;j++){const g=(j+v)*TAU/n;drag(x,a+Math.cos(g)*r*.12,b+Math.sin(g)*r*.12,g,R0,r*w*5.6/n,0,.5);x.fillStyle=f;x.fill();x.lineWidth=r*.035;x.strokeStyle='rgba(20,20,30,.45)';x.stroke()}
+ x.beginPath();x.arc(a,b,r*.24,0,TAU);x.fillStyle=m;x.fill();x.lineWidth=r*.05;x.stroke()};
+const prick=(x,a,b,r,f=VIT)=>{x.beginPath();x.arc(a,b,r,0,TAU);x.fillStyle=f;x.fill()};
+// mjuk linje genom punkterna, att skicka till linje(). Utan den blir kurvor med få punkter kantiga.
+const kurva=(p,N=6)=>p.flatMap((q,i)=>{if(i===p.length-1)return[q];const g=k=>p[Math.max(0,Math.min(p.length-1,k))],[u,w,z]=[g(i-1),g(i+1),g(i+2)];return[...Array(N).keys()].map(j=>{const t=j/N;return[0,1].map(n=>.5*(2*q[n]+(w[n]-u[n])*t+(2*u[n]-5*q[n]+4*w[n]-z[n])*t*t+(3*q[n]-u[n]-3*w[n]+z[n])*t**3))})});

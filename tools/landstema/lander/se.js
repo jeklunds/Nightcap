@@ -5,28 +5,15 @@ const HAST=[[94,13],[99,11],[106,22],[114,34,1],[126,39],[136,51],[142,68],[151,
 const BORTRE=[[[112,140],[113,206,1],[137,206,1],[141,140]],[[184,140],[186,206,1],[213,206,1],[216,140]]];
 const RIKT=[[95,40,128,20,8],[60,72,140,18,8],[50,90,170,14,7],[84,72,120,20,8],[112,50,100,24,9],[125,80,100,26,9],[100,100,95,26,9],[92,140,88,28,9],[98,190,90,30,8],[150,100,8,30,9],[190,100,2,30,9],[230,105,35,26,9],[242,135,85,28,9],[226,190,90,30,8],[215,160,100,26,9],[160,140,4,30,9]];
 const ROD=['#74190f','#b8321f','#dc5233'],MORK='#5a1712',KONT='rgba(70,12,8,.14)',BLA=['#1c568a','#6fa6ca'],GUL='#efbd3c',GRON='#3c7a4a',DOV='#7c1a14';
-const VIT='#f7efdc';
 const inne=(()=>{const x=duk(300,236,1);mjuk(x,HAST);return(a,b)=>x.isPointInPath(a,b)})();
-// målad träyta: långa drag som följer formen, ljusare uppåt
-const maladyta=(x,guide)=>{
- for(const p of fro([.34,.42],9000,guide,inne,[30,10,226,204])){const t=Math.max(0,Math.min(1,.82-(p.y-30)/210-(p.x>225?(p.x-225)/90:0)+G()*.09)),[m,n,l]=ROD,c=t<.5?bl(m,n,t*2):bl(n,l,t*2-1);
-  drag(x,p.x-Math.cos(p.a)*p.l*.5,p.y-Math.sin(p.a)*p.l*.5,p.a+G()*.05,p.l*1.25,p.w*1.1,G()*.06,.7);x.fillStyle=c;x.fill();x.lineWidth=.5;x.strokeStyle=KONT;x.stroke()}};
-// ett kurbitsblad: runt i ytteränden och smalt in mot blomman. Mörkt drag, ljusare inuti, vit kant på ena sidan.
-const kblad=(x,a,b,g,l,w,bo,[m,l2]=BLA)=>{const c=Math.cos(g),s=Math.sin(g),P=(u,v)=>[a+c*u-s*(v+bo*u*u/l),b+s*u+c*(v+bo*u*u/l)],n=bo<0?1:-1,
-  form=(k,sk,o)=>{x.beginPath();x.moveTo(...P(0,0));x.bezierCurveTo(...P(l*.35*k,-w*.16*sk+o*.3),...P(l*.55*k,-w*.62*sk+o),...P(l*.86*k,-w*.5*sk+o));x.bezierCurveTo(...P(l*1.04*k,-w*.36*sk+o),...P(l*1.04*k,w*.36*sk+o),...P(l*.86*k,w*.5*sk+o));x.bezierCurveTo(...P(l*.55*k,w*.62*sk+o),...P(l*.35*k,w*.16*sk+o*.3),...P(0,0))};
- form(1,1,0);x.fillStyle=m;x.fill();form(.93,.58,n*w*.14);x.fillStyle=l2;x.fill();form(.86,.22,n*w*.27);x.fillStyle=VIT;x.fill()};
-// rosett: ytterblad, innerblad, mitt
-const ros=(x,a,b,r,[y,i,m],n=8)=>{for(const[R0,f,w,v]of[[r,y,.95,0],[r*.70,i,.62,.5]])for(let j=0;j<n;j++){const g=(j+v)*TAU/n;drag(x,a+Math.cos(g)*r*.12,b+Math.sin(g)*r*.12,g,R0,r*w*5.6/n,0,.5);x.fillStyle=f;x.fill();x.lineWidth=r*.035;x.strokeStyle='rgba(20,20,30,.45)';x.stroke()}
- x.beginPath();x.arc(a,b,r*.24,0,TAU);x.fillStyle=m;x.fill();x.lineWidth=r*.05;x.stroke()};
-const prick=(x,a,b,r,f=VIT)=>{x.beginPath();x.arc(a,b,r,0,TAU);x.fillStyle=f;x.fill()};
 // en rad runda blommor på en slinga: blå vågkant, vitt, grön ring, gul mitt, röda prickar emellan
 const slinga=(x,P,r)=>{const L=[[1.34,BLA[0]],[1.06,BLA[1]],[.86,VIT],[.56,GRON],[.34,GUL]];for(const[k,f]of L)for(const[a,b]of P)prick(x,a,b,r*k,f);
  for(let i=1;i<P.length;i++)prick(x,(P[i][0]+P[i-1][0])/2,(P[i][1]+P[i-1][1])/2,r*.40,DOV)};
 const kropp=()=>{const x=duk(300,236,6);
  for(const p of BORTRE){mjuk(x,p);x.fillStyle=MORK;x.fill()}
- x.save();mjuk(x,HAST);x.clip();x.fillStyle=ROD[1];x.fillRect(0,0,300,236);maladyta(x,riktare(RIKT));
+ x.save();mjuk(x,HAST);x.clip();x.fillStyle=ROD[1];x.fillRect(0,0,300,236);maladyta(x,{guide:riktare(RIKT),inne,box:[30,10,226,204],ton:(a,b)=>.82-(b-30)/210-(a>225?(a-225)/90:0),farger:ROD,kont:KONT});
  // tömmar och grimma: enkla vita drag
- for(const[p,w]of[[[[57,60],[62,80],[70,112]],3.6],[[[106,30],[107,54],[102,78],[87,106]],3.6],[[[45,97],[66,93],[84,86],[103,72]],3.4],[[[66,95],[90,92],[112,100],[132,99],[151,83]],3.8]])linje(x,p.flatMap((q,i)=>i<p.length-1?[0,.2,.4,.6,.8].map(t=>{const g=k=>p[Math.max(0,Math.min(p.length-1,k))],c=(u,v,w,z)=>.5*(2*v+(w-u)*t+(2*u-5*v+4*w-z)*t*t+(3*v-u-3*w+z)*t**3);return[0,1].map(n=>c(g(i-1)[n],q[n],g(i+1)[n],g(i+2)[n]))}):[q]),w,w*.85,VIT);
+ for(const[p,w]of[[[[57,60],[62,80],[70,112]],3.6],[[[106,30],[107,54],[102,78],[87,106]],3.6],[[[45,97],[66,93],[84,86],[103,72]],3.4],[[[66,95],[90,92],[112,100],[132,99],[151,83]],3.8]])linje(x,kurva(p,5),w,w*.85,VIT);
  // manen: blå och grön kant, vitt fält med röda lågor och ett gult band med prickar
  const M=[[113,31,1],[127,37],[138,50],[144,68],[153,84,1],[141,87],[126,82],[116,70],[112,52]];
  for(const[k,f]of[[1,BLA[0]],[.89,BLA[1]],[.80,GRON],[.69,VIT]]){mjuk(x,M.map(([a,b,c])=>[lerp(141,a,k),lerp(58,b,k),c]));x.fillStyle=f;x.fill()}
