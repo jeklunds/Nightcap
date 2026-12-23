@@ -358,7 +358,8 @@ window.Engine = (() => {
   // Titlar och utmärkelser till slutskärmen
   function awards(g, titles) {
     const st = standings(g);
-    const pickOne = a => a[Math.floor(Math.random() * a.length)];
+    // Samma titel delas inte ut två gånger så länge det finns fler att ta av
+    const used = new Set(), pickOne = a => { const l = a.filter(x => !used.has(x)), t = (l.length ? l : a)[Math.floor(Math.random() * (l.length || a.length))]; used.add(t); return t; };
     const top = st[0].score;
     const res = { titles: {}, list: [] };
     st.forEach((p, k) => {

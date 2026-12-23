@@ -1,4 +1,4 @@
-// Mäter varje fråga i ett land i den riktiga appen: ryms allt, täcks något, vilket steg valde fitPlaque?
+// Mäter varje fråga i ett land i den riktiga appen: ryms allt, täcks något, vilket steg valde fitBoard?
 // Starta "python3 -m http.server 8000" i repots rot och kör: node tools/landstema/mat.js 360 740 sv jp
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const [W, H, lang, lands] = [+process.argv[2], +process.argv[3], process.argv[4], process.argv[5] || 'jp,se,nz'];
@@ -17,7 +17,7 @@ const [W, H, lang, lands] = [+process.argv[2], +process.argv[3], process.argv[4]
       const hit = (e, r) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].some(x => x.right - 1 > r.left && x.left < r.right && x.bottom - 4 > r.top && x.top < r.bottom); };
       const mat = q => {
         const e = $('.plak.fr'); if (!e) { out.ingen++; return; }
-        const s = (e.className.match(/lagom|liten|utan|trang/) || ['full'])[0]; out.steg[s] = (out.steg[s] || 0) + 1;
+        const s = (e.className.match(/stor|lagom|liten|utan|trang|minst/) || ['full'])[0]; out.steg[s] = (out.steg[s] || 0) + 1;
         const o = document.documentElement.scrollHeight - innerHeight; if (o > 1) out.over.push([o, q.type, JSON.stringify(q.q).slice(0, 60)]);
         out.sida = Math.max(out.sida, document.documentElement.scrollWidth - innerWidth);
         const f = $('.plak.fr .figur').getBoundingClientRect(), t = $('.plak.fr .txt'), cat = $('.plak.fr .cat');

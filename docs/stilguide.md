@@ -10,10 +10,10 @@ Läs den här sidan innan du ändrar `style.css` eller markup i `app.js`.
 |---|---|---|
 | Valnöt (`#bg`, `--night`) | Bordet. Allt ligger på det. | Bakgrund |
 | Skiffer i träram (`.slate`) | Frågan. Bara frågan står på tavlan. | Frågeskärmen |
-| Mässing (`.btn`, `.coin`, `.k`) | Det man trycker på eller det som betyder något: huvudknappen, mynt med bokstav, rundmynt, pall-topp | Överallt, sparsamt |
+| Mässing (`.btn`, `.k`, medaljonger) | Det man trycker på eller det som betyder något: huvudknappen, mynt med bokstav, medaljonger för kategori, runda och utmärkelse, pall-topp | Överallt, sparsamt |
 | Mahogny (`--mah`, `--mah-dk`) | Kanter och ramar: kanten runt mässingsplattan, ramen runt tavlan och dialoger, pallens block | Ramar |
 
-I Culture Clash får frågan stå på landets plakett i **handmålad emalj** (`.plak`) i stället för på skiffer. Reglerna finns i `docs/landsguide.md`. Länder utan plakett har kvar skiffertavlan, med flagga och namn överst (`.om`).
+I Culture Clash får frågan stå på landets plakett i **handmålad emalj** (`.plak`) i stället för på skiffer. Reglerna finns i `docs/landsguide.md`. Länder utan plakett har kvar skiffertavlan (`.slate.land`) med samma komposition: namnskylten sitter i ramen och flaggan står där figuren annars står.
 
 Inget annat material. Inga glaspaneler, inga gradientkort, inga skuggor bara för att.
 
@@ -25,7 +25,7 @@ Inget annat material. Inga glaspaneler, inga gradientkort, inga skuggor bara fö
 | `--mah` / `--mah-dk` | `#613d29` / `#381e10` | Ramar, kanter |
 | `--brass` / `--brass-hi` / `--brass-lo` | `#b8955f` / `#dabf92` / `#7b5b3c` | Mässing, rubriker som ska lysa, aktiva val |
 | `--ink` | `#efe4d0` | Brödtext |
-| `--dim` / `--faint` | `#b09a80` / `#6e5947` | Andra rangens text, avstängt |
+| `--dim` / `--faint` | `#b09a80` / `#937a62` | Andra rangens text, bortvalda svar. Bägge klarar kontrastkravet 4,5:1 mot valnöten |
 | `--chalk` | `#f0ebe0` | Text på tavlan |
 | `--verd` | `#7fae96` | Rätt (ärg) |
 | `--oxb` | `#c96b58` | Fel (oxblod) |
@@ -40,7 +40,7 @@ Två familjer, båda i `fonts/` så att spelet fungerar utan nät.
 - **Young Serif** (400): skärmrubriker, frågan, namn, siffror, knapptext på mässing. Den liknar logons bokstäver.
 - **Alegreya Sans** (400, 400 kursiv, 500, 700): allt annat. Kursiv för kommentarer (quips), undertitlar och kategori.
 
-Skala: frågan `clamp(24px,7vw,29px)`, skärmrubrik 30 px, radtitel 22 px, brödtext 17–19 px, liten text 15 px. Siffror är alltid versalsiffror (`font-feature-settings:"lnum"` på body).
+Skala: frågan 20–40 px (se Tavlan nedan), skärmrubrik 30 px, radtitel 22 px, brödtext 17–19 px, liten text 15 px. Siffror är alltid versalsiffror, överallt. Regeln ligger på `*` i `style.css`, eftersom varje `font:` annars slår av den och 1803 ser ut som gammal text.
 
 Inga versaletiketter, inga ögonbrynsrubriker ovanför innehåll, inga pilar i knapptext.
 
@@ -61,9 +61,22 @@ Två knappar bredvid varandra ligger i `.row` och får aldrig radbrytas. Behöve
 
 - En kolumn, max 520 px, 22 px kant (18 px under 370 px bredd).
 - Huvudknappen sitter längst ned, där tummen är.
-- Svaren ska synas utan att skrolla på 360 × 740. `@media (max-height:780px)` och `(max-height:700px)` gör tavlan och raderna tätare.
+- Varje fråga och varje svar ska synas utan att skrolla på 360 × 740, på svenska och engelska. `node tools/skarmar/mat.js` lägger upp alla frågor och mäter. Kör den efter varje påfyllning.
+- Är en sida ändå längre än skärmen (inställningar, länder, egna frågor) ligger huvudknappen kvar i underkant medan man skrollar: lägg den i `dock()`.
+- Ny skärm eller ändrad stil: ta bilder av alla skärmar med `tools/skarmar/bilder.js` och titta på dem bredvid de gamla.
 - Svarsskärmen visar alltid frågan överst (`.qmini`) så att man ser vad man svarade på.
 - Språk och ljud ligger i menyn (⋮) under spelet, inte i HUD:en.
+- Kategorier visas som ett rutnät av medaljonger, länder som två spalter med flaggor. Inga långa listor av små brickor.
+
+## Tavlan
+
+Frågan är skärmens största text och tavlan fyller all plats som blir över.
+
+- `fitBoard` i `app.js` börjar med den största texten och går ned ett steg i taget (`stor`, `mellan`, vanlig, `lagom`, `liten`, `trang`, `minst`) tills allt syns och inget ord klipps. Plaketterna har samma steg, men figuren krymper och försvinner på vägen.
+- Den stora texten får bli högst tre rader (`stor`) eller fyra (`mellan`). Längre frågor läses lättare i mindre stil.
+- Korta ord med bindestreck (Wi-Fi) bryts aldrig på mitten.
+- Kategorin står på tavlan med sin medaljong. Resepaket visar paketets medaljong i stället.
+- I "Gissa siffran" står ett frågetecken där svaret sedan dyker upp, så att inget hoppar. Efteråt visas vilka svar som räknas ("Rätt om du sa mellan 200 och 400").
 
 ## Culture Clash
 
@@ -75,8 +88,8 @@ Två knappar bredvid varandra ligger i `.row` och får aldrig radbrytas. Behöve
 
 - Alla tre raderna finns på tavlan från början. Väntande ledtrådar är streckade linjer, så att man ser att det finns fler.
 - Poängen står till vänster i mässing (3, 2, 1). Den ledtråd som gäller lyser, de äldre bleknar men går att läsa.
-- Svaren syns hela tiden. "En ledtråd till" är en skuren knapp mellan tavlan och svaren, aldrig mässing, för huvudvalet är att svara.
-- Alla fyra svar ska få plats på 360 × 740 när sista ledtråden är framme. Håll ledtrådarna under 100 tecken.
+- Nästa ledtråd är en knapp på sin egen rad på tavlan ("En ledtråd till"). Raden är lika hög före och efter, så att inget flyttar på sig när ledtråden kommer fram.
+- Svaren syns hela tiden, två och två, så att tavlan får plats. Håll dem korta: helst under 20 tecken. Håll ledtrådarna under 100 tecken.
 
 ## Bakåt
 
@@ -98,7 +111,7 @@ Rörelse svarar på något spelaren gör. Inget studsar eller pulserar av sig sj
 - Val av svar: raden lyser upp kort (340 ms) innan svaret visas.
 - Rätt: stämpeln "Rätt!" landar, ärglinjen växer, poängen räknas upp, mässingsflagor faller.
 - Fel: stämpeln skakar en gång, rätt svar lyser ärg.
-- Rundmyntet vänder sig in, pallens block växer upp ett i taget, vinnaren får flagor efter en kort paus.
+- Rundans medaljong vänder sig in, pallens block växer upp ett i taget, vinnaren får flagor efter en kort paus.
 - `prefers-reduced-motion` stänger av allt.
 
 ## Ljud och vibration
@@ -112,4 +125,4 @@ Rörelse svarar på något spelaren gör. Inget studsar eller pulserar av sig sj
 
 ## Bilder
 
-Bilderna ska höra till samma värld som logon: mässingsrelief på trä. Se `docs/bildstil.md`. Kategorierna visas som runda mässingsmynt. Länderna visas med sin flagga i tunn mässingsram (sedan version 19), ritad som SVG i landets paketfil.
+Bilderna ska höra till samma värld som logon: mässingsrelief på trä. Se `docs/bildstil.md`. Kategorier, rundtyper och utmärkelser visas som runda mässingsmedaljonger. Nya ritas i kod med `tools/medaljonger` så att de liknar de gamla. Länderna visas med sin flagga i tunn mässingsram (sedan version 19), ritad som SVG i landets paketfil.

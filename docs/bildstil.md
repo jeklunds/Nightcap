@@ -20,6 +20,16 @@ Frilagda föremål ligger på ren svart (#000000), fyller 85 procent av bredden 
 ## Olika föremål för olika jobb
 Landsbrickor (Culture Clash) är alltid runda mässingsmedaljonger med ett motiv. Appikon och startsida får inte vara runda mässingsmedaljonger. De använder snidat trä med mässingsinlägg eller skinn med guldprägling, så att man ser skillnaden.
 
+## Medaljonger i kod
+
+De tolv första kategorimedaljongerna kommer från Gemini. Alla nya ritas med `tools/medaljonger`, som pressar en enkel svartvit teckning till mässing med samma ljus, färger och kontrast som de tolv:
+
+1. Lägg till motivet i `tools/medaljonger/motiv.js`: SVG på 100 × 100, där vitt är högst och svart är botten. Tjocka former, få linjer. Det ska gå att se vad det är i 28 px.
+2. `node tools/medaljonger/rita.js <namn> && python3 tools/medaljonger/pressa.py <namn>` skriver `img/<namn>.webp`.
+3. Lägg till filen i `FILES` i `sw.js`, annars saknas den utan nät.
+
+Namnen: `cat-` är kategorier och paket, `typ-` rundor och poäng, `tit-` utmärkelser och titlar. Ett motiv per sak: samma bild får inte betyda två saker.
+
 ## Förbjudet (AI-look)
 Foto eller fotorealism, släta kort, gradientsvep, neon och glöd, kräm och terrakotta, glansig plast, perfekt symmetriska vektorformer, text i bilden (namnet sätter jag i kod), människor, händer, rök, is.
 
