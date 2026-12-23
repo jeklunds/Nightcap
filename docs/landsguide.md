@@ -80,11 +80,11 @@ Så blir det en plakett:
 - **Bredvid namnskylten** ligger hela varv ur `kant.webp`, så mönstret slutar rent även där, hur långt namnet än är.
 - **Namnet är vanlig text**, inte en bild. Svenska och engelska fungerar utan extra filer.
 - **Rörelsen är två bilder**: kroppen vrids kring en led ovanpå benen. Leden anges i procent av bilden. Ingen rörelse om telefonen är inställd på minskad rörelse.
-- **Tre sätt att röra sig.** Appen kan i dag bara det första. De andra två finns i förhandsvisningen och behöver ett litet tillägg i `moveFigure` när Australien, Finland och Israel byggs in: varje steg får även sidled, höjdled, storlek och synlighet, och landet kan ange hur kroppen syns i vila.
+- **Tre sätt att röra sig**, utan kod. Stegen skrivs i `ratt` och `fel`, se tabellen under "Så läggs landet in i spelet".
   - *Vrida*: kiwin, hästen, katten.
   - *Flytta*: kängurun hoppar. Marken är `ben` och ligger kvar, annars syns inte hoppet. Högst 7 % av figurens höjd, annars når öronen frågan.
   - *Tona*: ångan stiger, tonar bort och börjar om litet vid skorstenen. Stjärnans sken är osynligt i vila och tänds bara vid rätt svar.
-- **Om det blir trångt** mäter appen skärmen (`fitPlaque` i `app.js`) och går ned ett steg i taget tills alla svar syns: mindre figur (`lagom`, `liten`), ingen figur (`utan`), smalare ram (`trang`). På 360 × 740 ryms alla 213 frågor för de tre första länderna, på svenska och engelska. Figuren är alltid med före frågan och på svarsskärmen.
+- **Om det blir trångt** mäter appen skärmen (`fitPlaque` i `app.js`) och går ned ett steg i taget tills alla svar syns: mindre figur (`lagom`, `liten`), ingen figur (`utan`), smalare ram (`trang`). På 360 × 740 ryms alla 438 frågor för de sex länderna, på svenska och engelska. Figuren är alltid med före frågan och på svarsskärmen.
 
 Tre värden hör till landet: **leden** som figuren vrids kring, **skyltens färg** (samma som fältet) och **luften** under frågan, som ska vara figurens höjd plus några pixlar. Nya Zeeland har 112, alla andra 124.
 
@@ -100,7 +100,8 @@ Tre värden hör till landet: **leden** som figuren vrids kring, **skyltens fär
 | `luft` | utrymmet under frågan |
 | `text` | textens färg på fältet |
 | `figur` | vad figuren är, på svenska och engelska, för skärmläsare |
-| `ratt`, `fel` | rörelsen: tid i millisekunder, sedan par av tidpunkt (0 till 1) och vinkel i grader |
+| `ratt`, `fel` | rörelsen: tid i millisekunder, sedan steg: `[tidpunkt 0–1, vinkel i grader, sidled %, höjdled %, storlek, synlighet 0–1]`. Bara de två första måste anges. Skriv synlighet i alla steg eller inget. |
+| `vila` | får utelämnas. Hur synlig `kropp` är i vila: 0 för sken som bara ska tändas vid rätt svar |
 
 3. Kör `node tools/register.js`. Den stoppar om en bild saknas, om ett fält är tomt eller om bilderna väger över 150 kB.
 
@@ -178,9 +179,9 @@ Plakett
 | Nya Zeeland | svart, varmbrunt, rött | vit och mörk ormbunke | pohutukawa | kiwi | kiwin pickar | 104 kB | godkänd, i spelet från version 22 |
 | Sverige | djupblått, gult, rött | kurbits på gult | kanelbulle | dalahäst | hästen gungar | 92 kB | godkänd, i spelet från version 22 |
 | Japan | mörkrött, vitt, guld | asanohastjärnor i rött på vitt | körsbärsblomma | lyckokatt | katten vinkar | 85 kB | godkänd, i spelet från version 22 |
-| Australien | mörkgrönt, guldgult | eukalyptusblad och wattle på guld | gumnöt | känguru | kängurun hoppar | 92 kB | ritad, väntar på Joels ja |
-| Finland | nattblått, flaggblått, vitt | vita och isblå björkblad på blått | snöflinga | bastu med vihta och stäva | ångan stiger | 90 kB | ritad, väntar på Joels ja |
-| Israel | blått, vitt, guld | olivkvist i blått på vitt | uppskuret granatäpple | davidsstjärna och menora | stjärnan glimmar | 116 kB | ritad, väntar på Joels ja |
+| Australien | mörkgrönt, guldgult | eukalyptusblad och wattle på guld | gumnöt | känguru | kängurun hoppar | 92 kB | godkänd, i spelet från version 23 |
+| Finland | nattblått, flaggblått, vitt | vita och isblå björkblad på blått | snöflinga | bastu med vihta och stäva | ångan stiger | 90 kB | godkänd, i spelet från version 23 |
+| Israel | blått, vitt, guld | olivkvist i blått på vitt | uppskuret granatäpple | davidsstjärna och menora | stjärnan glimmar | 116 kB | godkänd, i spelet från version 23 |
 
 **Vad Australien, Finland och Israel lärde oss:** tre länder går att rita i samma varv när korten är godkända. Titta på figuren i 150 pixlars bredd tidigt, för det är där en vihta blir ett träd. Är jag själv osäker på en detalj ska den ritas om innan Joel får se den, inte nämnas som en brasklapp. Hörnen är 30 pixlar: välj den vy av saken som går att känna igen på formen och två färger. Ett föremål (hus, ljusstake) går fortare än ett djur, eftersom ingen hållning behöver stämma.
 

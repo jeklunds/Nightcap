@@ -301,7 +301,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .plak .cat img{width:34px;height:34px;display:block}
 .figur{position:absolute;right:2px;bottom:-9px;width:152px;aspect-ratio:300/236;pointer-events:none}
 .figur i{position:absolute;inset:0;background:var(--ben) center/100% 100%}
-.figur .kropp{background-image:var(--kropp);transform-origin:var(--led)}
+.figur .kropp{background-image:var(--kropp);transform-origin:var(--led);opacity:var(--vila,1)}
 .glans{position:absolute;inset:-28px;border-radius:9px;pointer-events:none;background:linear-gradient(104deg,transparent 42%,rgba(255,244,214,.2) 50%,transparent 58%) 160% 0/250% 100% no-repeat}
 /* Ont om plats: fitPlaque i app.js går nedåt i listan tills allt syns utan att skrolla */
 .plak.lagom .q,.plak.liten .q,.plak.utan .q{font-size:22px}.plak.trang .q{font-size:20px}

@@ -136,7 +136,7 @@
     if (!artOn.has(p.culture)) {
       artOn.add(p.culture);
       const k = p.plak, [ram, kant, falt, ben, kropp] = u.map(x => `url("${x}")`);
-      artCss.append(`.pl-${p.culture}{--ram:${ram};--kant:${kant};--falt:${falt};--ben:${ben};--kropp:${kropp};--led:${k.led};--skylt:${k.skylt};--luft:${k.luft}px;--ptext:${k.text}}\n`);
+      artCss.append(`.pl-${p.culture}{--ram:${ram};--kant:${kant};--falt:${falt};--ben:${ben};--kropp:${kropp};--led:${k.led};--skylt:${k.skylt};--luft:${k.luft}px;--ptext:${k.text};--vila:${k.vila ?? 1}}\n`);
     }
     return true;
   }
@@ -152,11 +152,14 @@
   };
   const figure = p => `<div class="figur" role="img" aria-label="${tx(p.plak.figur)}"><i></i><i class="kropp"></i></div>`;
   const plak = (p, cls, body = '') => `<div class="plak pl-${p.culture} ${cls}"><div class="rad"><b class="namn">${tx(p.name)}</b></div>${body}${figure(p)}<i class="glans"></i></div>`;
+  // Ett steg i rörelsen: tidpunkt, vinkel, sidled %, höjdled %, storlek, synlighet. Bara de två första måste anges.
+  const step = ([offset, deg, x = 0, y = 0, size = 1, seen]) => Object.assign(
+    { offset, transform: `translate(${x}%,${y}%) rotate(${deg}deg) scale(${size})`, easing: 'ease-in-out' }, seen == null ? {} : { opacity: seen });
   function moveFigure(right) {
     const el = document.querySelector('.plak'), g = S.game, p = el && landOf(Engine.currentQ(g, bank(g)).cult);
     if (!p || still() || !el.animate) return;
     const [ms, ...steps] = p.plak[right ? 'ratt' : 'fel'];
-    el.querySelector('.kropp').animate(steps.map(([offset, deg]) => ({ offset, transform: `rotate(${deg}deg)`, easing: 'ease-in-out' })), { duration: ms, delay: 250 });
+    el.querySelector('.kropp').animate(steps.map(step), { duration: ms, delay: 250 });
     if (right) el.querySelector('.glans').animate([{ backgroundPosition: '160% 0' }, { backgroundPosition: '-60% 0' }], { duration: 1100, delay: 350, easing: 'ease-in-out' });
   }
   // Frågan får aldrig täckas och svaren ska synas utan att skrolla. Ryms inte skärmen blir figuren mindre, ett steg i taget.
