@@ -480,17 +480,18 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 
 /* ---------- Ställning ---------- */
 .board{display:grid;border-top:1px solid var(--hair)}
-.brow{display:grid;grid-template-columns:22px 14px 1fr auto auto;align-items:center;gap:0 12px;padding:9px 4px 10px;border-bottom:1px solid var(--hair2);animation:enter .4s var(--ease) both}
+.brow{position:relative;overflow:hidden;min-height:64px;display:grid;grid-template-columns:22px 14px 1fr auto auto;align-items:center;gap:0 12px;padding:9px 4px 10px;border-bottom:1px solid var(--hair2);animation:enter .4s var(--ease) both}
 .brow:nth-child(2){animation-delay:.08s}.brow:nth-child(3){animation-delay:.16s}.brow:nth-child(4){animation-delay:.24s}.brow:nth-child(n+5){animation-delay:.32s}
 .brow .rk{font:400 18px var(--title);color:var(--brass)}
 .brow .nm{font:400 22px/1.15 var(--title);color:var(--ink);overflow-wrap:anywhere}
 .brow .plus{color:var(--verd);font-size:17px}
 .brow .sc{min-width:44px;text-align:right;font:400 30px/1.2 var(--title);color:var(--brass-hi)}
 /* Loppet: en tunn mässingslinje per spelare */
-.lane{grid-column:3/6;height:4px;margin-top:6px;border-radius:2px;background:rgba(184,149,95,.16);overflow:hidden}
-.lane .fill{display:block;height:100%;width:0;border-radius:2px;background:var(--brass);transition:width 1.2s var(--ease) .2s}
-.board.few .brow{padding-block:15px 16px}.board.few .nm{font-size:26px}.board.few .sc{font-size:38px}
-.board.many .brow{padding-block:6px 7px}.board.many .nm{font-size:20px}.board.many .sc{font-size:26px}.board.many~.upnext .ic{width:36px;height:36px}
+/* Hela raden fylls efter poängen, ledaren har full rad */
+.brow .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(184,149,95,.05),rgba(184,149,95,.16));box-shadow:inset -2px 0 0 rgba(218,191,146,.35);transition:width 1.2s var(--ease) .2s}
+.brow>:not(.fill){position:relative}
+.board.few .brow{min-height:78px}.board.few .nm{font-size:26px}.board.few .sc{font-size:38px}
+.board.many .brow{min-height:54px;padding-block:6px}.board.many .nm{font-size:20px}.board.many .sc{font-size:26px}.board.many~.upnext .ic{width:36px;height:36px}
 .upnext{display:flex;align-items:center;gap:12px;margin-top:auto;padding:4px 4px 0;font-size:16px;color:var(--dim)}
 .upnext .ic{width:44px;height:44px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
 .upnext b{display:block;font:400 20px/1.2 var(--title);color:var(--ink)}

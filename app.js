@@ -483,7 +483,7 @@
   phases.roundEnd = g => {
     const st = Engine.standings(g), max = Math.max(1, st[0].score), rank = rankIn(st);
     const tie = st.length > 1 && st[0].score === st[1].score, next = g.r + 1;
-    const row = p => { const plus = p.roundScores[g.r] || 0; return `<div class="brow"><span class="rk">${rank(p)}</span><span class="dot" style="--pc:${p.color}"></span><span class="nm">${esc(p.name)}</span><span class="plus">+${plus}</span><span class="sc" data-count="${p.score}" data-from="${Math.max(0, p.score - plus)}">${p.score}</span><i class="lane"><i class="fill" data-w="${p.score / max * 100}"></i></i></div>`; };
+    const row = p => { const plus = p.roundScores[g.r] || 0; return `<div class="brow"><i class="fill" data-w="${p.score / max * 100}"></i><span class="rk">${rank(p)}</span><span class="dot" style="--pc:${p.color}"></span><span class="nm">${esc(p.name)}</span><span class="plus">+${plus}</span><span class="sc" data-count="${p.score}" data-from="${Math.max(0, p.score - plus)}">${p.score}</span></div>`; };
     return `<div class="top"><p class="rn">${L().standings} ${L().afterRound} ${g.r + 1}</p>${menuBtn()}</div><div class="intro lead"><h2>${st.length === 1 ? ptsOf(st[0].score) : tie ? L().tie : L().leadBy(esc(st[0].name), st[0].score - st[1].score)}</h2></div>
       <div class="board${st.length < 4 ? ' few' : st.length > 5 ? ' many' : ''}">${st.map(row).join('')}</div>
       ${g.rounds[next] ? `<div class="upnext">${roundMedal(g, next)}<p>${L().upNext}<b>${roundName(g, next)}</b></p></div>` : ''}
