@@ -11,6 +11,7 @@ html=rd('index.html')
 css=rd('style.css')
 css=re.sub(r'url\((img|fonts)/([^)]+)\)',lambda m:f"url({uri(m.group(1)+'/'+m.group(2))})",css)
 assets={p.replace(root+'/',''):uri(p.replace(root+'/','')) for p in glob.glob(root+'/img/*.webp')}
+pics={p.replace(root+'/',''):uri(p.replace(root+'/','')) for p in sorted(glob.glob(root+'/img/land/*/*.webp'))}
 app=rd('app.js')
 n0=app.count('img/')
 reps=[("src=\"img/cat-${c}.webp\"","src=\"${__A(`img/cat-${c}.webp`)}\""),
@@ -25,7 +26,7 @@ def inline(m):
     # Frågepaketen bakas in, så att bibliotek.js aldrig behöver hämta något
     if src=='bibliotek.js':
         files={p.replace(root+'/',''):{'questions':json.loads(open(p,encoding='utf8').read())['questions']} for p in sorted(glob.glob(root+'/packs/*/*.json'))}
-        return '<script>window.NC_FILES='+json.dumps(files,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';</script>\n<script>'+rd(src)+'</script>'
+        return '<script>window.NC_FILES='+json.dumps(files,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';window.NC_PICS='+json.dumps(pics)+';</script>\n<script>'+rd(src)+'</script>'
     if src=='app.js': return '<script>window.__ASSETS='+json.dumps(assets)+';window.__A=p=>window.__ASSETS[p]||p;</script>\n<script>'+app.replace('</script','<\\/script')+'</script>'
     return '<script>'+rd(src).replace('</script','<\\/script')+'</script>'
 html=re.sub(r'<script src="([^"]+)"></script>',inline,html)

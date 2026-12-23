@@ -45,6 +45,30 @@ window.Lib = (() => {
       throw e;
     }
   }
+  // Plakettens bilder sparas bredvid landets frågor. Saknas de spelar man ändå, då med skiffertavlan.
+  async function art(p) {
+    if (files || !p.plak) return;
+    const c = await open(); if (!c) return;
+    const want = self.NC_PLAK(p), abs = new Set(want.map(u => new URL(u, location.href).href));
+    await Promise.all(want.map(async u => {
+      if (await c.match(u)) return;
+      const r = await fetch(u); if (!r.ok) throw new Error(u);
+      await c.put(u, r);
+    }));
+    // Alla fem är på plats, så de gamla kan bort
+    for (const k of await c.keys()) if (inArt(p, k.url) && !abs.has(k.url)) await c.delete(k);
+  }
+  const inArt = (p, u) => plain(u).startsWith(plain('img/land/' + p.culture + '/'));
+
+  // Gör plaketten klar att visa: bilderna läses in och ligger kvar i minnet, så att inget blinkar när frågan ritas
+  const shown = {};                                     // land -> { ram: adress, ... } när alla bilder är inlästa
+  async function show(p) {
+    if (!p.plak || shown[p.culture]) return;
+    await art(p).catch(() => {});
+    const urls = self.NC_PLAK(p).map(u => files ? window.NC_PICS[u.split('?')[0]] : u);
+    const imgs = await Promise.all(urls.map(u => { const i = new Image(); i.src = u; return i.decode().then(() => i); }));
+    shown[p.culture] = { imgs, urls };
+  }
   const load = p => mem[p.file] ? Promise.resolve(mem[p.file])
     : wait[p.file] || (wait[p.file] = get(p).then(q => mem[p.file] = q).finally(() => { delete wait[p.file]; }));
 
@@ -52,11 +76,12 @@ window.Lib = (() => {
   async function need(list) {
     const bad = [];
     await Promise.all(list.map(p => load(p).catch(() => bad.push(p))));
+    list.forEach(p => { if (!bad.includes(p)) art(p).catch(() => {}); });   // spelet väntar inte på bilderna
     return bad;
   }
   async function drop(p) {
     delete mem[p.file]; local.delete(p.file);
-    const c = await open(); if (c) for (const k of await c.keys()) if (plain(k.url) === plain(p.file)) await c.delete(k);
+    const c = await open(); if (c) for (const k of await c.keys()) if (plain(k.url) === plain(p.file) || p.plak && inArt(p, k.url)) await c.delete(k);
   }
 
   // Paketen som spelet ser dem: filer med samma id slås ihop (grundspelet är en fil per kategori)
@@ -66,5 +91,5 @@ window.Lib = (() => {
     return [...m.values()];
   }
   const by = kind => reg.filter(p => p.kind === kind);
-  return { reg, by, scan, need, drop, packs, has: p => local.has(p.file), ready: p => !!mem[p.file], bundled: !!files };
+  return { reg, by, scan, need, drop, packs, show, art: p => p.plak && shown[p.culture] ? shown[p.culture].urls : null, has: p => local.has(p.file), ready: p => !!mem[p.file], bundled: !!files };
 })();

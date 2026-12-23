@@ -10,6 +10,7 @@
  "expert": ["Japanexperten", "The Japan Expert"],
  "tone": "#e09a8c",
  "flag": "<rect width=\"24\" height=\"16\" fill=\"#fff\"/><circle cx=\"12\" cy=\"8\" r=\"4.8\" fill=\"#BC002D\"/>",
+ "plak": {"led": "46.1% 58.9%", "skylt": "#6a0f19", "luft": 124, "text": "#fcf0df", "figur": ["Målad lyckokatt", "Painted lucky cat"], "ratt": [1700, [0, 0], [0.16, -17], [0.32, 3], [0.48, -17], [0.64, 3], [0.8, -10], [1, 0]], "fel": [900, [0, 0], [0.35, 7], [0.75, 7], [1, 0]]},
  "questions": [
   {"type":"classic","c":"sport","d":1,"q":["Vad kastar sumobrottarna i ringen före matchen?","What do sumo wrestlers throw into the ring before a bout?"],"a":"Salt","w":[["Ris","Rice"],"Sand",["Blommor","Flowers"]],"fun":["Saltet ska rena ringen från onda andar. Under en stor turnering går det åt omkring 45 kilo om dagen.","The salt is meant to purify the ring. A big tournament gets through some 45 kilos a day."],"tag":"sumo","src":"https://en.wikipedia.org/wiki/Sumo"},
   {"type":"classic","c":"life","d":1,"q":["Vad gör man på ett japanskt karaokeställe?","What do you do at a Japanese karaoke place?"],"a":["Sjunger till inspelad musik","Sing to recorded music"],"w":[["Kokar nudlar","Cook noodles"],["Badar bastu","Take a sauna"],["Spelar brädspel","Play board games"]],"fun":["Ordet betyder \"tom orkester\". Där hyr man oftast ett eget rum, så bara vännerna får lida.","The word means \"empty orchestra\". You usually hire a private room, so only your friends suffer."],"tag":"karaoke","src":"https://en.wikipedia.org/wiki/Karaoke"},

@@ -13,7 +13,7 @@ Harder questions are worth more, 1 to 3 points (see Points below). The game keep
 
 - **Evening game**: 4 rounds of about 8 questions each, one question type per round. Takes about 40 minutes.
 - **Quick game**: 1 mixed round. Takes about 10 minutes.
-- **Culture Clash**: 3 mixed rounds where every question is about another player's home country, never your own. Each player (or team) picks a home country in the setup. Ten countries are included: Australia, Finland, Germany, Israel, Italy, Japan, New Zealand, Sweden, the United Kingdom and the USA. Each question takes on the colours of its culture's flag, and the final screen hands out an expert award per culture.
+- **Culture Clash**: 3 mixed rounds where every question is about another player's home country, never your own. Each player (or team) picks a home country in the setup. Ten countries are included: Australia, Finland, Germany, Israel, Italy, Japan, New Zealand, Sweden, the United Kingdom and the USA. The strip at the top always shows who is answering, and the board shows which country the question is about. Japan, New Zealand and Sweden have their own hand-painted plaque with a figure that reacts to the answer. The other countries use the slate board with their flag. The final screen hands out an expert award per culture.
 
 All modes also work solo: enter one name and the phone is never passed on.
 
@@ -59,7 +59,7 @@ The repository includes an empty `.nojekyll` file so that GitHub Pages serves th
 | `sw.js`, `version.js` | Offline support. Bump the number in `version.js` for every release. |
 | `packs/` | Question content. See below. |
 | `tools/` | Tests, the pack register and the single-file build. Not part of the app. |
-| `tools/landstema/` | Drawing tools for the country plaques that frame the questions. Not used by the app yet. Read `docs/landsguide.md` before making a country. |
+| `tools/landstema/` | Drawing tools for the country plaques that frame the questions. The finished pictures are in `img/land/`. Read `docs/landsguide.md` before making a country. |
 | `img/` | Optional images (see `img/README.md`): home mark, winner picture, per-country icons. The app looks complete without them. |
 
 ## Question packs
@@ -77,8 +77,9 @@ Packs are saved on the phone in their own cache, which survives new versions of 
 
 1. Copy a file in `packs/land/` and name it after the country code, for example `fr.json`.
 2. Change `id`, `culture`, `name`, `adj`, `desc`, `expert` (the award title), `tone` (the colour) and `flag` (SVG, 24 × 16). No code needs to change.
-3. Write the questions. Keep `"src": true` in the header and give each question a source in `src`.
-4. Run `node tools/register.js` and then the tests below.
+3. Optional: give the country its own plaque, with five pictures in `img/land/<code>/` and a `plak` line in the same file. See `docs/landsguide.md`. Without it the slate board is used.
+4. Write the questions. Keep `"src": true` in the header and give each question a source in `src`.
+5. Run `node tools/register.js` and then the tests below.
 
 ### Adding or changing a question
 

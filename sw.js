@@ -61,6 +61,7 @@ async function savePacks(){
   const have=new Set((await c.keys()).map(r=>path(r.url))),first=!have.size;
   for(const p of self.NC_REGISTER.packs){
     if(!(p.kind==='bas'||have.has(path(p.file))||(first&&p.std)))continue;
+    await saveArt(c,p).catch(()=>{}); // saknas bilderna går det att spela ändå, och appen försöker igen
     const u=p.file+'?h='+p.h;
     if(await c.match(u))continue;
     const r=await fetch(new Request(u,{cache:'reload'}));
@@ -69,12 +70,20 @@ async function savePacks(){
     for(const k of await c.keys())if(path(k.url)===path(p.file)&&k.url!==new URL(u,location.href).href)await c.delete(k);
   }
 }
+async function saveArt(c,p){
+  for(const u of self.NC_PLAK(p))if(!await c.match(u)){const r=await fetch(new Request(u,{cache:'reload'}));if(r.ok)await c.put(u,r)}
+}
 self.addEventListener('install',e=>{e.waitUntil(Promise.all([caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))),savePacks()]).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!==PACKS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // Nätet först (max 4 s), cachen som reserv: nya filer syns direkt när det finns nät, och appen funkar ändå offline.
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   if(/\/packs\/.+\.json$/.test(new URL(e.request.url).pathname))return; // frågepaketen sköter bibliotek.js
+  // Landens plakettbilder har fingeravtryck i adressen och ändras aldrig: ta dem ur cachen direkt, utan att vänta på nätet
+  if(/\/img\/land\//.test(e.request.url)){
+    e.respondWith((async()=>{const c=await caches.open(PACKS);return(await c.match(e.request))||fetch(e.request).catch(async()=>(await c.match(e.request,{ignoreSearch:true}))||Response.error())})());
+    return;
+  }
   e.respondWith((async()=>{
     try{
       const r=await Promise.race([fetch(e.request,{cache:'no-cache'}),new Promise((_,no)=>setTimeout(no,4000))]);

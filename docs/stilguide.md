@@ -13,6 +13,8 @@ Läs den här sidan innan du ändrar `style.css` eller markup i `app.js`.
 | Mässing (`.btn`, `.coin`, `.k`) | Det man trycker på eller det som betyder något: huvudknappen, mynt med bokstav, rundmynt, pall-topp | Överallt, sparsamt |
 | Mahogny (`--mah`, `--mah-dk`) | Kanter och ramar: kanten runt mässingsplattan, ramen runt tavlan och dialoger, pallens block | Ramar |
 
+I Culture Clash får frågan stå på landets plakett i **handmålad emalj** (`.plak`) i stället för på skiffer. Reglerna finns i `docs/landsguide.md`. Länder utan plakett har kvar skiffertavlan, med flagga och namn överst (`.om`).
+
 Inget annat material. Inga glaspaneler, inga gradientkort, inga skuggor bara för att.
 
 ## Palett
@@ -62,6 +64,12 @@ Två knappar bredvid varandra ligger i `.row` och får aldrig radbrytas. Behöve
 - Svaren ska synas utan att skrolla på 360 × 740. `@media (max-height:780px)` och `(max-height:700px)` gör tavlan och raderna tätare.
 - Svarsskärmen visar alltid frågan överst (`.qmini`) så att man ser vad man svarade på.
 - Språk och ljud ligger i menyn (⋮) under spelet, inte i HUD:en.
+
+## Culture Clash
+
+- **Plattan överst (`.cband`) handlar om den som svarar**: flagga, namn och hemland. Den ser likadan ut hela spelet.
+- **Tavlan handlar om landet i frågan.** Blanda aldrig ihop dem.
+- Figuren på plaketten rör sig bara som svar på ett svar: på svarsskärmen, en gång.
 
 ## Ledtrådar
 
