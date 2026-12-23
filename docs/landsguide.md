@@ -33,9 +33,9 @@ Inget läggs in i appen före steg 7.
 Land:            Nya Zeeland
 Känns igen på:   kiwi, vit ormbunke på svart
 Färger:          svart, varmbrunt, lite rött
-Kantmönster:     ormbunksblad, vartannat silvervitt och vartannat grönt
+Kantmönster:     ormbunksblad, vartannat vitt och vartannat svart med ljus kontur
 Hörn:            pohutukawa, det röda julträdets blomma
-Syns mot botten: vitt och ljusgrönt på svart, rött på svart
+Syns mot botten: vitt på svart, svart med ljus kontur på svart, rött på svart
 Rör sig vid rätt svar: kiwin pickar
 Undvik:          maoriska mönster, idrottslagens märken
 ```
@@ -45,7 +45,7 @@ Undvik:          maoriska mönster, idrottslagens märken
 - **Välj det folk känner igen direkt.** En smart omväg som måste förklaras är fel val. En kea byttes mot en kiwi av just det skälet.
 - **Inga heliga eller ärvda mönster som dekor**: maoriska kōwhaiwhai och koru, samiska kolt- och trummönster, aboriginsk prickmålning, religiösa symboler.
   - **Undantag: Israel.** Davidsstjärnan och menoran är Joels val (december 2026), för judiska symboler är det folk känner igen. Granatäpplet som huvudmotiv var förvirrande och sitter nu i hörnen. Undvik statens vapen (menoran från Titusbågen mellan två olivkvistar), Jerusalems silhuett och hebreiska bokstäver. Ett annat land får bara religiösa symboler om Joel väljer det för just det landet.
-- **Inga skyddade märken**: lagloggor, företag, figurer. Man får låna en färgkänsla, som svart och vitt, men motivet ska vara egenritat. Ett ensamt vitt ormbunksblad på svart ligger för nära rugbylandslagets märke, därför sitter bladen i rad, vartannat grönt.
+- **Inga skyddade märken**: lagloggor, företag, figurer. Man får låna en färgkänsla, som svart och vitt, men motivet ska vara egenritat. Ett ensamt vitt ormbunksblad på svart ligger för nära rugbylandslagets märke, därför sitter bladen i rad, vartannat svart.
 - **Se upp med röda stjärnor.** De läses som sovjetiska. Nya Zeelands flaggstjärnor byttes mot blommor i hörnen.
 - Skämta gärna med land, mat och djur, aldrig med folk.
 - Två länder får inte ha samma kombination av färg och kantmönster. Se loggen längst ned.
@@ -81,7 +81,7 @@ En landsfil lämnar ifrån sig `LAND`:
 De första sex länderna fick putsas efteråt. Nästan allt berodde på att teckningen bedömdes i stort format. I telefonen är ramen 30 pixlar bred.
 
 1. **Få och stora former i kanten.** Två till sex per varv. Åtta små björkblad blev grötiga, sex större går att se.
-2. **Konturen ska sticka av mot botten**, inte bara mitten. Gult på gult fungerar med mörkgröna blad bakom, brunt på gult med en nästan svart kant. Tonat mörkt på svart syns inte alls.
+2. **Konturen ska sticka av mot botten**, inte bara mitten. Gult på gult fungerar med mörkgröna blad bakom, brunt på gult med en nästan svart kant. Mörkgrått på svart syns inte alls, svart med en ljus kontur gör det.
 3. **Silhuetten ska räcka.** Fyll motivet med svart i tanken: är det fortfarande en ormbunke? Mellanrummen mellan flikarna gör den till en ormbunke, utan dem är den en fjäder.
 4. **Luddigt ritas luddigt.** En wattleboll av strån med ojämn kant är en blomma, en slät cirkel med kontur är en pärla.
 5. **Figuren står på ramen.** Lägsta punkten ligger mellan 232 och 236 av rutans 236 ritmått. Marken räknas.
@@ -189,7 +189,7 @@ Plakett
 | Strålarna runt stjärnan blev till larver | Mässingstråden lades även runt ljuset | `val: 'ljus'` |
 | Granatäpplena låg ned i två av hörnen | Hörnbilden vrids ett kvarts varv för varje hörn | `val: 'uppratt'` |
 | Låret och armen såg pålimmade ut | Hel kontur runt varje kroppsdel | Öppen kontur upptill, så att delen växer ur kroppen |
-| Ormbunken såg ut som en fjäder, och varannan försvann | Täta strån utan mellanrum, och mörkgrått på svart | Åtta flikar per sida med luft emellan, brett vid foten. Grönt i stället för mörkgrått. |
+| Ormbunken såg ut som en fjäder, och varannan försvann | Täta strån utan mellanrum, och mörkgrått på svart | Åtta flikar per sida med luft emellan, brett vid foten. Svart med ljus kontur i stället för mörkgrått. Grönt syntes också, men Joel vill ha vitt och svart (23 december 2026). |
 | Wattlen såg ut som pärlor | Släta bollar med ljuspunkt och mörk kontur | Strån, ojämn kant och mörka blad bakom |
 | Björkbladen blev grötiga | Åtta blad på 11 ritmått med sex nerver var | Sex blad på 14 ritmått med fyra nerver |
 | Hästen svävade | Gräset slutade på 219 av 236 | Allt flyttat ned 15 ritmått, och `led` lika mycket |
@@ -202,7 +202,7 @@ Plakett
 
 | Land | Färger | Kant | Hörn | Symbol | Rör sig | Storlek | Läget |
 |---|---|---|---|---|---|---|---|
-| Nya Zeeland | svart, varmbrunt, rött | silvervit och grön ormbunke | pohutukawa | kiwi | kiwin pickar | 103 kB | i spelet från version 22, putsad i 24 |
+| Nya Zeeland | svart, varmbrunt, rött | vit och svart ormbunke | pohutukawa | kiwi | kiwin pickar | 104 kB | i spelet från version 22, putsad i 24 |
 | Sverige | djupblått, gult, rött | kurbits på gult | kanelbulle | dalahäst | hästen gungar | 93 kB | i spelet från version 22, putsad i 24 |
 | Japan | mörkrött, vitt, guld | asanohastjärnor i rött på vitt | körsbärsblomma | lyckokatt | katten vinkar | 86 kB | i spelet från version 22, putsad i 24 |
 | Australien | mörkgrönt, guldgult | eukalyptusblad och wattle på guld | wattleblomma i bladkrans | känguru | kängurun hoppar | 94 kB | i spelet från version 23, putsad i 24 |
