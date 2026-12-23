@@ -57,8 +57,8 @@ for (const p of files) {
       if (q.clues.some(c => !Array.isArray(c))) f('en ledtråd finns bara på ett språk');
       if (q.clues.some(c => sv(c).length > 100)) hint(p, `lång ledtråd: ${t} ${sv(q.a)}`);
     }
-    // Nya landspaket har källa på varje fråga
-    if (p.src && !/^https?:\/\//.test(q.src || '')) f('saknar källa (src)');
+    // Varje fråga har en källa, så att den går att kontrollera igen
+    if (!/^https?:\/\//.test(q.src || '')) f('saknar källa (src)');
   }
 }
 
