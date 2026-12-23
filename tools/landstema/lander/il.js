@@ -47,16 +47,14 @@ const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12),c=PER/2;fr=3;x.fillStyle=B
  linje(x,kurva([[c-3.4,9],[c-.8,12.4],[c,15],[c+.8,17.6],[c+3.4,21]]),1.1,1.1,'#1b469f');
  for(const[a,b,v]of[[-3,8.6,-.45],[3,21.4,-.45]]){x.save();x.translate(c+a,b);x.rotate(v);for(const[k,f]of[[1.14,'#6b4308'],[1,'#d29a2c'],[.72,'#e9bd55']]){x.beginPath();x.ellipse(0,0,3.3*k,4.1*k,0,0,TAU);x.fillStyle=f;x.fill()}prick(x,-.9,-1.2,.75,'#fff3c4');x.restore()}
  return[x,m]};
-/* ---------- hörnen: granatäpple, upprätt i alla fyra hörn ---------- */
+/* ---------- hörnen: ett uppskuret granatäpple, upprätt i alla fyra hörn. Skalet, det ljusa fruktköttet och kärnorna är det man känner igen ---------- */
 const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=14;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);
- // två blad
- for(const s of[-1,1]){const g=s>0?-.25:Math.PI+.25;drag(x,c+s*2,8.6,g,9.4,3.8,s*.25,.4);x.fillStyle='#2f66c9';x.fill();x.lineWidth=.3;x.strokeStyle='rgba(10,30,90,.8)';x.stroke()}
- // kronan
- mjuk(x,[[c-2,9.6,1],[c-3.6,4,1],[c-1.4,6,1],[c,3.2,1],[c+1.4,6,1],[c+3.6,4,1],[c+2,9.6,1]]);x.fillStyle='#b3262c';x.fill();x.lineWidth=.35;x.strokeStyle='#5a0f12';x.stroke();
- const F=[[c,8.4],[c+5.6,9.8],[c+8.6,15],[c+7,21.6],[c,25],[c-7,21.6],[c-8.6,15],[c-5.6,9.8]];mjuk(x,F);x.fillStyle='#b3262c';x.fill();x.save();mjuk(x,F);x.clip();
- for(let i=0;i<70;i++){const a=c-9+R()*18,b=8+R()*17,g=Math.PI/2+(c-a)*.10*(b<16?1:-1)*-1;drag(x,a,b,g,4.6,1.5,0,.7);x.fillStyle=bl('#7a1218','#e0574a',Math.max(0,Math.min(1,.75-(a-c+6)/16-(b-14)/30+G()*.12)));x.fill()}x.restore();
- // öppningen med kärnor
- const O=[[c+1.4,12],[c+4.6,14.6],[c+4.8,18.6],[c+1.6,21.8],[c-1.8,19],[c-2,14.8]];mjuk(x,O);x.fillStyle='#fbe6c4';x.fill();x.lineWidth=.4;x.strokeStyle='#5a0f12';x.stroke();
- for(const[a,b]of[[1.3,14],[3.1,15.9],[.2,16.3],[1.9,18],[3.4,18.7],[.3,18.8],[1.7,20.2]]){prick(x,c+a,b,1.02,'#8a1218');prick(x,c+a-.2,b-.25,.62,'#e8505a')}
- m.strokeStyle='#fff';m.lineWidth=.8;mjuk(m,F);m.stroke();return[x,m]};
+ const F=[[c-2.6,8.2,1],[c-4.9,3.4,1],[c-2.1,5.0,1],[c,2.6,1],[c+2.1,5.0,1],[c+4.9,3.4,1],[c+2.6,8.2,1],[c+7.4,10.2],[c+10.3,15.4],[c+8.6,22.2],[c+3.6,26.2],[c,26.8],[c-3.6,26.2],[c-8.6,22.2],[c-10.3,15.4],[c-7.4,10.2]];
+ mjuk(x,F);x.fillStyle='#b8232f';x.fill();x.save();mjuk(x,F);x.clip();
+ for(let i=0;i<150;i++){const v=R()*TAU,r=8.4+R()*2.6;drag(x,c+Math.cos(v)*r,17+Math.sin(v)*r*.94,v+Math.PI/2,4.4,1.3,.1,.7);x.fillStyle=bl('#7d0f1c','#e2505a',Math.max(0,Math.min(1,.5-Math.cos(v)*.32-Math.sin(v)*.34+G()*.12)));x.fill()}
+ for(const s of[-1,0,1])linje(x,[[c+s*1.4,8.6],[c+s*2.3,6.4],[c+s*3.4,4.6]],.8,.4,'#e2707a');x.restore();mjuk(x,F);x.lineWidth=.5;x.strokeStyle='#560a14';x.stroke();
+ const K=[[c,10.6],[c+5.6,11.6],[c+8,16],[c+6.6,21.2],[c+2.6,24.2],[c,24.6],[c-2.6,24.2],[c-6.6,21.2],[c-8,16],[c-5.6,11.6]];mjuk(x,K);x.fillStyle='#fbe9c6';x.fill();x.lineWidth=.35;x.strokeStyle='#8c1420';x.stroke();
+ // tre rum med kärnor, ljusa hinnor emellan
+ for(const[a,b]of[[-2.6,13.2],[-5.1,14.4],[-2.5,16.2],[-5.5,17.4],[-3.5,19.1],[2.6,13.2],[5.1,14.4],[2.5,16.2],[5.5,17.4],[3.5,19.1],[-1.5,22],[1.5,22],[0,20]]){prick(x,c+a,b,1.62,'#7d0f1c');prick(x,c+a-.1,b-.1,1.28,'#d92b3c');prick(x,c+a-.45,b-.5,.48,'#ffc9c4')}
+ return[x,m]};
 const LAND={kropp,ben,kant,horn,falt:'#153a86',val:'uppratt ljus'};

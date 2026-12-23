@@ -1,6 +1,6 @@
-// Finland: timrad bastu i snö med ångan ur skorstenen, björkkvast och stäva. Vita björkblad på flaggans blå, snöflingor i hörnen.
+// Finland: timrad bastu i snö med ångan ur skorstenen, en vihta av björkris på väggen och en stäva. Vita björkblad på flaggans blå, snöflingor i hörnen.
 // Undvik Mumin (varumärke), samiska mönster och riksvapnets lejon.
-const TRA=['#5a2415','#a5502c','#d98a50'],SNO=['#a9c3dc','#e6eff5','#ffffff'],LOV=['#2f5a33','#5f9145','#a9c765'],KONT='rgba(40,16,8,.16)',MORK='#2e120b';
+const TRA=['#5a2415','#a5502c','#d98a50'],SNO=['#a9c3dc','#e6eff5','#ffffff'],LOV=['#3c7430','#74ab42','#c3dd6c'],KONT='rgba(40,16,8,.16)',MORK='#2e120b';
 const former=p=>{const x=duk(300,236,1);mjuk(x,p);return(a,b)=>x.isPointInPath(a,b)};
 const yta=(x,P,guide,box,ton,farger,kont=KONT,tat=[.34,.42])=>{x.save();mjuk(x,P);x.clip();x.fillStyle=farger[1];x.fillRect(0,0,300,236);maladyta(x,{guide,inne:former(P),box,ton,farger,kont,tat});x.restore()};
 const kontur=(x,P,w=1.4,f='rgba(38,16,10,.8)')=>{mjuk(x,P);x.lineWidth=w;x.strokeStyle=f;x.stroke()};
@@ -12,7 +12,25 @@ const kropp=()=>{const x=duk(300,236,6);x.translate(245,61);x.scale(.72,.98);x.t
  // slingorna inuti, som i gammal emalj
  for(const[p,w]of[[[[220,59],[216,51],[222,46],[230,46],[232,39],[227,35]],2.6],[[[238,46],[246,43],[249,34],[243,27],[236,30],[238,36]],2.6],[[[262,40],[270,33],[271,24],[264,16],[255,18],[255,26],[262,27]],2.6],[[[279,31],[285,27],[282,21]],2.2]])linje(x,kurva(p),w,w*.7,'#7fa5c8');
  return x};
-/* ---------- bastun, kvasten och stävan står still ---------- */
+/* ---------- vihtan: björkris som hänger med bladen nedåt på en träpinne. Bukettform som smalnar av nedtill och hänger fri från marken, annars läses den som en gran ---------- */
+const vihta=(x,a,b)=>{fr=52;const topp=b+33,H=58,halv=t=>5+16*Math.sin(Math.PI*(.06+.80*t));
+ // skuggan på väggen
+ x.save();x.globalAlpha=.42;mjuk(x,[[a-2,b+8],[a+9,b+8],[a+12,topp],[a+27,topp+18],[a+30,topp+36],[a+18,topp+58],[a+8,topp+66],[a-10,topp+56],[a-14,topp+24]]);x.fillStyle='#1c0a06';x.fill();x.restore();
+ // mörkt ris bakom bladen
+ mjuk(x,[[a-4,topp-2],[a+4,topp-2],[a+15,topp+14],[a+18,topp+30],[a+11,topp+48],[a,topp+56],[a-11,topp+48],[a-18,topp+30],[a-15,topp+14]]);x.fillStyle='#1d4a22';x.fill();
+ for(let i=-4;i<=4;i++)linje(x,kurva([[a+i*.9,topp-8],[a+i*2.4,topp+8],[a+i*4.2,topp+24]]),2,1.2,'#8a5a34');
+ // björkblad: brett vid skaftet, spets, ljus och mörk halva
+ const blad=(p,q,g,l,t)=>{const C=Math.cos(g),S=Math.sin(g),P=(u,v,k)=>[p+C*u-S*v,q+S*u+C*v,k],c=t<.5?bl(LOV[0],LOV[1],t*2):bl(LOV[1],LOV[2],t*2-1);
+  mjuk(x,[P(0,0,1),P(l*.14,-l*.34),P(l*.42,-l*.40),P(l*.74,-l*.18),P(l*1.05,0,1),P(l*.74,l*.18),P(l*.42,l*.40),P(l*.14,l*.34)]);x.fillStyle=c;x.fill();x.save();x.clip();x.beginPath();x.moveTo(...P(-1,0));x.lineTo(...P(l*1.1,0));x.lineTo(...P(l*1.1,l));x.lineTo(...P(-1,l));x.fillStyle='rgba(10,44,20,.30)';x.fill();x.restore();
+  mjuk(x,[P(0,0,1),P(l*.14,-l*.34),P(l*.42,-l*.40),P(l*.74,-l*.18),P(l*1.05,0,1),P(l*.74,l*.18),P(l*.42,l*.40),P(l*.14,l*.34)]);x.lineWidth=.9;x.strokeStyle='rgba(12,36,16,.85)';x.stroke();linje(x,[P(l*.04,0),P(l*.5,0),P(l*.92,0)].map(v=>v.slice(0,2)),1.1,.5,'rgba(232,244,180,.8)')};
+ const L=[];for(let i=0;i<900&&L.length<40;i++){const t=.04+R()*.96,u=R()*2-1,p=a+u*halv(t),q=topp+t*(H-14);if(L.some(o=>Math.hypot(o[0]-p,(o[1]-q)*.9)<6.2))continue;L.push([p,q,u,t])}L.sort((m,n)=>n[1]-m[1]);
+ for(const[p,q,u,t]of L)blad(p,q,Math.PI/2-u*(.95-.55*t)+G()*.30,13.5+R()*3,Math.max(0,Math.min(1,.70-u*.24-t*.10+G()*.18)));
+ // skaftet: mörka kvistar, två band av snöre och en ögla över pinnen
+ mjuk(x,[[a-5.8,b+9,1],[a+5.8,b+9,1],[a+5,topp+3],[a-5,topp+3]]);x.fillStyle='#3a2114';x.fill();for(const[u,f]of[[-3.8,'#6e432a'],[-1.3,'#a9744a'],[1.3,'#7f5033'],[3.8,'#b98458']])linje(x,[[a+u*1.15,b+8.5+Math.abs(u)*.3],[a+u,b+20],[a+u,topp+3]],2.7,2.5,f);
+ linje(x,kurva([[a-3.6,b+14],[a-6,b+5],[a,b-2.4],[a+6,b+5],[a+3.6,b+14]]),1.8,1.8,'#f0ddb0');
+ for(const q of[b+14,b+16.4,topp-2.6,topp-.2])linje(x,kurva([[a-6.4,q],[a,q+1.3],[a+6.4,q]]),2.7,2.7,'#f0ddb0');
+ prick(x,a,b,3.6,MORK);prick(x,a-.2,b-.3,2.7,'#dfb27a')};
+/* ---------- bastun, vihtan och stävan står still ---------- */
 const ben=()=>{const x=duk(300,236,6);fr=23;
  const V=122,H=272,TAK=116,MARK=214,NOCK=[197,52];
  x.save();x.translate(207,214);x.scale(.86,.86);x.translate(-204,-214);
@@ -27,36 +45,28 @@ const ben=()=>{const x=duk(300,236,6);fr=23;
  for(const s of[V-3,H+3])for(let i=0;i<8;i++){const b=MARK-6.5-i*13;prick(x,s,b,6.9,MORK);prick(x,s,b,5.9,'#c98650');x.strokeStyle='#7a3f20';x.lineWidth=.9;for(const r of[4,2]){x.beginPath();x.arc(s+.3,b,r,0,TAU);x.stroke()}}
  // dörren
  const D=ruta(142,136,184,214);yta(x,D,()=>[Math.PI/2+G()*.02,30,5],[140,134,46,82],(a,b)=>.86-(b-136)/190,['#123a66','#2560a0','#5f97cc']);for(const a of[152.5,163,173.5])linje(x,[[a,137],[a,175],[a,213]],1.5,1.5,'#0d2947');
- for(const b of[150,198])linje(x,[[144,b],[158,b],[172,b]],4,2.4,'#1d1a1c');kontur(x,D,2.6,'#ecd9b8');kontur(x,D,.8);prick(x,178,177,2.6,'#e0b252');
- // fönstret lyser varmt
- const F=ruta(207,138,247,172);mjuk(x,F);x.fillStyle='#f2b13c';x.fill();x.save();mjuk(x,F);x.clip();for(let i=0;i<46;i++){const a=205+R()*42,b=136+R()*36,d=Math.hypot(a-227,b-158)/28;drag(x,a,b,G()*.3,12,5,0,.8);x.fillStyle=bl('#fff0b0','#e08a25',Math.min(1,d));x.fill()}x.restore();
- linje(x,[[227,138],[227,155],[227,172]],3,3,'#ecd9b8');linje(x,[[207,155],[227,155],[247,155]],3,3,'#ecd9b8');kontur(x,F,3.4,'#ecd9b8');kontur(x,ruta(204.6,135.6,249.4,174.4),1);
- // snö på fönsterbrädan
- yta(x,[[202,175],[214,171.5],[228,173],[242,171],[252,175],[250,179.5],[204,179.5]],()=>[0,12,4],[200,170,54,11],()=>.9,SNO,'rgba(70,110,150,.15)');
+ for(const b of[176,204])linje(x,[[144,b],[158,b],[172,b]],4,2.4,'#1d1a1c');kontur(x,D,2.6,'#ecd9b8');kontur(x,D,.8);prick(x,178,188,2.6,'#e0b252');
+ // rutan i dörren lyser varmt
+ const F=ruta(152,144,174,166);mjuk(x,F);x.fillStyle='#f2b13c';x.fill();x.save();mjuk(x,F);x.clip();for(let i=0;i<30;i++){const a=150+R()*26,b=142+R()*26,d=Math.hypot(a-163,b-157)/18;drag(x,a,b,G()*.3,10,4.6,0,.8);x.fillStyle=bl('#fff0b0','#e08a25',Math.min(1,d));x.fill()}x.restore();
+ linje(x,[[163,144],[163,155],[163,166]],2.6,2.6,'#ecd9b8');linje(x,[[152,155],[163,155],[174,155]],2.6,2.6,'#ecd9b8');kontur(x,F,3,'#ecd9b8');kontur(x,ruta(150,142,176,168),.9);
+ vihta(x,228,103);
  // taket: vindskivor och tjock snö med mjuk kant
  for(const s of[-1,1]){const P=(a,b)=>[NOCK[0]+s*a,b];const B=[[...P(0,54),1],[...P(94,119),1],[...P(90,127),1],[...P(0,66),1]];mjuk(x,B);x.fillStyle='#e9d5b2';x.fill();x.lineWidth=1.2;x.strokeStyle='rgba(38,16,10,.8)';x.stroke()}
  const S=[[197,33],[206,37],[232,57],[262,79],[288,98],[298,109],[296,118],[287,121],[277,115],[268,114],[258,103],[248,101],[238,90],[226,86],[214,74],[204,67],[197,62],[189,67],[178,75],[168,85],[156,88],[146,100],[136,101],[126,113],[117,113],[107,121],[98,118],[96,109],[106,98],[132,79],[162,57],[188,37]];
  yta(x,S,(a,b)=>[(a<197?-1:1)*.63+G()*.05,20,6.4],[94,30,206,94],(a,b)=>{const t=33+Math.abs(a-197)*.78;return 1.08-(b-t)/34-(a>197?.10:0)},SNO,'rgba(70,110,150,.13)');kontur(x,S,1.2,'rgba(60,95,135,.7)');
  // marken: snö
- const M=[[2,226],[14,216],[40,211],[80,212],[118,208],[150,211],[200,209],[250,211],[282,208],[295,217],[296,228],[278,234.5],[150,235],[20,234.5]];
+ const M=[[22,227],[32,218],[54,212],[86,213],[118,208],[150,211],[200,209],[250,211],[282,208],[295,217],[296,228],[278,234.5],[150,235],[40,234.5]];
  yta(x,M,()=>[G()*.06,24,5],[0,206,300,30],(a,b)=>1.05-(b-209)/40,SNO,'rgba(70,110,150,.13)');
- // stävan under fönstret: laggar, två band och skopan
+ x.restore();
+ // stävan till vänster: laggar, två band och skopan
+ x.save();x.translate(72,223);x.scale(1.3,1.3);x.translate(-229,-223);
  const SX=229,K=[[SX-18,187,1],[SX+18,187,1],[SX+14,221],[SX,223.5],[SX-14,221]];
  for(const[w,v,f]of[[5,4,MORK],[3.4,2.6,'#d9a566']])linje(x,kurva([[SX+6,190],[SX+18,179],[SX+31,172]]),w,v,f);
  yta(x,K,()=>[Math.PI/2+G()*.02,18,5],[SX-20,185,40,42],(a,b)=>.95-(a-SX+18)/62,['#7a4a22','#c68d50','#eec48a']);for(const a of[-9,0,9])linje(x,[[SX+a,189],[SX+a*.94,205],[SX+a*.86,221]],1.2,1.2,'#7a4a22');
  for(const[b,w]of[[196,16.6],[212,14.8]])linje(x,kurva([[SX-w,b],[SX,b+2.4],[SX+w,b]]),4,4,'#4b4a4e');kontur(x,K);x.beginPath();x.ellipse(SX,187,18,4.2,0,0,TAU);x.fillStyle='#2b5f8f';x.fill();x.lineWidth=2.2;x.strokeStyle='#d9a566';x.stroke();x.lineWidth=.8;x.strokeStyle=MORK;x.beginPath();x.ellipse(SX,187,19.2,5.4,0,0,TAU);x.stroke();
  x.restore();
- // björkkvasten: smal vid repet, bred och rund upptill. Ritad rakt upp och sedan lutad mot väggen
- const blad=(a,b,g,l,f,h)=>{const c=Math.cos(g),s=Math.sin(g),P=(u,v,k)=>[a+c*u-s*v,b+s*u+c*v,k];mjuk(x,[P(0,0,1),P(l*.18,-l*.30),P(l*.46,-l*.34),P(l,0,1),P(l*.46,l*.34),P(l*.18,l*.30)]);x.fillStyle=f;x.fill();x.lineWidth=.8;x.strokeStyle='rgba(20,44,20,.75)';x.stroke();linje(x,[P(l*.06,0),P(l*.5,0),P(l*.9,0)].map(q=>q.slice(0,2)),1.2,.6,h)};
- x.save();x.translate(20,224);x.rotate(.50);
- mjuk(x,[[-6,-70,1],[6,-70,1],[7.4,0],[0,2],[-7.4,0]]);x.fillStyle='#7a4a2a';x.fill();for(const[u,f]of[[-5.6,'#7a4a2a'],[-2,'#c08a56'],[1.7,'#9c6538'],[5.4,'#cf9a63']])linje(x,kurva([[u*.9,-70],[u,-26],[u*1.3,0]]),3.6,3.6,f);
- fr=41;const L=[];for(let i=0;i<150;i++){const t=Math.sqrt(R()),h=8+t*70,w=29*Math.sin(Math.PI*Math.min(1,.10+t*.80))**.8,u=(R()*2-1);L.push([h,u*w,u])}L.sort((p,q)=>q[0]-p[0]);
- for(const[h,a,u]of L){const t=Math.max(0,Math.min(1,.60-u*.34+(h-50)/190+G()*.12)),c=t<.5?bl(LOV[0],LOV[1],t*2):bl(LOV[1],LOV[2],t*2-1);blad(a,-58-h,-Math.PI/2+u*.75+G()*.30,15+R()*5,c,'rgba(232,240,190,.75)')}
- for(let i=0;i<5;i++)linje(x,kurva([[-8.8,-63+i*4.6],[0,-60.4+i*4.6],[9,-63+i*4.6]]),4.8,4.8,i%2?'#f6e6bd':'#dcbb7c');
- x.restore();
  // snö framför
- yta(x,[[4,226],[14,219],[30,217.5],[50,221],[80,222],[96,227],[80,232],[40,233],[10,232]],()=>[G()*.06,20,5],[2,215,98,20],(a,b)=>1.05-(b-218)/40,SNO,'rgba(70,110,150,.13)');
- yta(x,[[204,223],[214,219.5],[229,218.5],[244,220],[256,223],[246,228],[214,228]],()=>[G()*.06,20,5],[198,217,66,14],(a,b)=>1.05-(b-218)/40,SNO,'rgba(70,110,150,.13)');
+ yta(x,[[40,226],[50,220.5],[66,219.5],[84,220],[100,221],[108,226],[92,231],[54,231]],()=>[G()*.06,20,5],[38,217,72,16],(a,b)=>1.05-(b-218)/40,SNO,'rgba(70,110,150,.13)');
  return x};
 /* ---------- kanten: en björkkvist per varv, vita och isblå blad ---------- */
 const PER=84,BOTTEN='#1d5291';

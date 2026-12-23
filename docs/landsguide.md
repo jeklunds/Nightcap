@@ -8,7 +8,7 @@ Varje land i Culture Clash får en egen plakett som frågan står i. Alla ritas 
 - **Ritat, inte fotorealistiskt.** Det ska vara en snygg teckning som inte försöker se ut som ett riktigt djur eller föremål, men med textur och liv. Aldrig platta helfärgade former. (Joel, 22 december 2026)
 - **Handmålad emalj är stilen för alla länder.** Målade penseldrag i dämpade färger, inom en tråd av mässing. Rörelsen är mjuk och en glans drar förbi. (Joel valde den framför ett tryck med bläck på papp, 22 december 2026. Trycket finns kvar i commit `d8ba524`.)
 - **Mönstret i kanten får aldrig klippas av**, varken i hörnen, vid namnskylten eller där det upprepas. Hörnen har samma botten som kanten, utan rutor eller stag, och ett eget litet ornament som mönstret slutar före. (Joel, 23 december 2026)
-- **Landets flaggfärger är temat**, symbolen får behålla sin egen färg.
+- **Landets flaggfärger är temat**, symbolen får behålla sin egen färg. Är landet mer känt för andra färger, till exempel landslagets, gäller de. Australien är grönt och gult, inte flaggans blått. (Joel, 23 december 2026)
 - Länderna skiljer sig i motiv, färger, kantmönster och hörn, inte i teknik.
 
 ## Stegen
@@ -162,7 +162,9 @@ Plakett
 | En fråga på 85 tecken blev 5 pixlar för hög | Gränsen för lång fråga låg på 85, och japanska namn är breda | Gränsen är 75 |
 | Lång fråga gjorde skärmen för hög | Samma textstorlek för alla | Appen mäter och väljer själv, se "Om det blir trångt" |
 | Figuren försvann för alla frågor på en skärm med gott om plats | Storleken från förra frågan låg kvar | Storleken räknas om för varje ny fråga |
-| Björkkvasten såg ut som ett träd | Den stod rakt upp, med smalt skaft och stor krona | Luta den mot väggen, långt skaft av ljusa kvistar och tydligt rep |
+| Vihtan såg ut som ett träd, sedan som en gran | Den stod på marken med bladen uppåt, och sedan var den bred nedtill | Visa saken så som den används: den hänger på en pinne med bladen nedåt, fri från marken, med stora hjärtformade björkblad |
+| Granatäpplena blev röda klumpar | Hel frukt med ett litet hål, och blå blad som såg ut som vingar | Rita den uppskuren: skal, ljust fruktkött, stora kärnor och tydlig krona. Inga blad. |
+| Australien fick fel färger | Jag valde röd jord och blå himmel i stället för färgerna folk förknippar med landet | Fråga: vilka färger har landslagets supportrar? Skriv dem i motivkortet |
 | Skorstenen försvann bakom taket | Huset fyllde hela rutan | Lämna en fjärdedel av höjden åt det som ska stiga |
 | Strålarna runt stjärnan blev till larver | Mässingstråden lades även runt ljuset | `val: 'ljus'` |
 | Granatäpplena låg ned i två av hörnen | Hörnbilden vrids ett kvarts varv för varje hörn | `val: 'uppratt'` |
@@ -176,11 +178,11 @@ Plakett
 | Nya Zeeland | svart, varmbrunt, rött | vit och mörk ormbunke | pohutukawa | kiwi | kiwin pickar | 104 kB | godkänd, i spelet från version 22 |
 | Sverige | djupblått, gult, rött | kurbits på gult | kanelbulle | dalahäst | hästen gungar | 92 kB | godkänd, i spelet från version 22 |
 | Japan | mörkrött, vitt, guld | asanohastjärnor i rött på vitt | körsbärsblomma | lyckokatt | katten vinkar | 85 kB | godkänd, i spelet från version 22 |
-| Australien | petrolblått, ockra, rödbrunt | eukalyptusblad och gul wattle på rödjord | gumnöt | känguru | kängurun hoppar | 86 kB | ritad, väntar på Joels ja |
-| Finland | nattblått, flaggblått, vitt | vita och isblå björkblad på blått | snöflinga | bastu med björkkvast och stäva | ångan stiger | 104 kB | ritad, väntar på Joels ja |
-| Israel | blått, vitt, guld | olivkvist i blått på vitt | granatäpple | davidsstjärna och menora | stjärnan glimmar | 115 kB | ritad, väntar på Joels ja |
+| Australien | mörkgrönt, guldgult | eukalyptusblad och wattle på guld | gumnöt | känguru | kängurun hoppar | 92 kB | ritad, väntar på Joels ja |
+| Finland | nattblått, flaggblått, vitt | vita och isblå björkblad på blått | snöflinga | bastu med vihta och stäva | ångan stiger | 90 kB | ritad, väntar på Joels ja |
+| Israel | blått, vitt, guld | olivkvist i blått på vitt | uppskuret granatäpple | davidsstjärna och menora | stjärnan glimmar | 116 kB | ritad, väntar på Joels ja |
 
-**Vad Australien, Finland och Israel lärde oss:** tre länder går att rita i samma varv när korten är godkända. Fyra länder har blått i flaggan, så låt kanten skilja dem åt: gul, rödbrun, blå eller vit. Titta på figuren i 150 pixlars bredd tidigt, för det är där en kvast blir ett träd. Ett föremål (hus, ljusstake) går fortare än ett djur, eftersom ingen hållning behöver stämma.
+**Vad Australien, Finland och Israel lärde oss:** tre länder går att rita i samma varv när korten är godkända. Titta på figuren i 150 pixlars bredd tidigt, för det är där en vihta blir ett träd. Är jag själv osäker på en detalj ska den ritas om innan Joel får se den, inte nämnas som en brasklapp. Hörnen är 30 pixlar: välj den vy av saken som går att känna igen på formen och två färger. Ett föremål (hus, ljusstake) går fortare än ett djur, eftersom ingen hållning behöver stämma.
 
 **Vad bygget i spelet lärde oss:** mät på riktiga frågor, inte på teckenantal. Ledtrådar och "ordna" tar mest plats, inte långa frågor. Figuren gör mest nytta på svarsskärmen, där den rör sig utan att någon behöver vänta.
 

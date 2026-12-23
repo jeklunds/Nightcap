@@ -1,4 +1,4 @@
-// Australien: röd känguru på röd jord mot blå himmel, eukalyptusblad och wattle i kanten, gumnötter i hörnen.
+// Australien: känguru på torr gyllene jord. Landslagens och wattlens grönt och guld: grönt fält, guldkant med eukalyptusblad och wattle, gumnötter i hörnen.
 // Undvik prickmålning, koncentriska ringar med prickar, bumerang och Uluru: det hör till ursprungsfolken. Inga stjärnor från flaggan.
 const PALS=['#6d2c14','#b9602f','#e29b5c'],LJUS=['#c79a6c','#ecd2a6','#fbeed2'],GRA=['#7b4a33','#a9795a','#d2ab84'],KONT='rgba(60,24,10,.16)',MORK='#2b140c';
 /* ---------- kängurun, åt vänster. Svansen ligger på marken och håller balansen ---------- */
@@ -42,28 +42,29 @@ const kropp=()=>{const x=duk(300,236,6);
  return x};
 /* ---------- marken: röd jord med torrt gräs ---------- */
 const ben=()=>{const x=duk(300,236,6);fr=17;const M=[[4,227],[20,221],[60,219],[120,220],[190,217],[250,219],[292,224],[297,230],[270,234.5],[150,235],[30,234.5]];
- const tuva=(a,b,h,n)=>{for(let i=0;i<n;i++){const g=-Math.PI/2+(i-(n-1)/2)*.30+G()*.05,l=h*(1-.3*Math.abs(i-(n-1)/2)/(n/2))*(.9+R()*.2);drag(x,a+(i-(n-1)/2)*4.2,b,g,l,8.5,G()*.12,.9);x.fillStyle=bl('#8d9a4a','#d9c46a',R());x.fill();x.lineWidth=.6;x.strokeStyle='rgba(80,44,12,.55)';x.stroke()}};
+ const tuva=(a,b,h,n)=>{for(let i=0;i<n;i++){const g=-Math.PI/2+(i-(n-1)/2)*.30+G()*.05,l=h*(1-.3*Math.abs(i-(n-1)/2)/(n/2))*(.9+R()*.2);drag(x,a+(i-(n-1)/2)*4.2,b,g,l,8.5,G()*.12,.9);x.fillStyle=bl('#5f9a4e','#c9d06a',R());x.fill();x.lineWidth=.6;x.strokeStyle='rgba(80,44,12,.55)';x.stroke()}};
  tuva(172,223,40,5);tuva(262,224,34,4);
- mjuk(x,M);x.fillStyle='#a8432a';x.fill();x.save();mjuk(x,M);x.clip();maladyta(x,{guide:()=>[G()*.04,22,4.2],inne:former(M),box:[2,215,296,21],ton:(a,b)=>1.05-(b-217)/17,farger:['#74260f','#b34a28','#e08a4e'],kont:KONT});x.restore();return x};
+ mjuk(x,M);x.fillStyle='#c4892f';x.fill();x.save();mjuk(x,M);x.clip();maladyta(x,{guide:()=>[G()*.04,22,4.2],inne:former(M),box:[2,215,296,21],ton:(a,b)=>1.05-(b-217)/17,farger:['#8a5414','#d09a35','#f2cf74'],kont:KONT});x.restore();return x};
 /* ---------- kanten: wattle i mitten, två eukalyptusblad åt varje håll ---------- */
-const PER=84,BOTTEN='#a2482a';
+const PER=84,BOTTEN='#e3a81c';
 // skäreformat blad med mittnerv
 const gumblad=(x,m,a,b,g,l,w,bo,[f,h])=>{drag(x,a,b,g,l,w,bo,.35);x.fillStyle=f;x.fill();x.lineWidth=.3;x.strokeStyle='rgba(20,34,26,.7)';x.stroke();const P=u=>[a+Math.cos(g)*u-Math.sin(g)*bo*u*u/l,b+Math.sin(g)*u+Math.cos(g)*bo*u*u/l];
  x.save();drag(x,a,b,g,l,w,bo,.35);x.clip();drag(x,a,b,g-.10*Math.sign(bo||1),l*.94,w*.52,bo,.4);x.fillStyle=h;x.fill();x.restore();linje(x,[0,.2,.4,.6,.8,.96].map(t=>P(l*t)),.7,.4,'#eef0d2')};
 // fluffig boll av fina strån
-const boll=(x,a,b,r)=>{prick(x,a,b,r*.92,'#c98a12');for(const[n,k,f]of[[26,1,'#e2a51f'],[20,.8,'#f5c63a'],[12,.5,'#ffe58a']])for(let i=0;i<n;i++){const t=(i+G()*.3)*TAU/n;linje(x,[[a,b],[a+Math.cos(t)*r*k*.55,b+Math.sin(t)*r*k*.55],[a+Math.cos(t)*r*k,b+Math.sin(t)*r*k]],r*.20,r*.12,f)}};
+const boll=(x,a,b,r)=>{prick(x,a,b,r*1.12,'#0a4a2e');prick(x,a,b,r*.92,'#d9920c');for(const[n,k,f]of[[26,1,'#f3bd22'],[20,.8,'#ffdf4d'],[12,.5,'#fff3a8']])for(let i=0;i<n;i++){const t=(i+G()*.3)*TAU/n;linje(x,[[a,b],[a+Math.cos(t)*r*k*.55,b+Math.sin(t)*r*k*.55],[a+Math.cos(t)*r*k,b+Math.sin(t)*r*k]],r*.20,r*.12,f)}};
 const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12),c=PER/2;fr=13;x.fillStyle=BOTTEN;x.fillRect(0,0,PER,T);
- const S1=['#5d7d68','#9db89b'],S2=['#486a5c','#83a48c'];
+ const S1=['#0d5a37','#3d9160'],S2=['#0a4a2e','#2f7d50'];
  for(const s of[-1,1]){const v=g=>s>0?g:Math.PI-g;
-  linje(x,kurva([[c+s*5,15],[c+s*16,15.6],[c+s*28,14.6]]),1.5,.9,'#6d3a1c');
+  linje(x,kurva([[c+s*5,15],[c+s*16,15.6],[c+s*28,14.6]]),1.5,.9,'#0a4a2e');
   gumblad(x,m,c+s*8,14.6,v(-.50),24,6.2,s*.30,S1);gumblad(x,m,c+s*8,15.8,v(.50),24,6.2,s*-.30,S2);gumblad(x,m,c+s*20,15,v(.02),19.5,5.6,s*.05,S1)}
+ for(let i=0;i<8;i++){const g=i*TAU/8;drag(x,c+Math.cos(g)*3,15+Math.sin(g)*3,g,9.5,7,0,.8);x.fillStyle='#0a4a2e';x.fill()}
  for(const[a,b,r]of[[-7,9.6,3.6],[7,9.6,3.6],[-7,20.4,3.6],[7,20.4,3.6],[0,6.6,3.3],[0,23.4,3.3],[0,15,5.4]]){boll(x,c+a,b,r)}
  return[x,m]};
 /* ---------- hörnen: en gumnöt uppifrån, fem flikar ---------- */
 const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2+.3;fr=8;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);
- for(let i=0;i<5;i++){const g=i*TAU/5-Math.PI/4;drag(x,c+Math.cos(g)*4.4,c+Math.sin(g)*4.4,g,7.6,6.4,0,.7);x.fillStyle='#5d7d68';x.fill();x.lineWidth=.3;x.strokeStyle='rgba(20,34,26,.7)';x.stroke();linje(x,[[c+Math.cos(g)*5,c+Math.sin(g)*5],[c+Math.cos(g)*8,c+Math.sin(g)*8],[c+Math.cos(g)*11,c+Math.sin(g)*11]],.7,.4,'#dfe6c4')}
+ for(let i=0;i<5;i++){const g=i*TAU/5-Math.PI/4;drag(x,c+Math.cos(g)*4.4,c+Math.sin(g)*4.4,g,7.6,6.4,0,.7);x.fillStyle='#0d5a37';x.fill();x.lineWidth=.3;x.strokeStyle='rgba(20,34,26,.7)';x.stroke();linje(x,[[c+Math.cos(g)*5,c+Math.sin(g)*5],[c+Math.cos(g)*8,c+Math.sin(g)*8],[c+Math.cos(g)*11,c+Math.sin(g)*11]],.7,.4,'#dfe6c4')}
  prick(x,c,c,7.3,'#5a2c14');prick(x,c-.2,c-.3,6.7,'#c08648');
  for(let i=0;i<34;i++){const t=R()*TAU,r=4.6+R()*1.7;linje(x,[[c+Math.cos(t)*r,c+Math.sin(t)*r],[c+Math.cos(t+.16)*r,c+Math.sin(t+.16)*r],[c+Math.cos(t+.32)*r,c+Math.sin(t+.32)*r]],.6,.4,R()<.5?'#e3b374':'#8f5a2a')}
  for(let i=0;i<5;i++){const t=i*TAU/5+TAU/10-Math.PI/4;prick(x,c+Math.cos(t)*2.7,c+Math.sin(t)*2.7,1.75,'#3a1a0c')}prick(x,c,c,2,'#3a1a0c');prick(x,c,c,.8,'#c08648');
  m.strokeStyle='#fff';m.lineWidth=.8;m.beginPath();m.arc(c,c,7.3,0,TAU);m.stroke();return[x,m]};
-const LAND={kropp,ben,kant,horn,falt:'#12506a'};
+const LAND={kropp,ben,kant,horn,falt:'#0b4a31'};
