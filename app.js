@@ -127,6 +127,51 @@
   const badge = () => `<span class="badge"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2c.9 5.800 4.200 9.100 10 10-5.800.9-9.100 4.200-10 10-.9-5.800-4.200-9.100-10-10 5.800-.9 9.100-4.200 10-10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
   // Landets flagga (inbyggd SVG, lika på alla telefoner och fungerar offline). cls styr storleken: med, medal, badge.
   const cultIcon = (c, cls) => `<span class="cf ${cls}">${flag(c)}</span>`;
+  // ---------- Landets plakett (docs/landsguide.md) ----------
+  // Allt som skiljer länderna åt står i landets paketfil under "plak". Bilderna blir CSS-variabler i en enda stilmall,
+  // så att de ligger kvar i minnet medan skärmarna ritas om.
+  const artCss = document.head.appendChild(document.createElement('style')), artOn = new Set();
+  function artReady(p) {
+    const u = Lib.art(p); if (!u) return false;
+    if (!artOn.has(p.culture)) {
+      artOn.add(p.culture);
+      const k = p.plak, [ram, kant, falt, ben, kropp] = u.map(x => `url("${x}")`);
+      artCss.append(`.pl-${p.culture}{--ram:${ram};--kant:${kant};--falt:${falt};--ben:${ben};--kropp:${kropp};--led:${k.led};--skylt:${k.skylt};--luft:${k.luft}px;--ptext:${k.text}}\n`);
+    }
+    return true;
+  }
+  // Läs in plaketterna för länderna som spelet frågar om. Spelet väntar högst en kort stund, sedan får resten komma när de kommer.
+  const showArt = g => g.mode !== 'clash' ? null : Promise.race([new Promise(ok => setTimeout(ok, 1500)),
+    Promise.all([...new Set(Object.values(bank(g)).map(q => q.cult))].map(landOf).filter(Boolean).map(p => Lib.show(p).catch(() => {})))]);
+  // Utseendet bestäms när frågan kommer fram och byts inte mitt i, även om bilderna hinner bli klara under tiden
+  let look = { id: '', on: false };
+  const plaque = (g, q) => {
+    const p = q && g.mode === 'clash' && landOf(q.cult), id = q ? [q.id, g.r, g.i].join() : '';
+    if (look.id !== id) look = { id, on: !!p && artReady(p) };
+    return look.on ? p : null;
+  };
+  const figure = p => `<div class="figur" role="img" aria-label="${tx(p.plak.figur)}"><i></i><i class="kropp"></i></div>`;
+  const plak = (p, cls, body = '') => `<div class="plak pl-${p.culture} ${cls}"><div class="rad"><b class="namn">${tx(p.name)}</b></div>${body}${figure(p)}<i class="glans"></i></div>`;
+  function moveFigure(right) {
+    const el = document.querySelector('.plak'), g = S.game, p = el && landOf(Engine.currentQ(g, bank(g)).cult);
+    if (!p || still() || !el.animate) return;
+    const [ms, ...steps] = p.plak[right ? 'ratt' : 'fel'];
+    el.querySelector('.kropp').animate(steps.map(([offset, deg]) => ({ offset, transform: `rotate(${deg}deg)`, easing: 'ease-in-out' })), { duration: ms, delay: 250 });
+    if (right) el.querySelector('.glans').animate([{ backgroundPosition: '160% 0' }, { backgroundPosition: '-60% 0' }], { duration: 1100, delay: 350, easing: 'ease-in-out' });
+  }
+  // Frågan får aldrig täckas och svaren ska synas utan att skrolla. Ryms inte skärmen blir figuren mindre, ett steg i taget.
+  const FIT = ['', 'lagom', 'liten', 'utan', 'trang'];
+  let fit = { id: '', k: 0 };
+  function fitPlaque() {
+    const el = document.querySelector('.plak.fr'); if (!el) return;
+    const id = [look.id, innerWidth, innerHeight, settings.lang].join();
+    if (fit.id !== id) fit = { id, k: 0 };
+    const set = () => { el.className = el.className.replace(/ ?\b(lagom|liten|utan|trang)\b/g, '') + ' ' + FIT[fit.k]; };
+    set(); while (fit.k < FIT.length - 1 && document.documentElement.scrollHeight > innerHeight + 1) { fit.k++; set(); }
+  }
+  addEventListener('resize', fitPlaque);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit.id = ''; fitPlaque(); });
+
   const cultName = c => { const p = landOf(c); return p ? tx(p.name) : ''; };
 
   // Namn ovanför pallsteg: stora, men krymper lite om ett enda långt ord inte får plats
@@ -240,7 +285,7 @@
   // ----- Länder: på = sparat på telefonen och med i Culture Clash -----
   const landInfo = p => S.getting && S.getting[p.culture] === 1 ? L().fetching
     : S.getting && S.getting[p.culture] === 2 ? L().fetchFail
-    : `${p.n} ${L().qcount}, ${landOn(p) && Lib.has(p) ? L().onPhone : L().toFetch(Math.max(1, p.kb))}`;
+    : `${p.n} ${L().qcount}, ${landOn(p) && Lib.has(p) ? L().onPhone : L().toFetch(Math.max(1, p.kb) + (p.plak ? p.plak.kb : 0))}`;
   const landRow = p => `<label class="toggle land"><span class="medbox">${cultIcon(p.culture, 'med')}</span><span class="txt">${tx(p.name)}<small>${landInfo(p)}</small></span><input type="checkbox" data-act="land" data-arg="${p.culture}" ${landOn(p) ? 'checked' : ''}></label>`;
   const MANY = 12;   // så många länder ryms utan sökruta
   const byName = l => l.slice().sort((a, b) => tx(a.name).localeCompare(tx(b.name), settings.lang));
@@ -309,7 +354,8 @@
     const p = g.players[Engine.turn(g)];
     const cq = g.mode === 'clash' ? Engine.currentQ(g, bank(g)) : null;
     const pk = cq && landOf(cq.cult);
-    const top = pk ? `${cultIcon(pk.culture, 'medal')}<p class="about">${L().passAbout(tx(pk.adj))}</p>` : `<span class="token" style="--pc:${p.color}" aria-hidden="true">${esc([...p.name][0] || '?').toUpperCase()}</span>`;
+    const art = pk && plaque(g, cq);
+    const top = pk ? `${art ? plak(art, 'visa') : cultIcon(pk.culture, 'medal')}<p class="about">${L().passAbout(tx(pk.adj))}</p>` : `<span class="token" style="--pc:${p.color}" aria-hidden="true">${esc([...p.name][0] || '?').toUpperCase()}</span>`;
     return `${hud(g)}<div class="pass">${top}<p class="to">${L().passTo}</p><div class="who">${esc(p.name)}</div><i class="bar" style="--pc:${p.color}"></i></div>
     <button class="btn" data-act="adv">${L().ready}</button>`;
   };
@@ -322,10 +368,15 @@
     const pk = packById(q.pack);
     const cat = q.c && L().cats[q.c] ? `<p class="cat">${catIcon(q.c)}${L().cats[q.c]}</p>` : '';
     const packNote = pk && pk.id !== 'base' && !pk.culture ? `<p class="qpack">${tx(pk.name)}</p>` : '';
-    const head = pk && pk.culture
-      ? `<div class="cband">${cultIcon(pk.culture, 'med')}<span class="tx"><b>${tx(pk.name)}</b><small>${L().answering(esc(p.name), cultName(p.culture))}</small></span>${diff(Engine.worth(q, g.view))}</div>`
+    // Culture Clash: plattan överst handlar alltid om den som svarar och ser likadan ut hela spelet. Tavlan handlar om landet i frågan.
+    const land = pk && pk.culture ? pk : null, art = land && plaque(g, q);
+    const head = land
+      ? `<div class="cband">${landOf(p.culture) ? cultIcon(p.culture, 'med') : `<span class="dot" style="--pc:${p.color}"></span>`}<span class="tx"><b>${L().answering(esc(p.name))}</b>${landOf(p.culture) ? `<small>${L().playsFor(cultName(p.culture))}</small>` : ''}</span>${diff(Engine.worth(q, g.view))}</div>`
       : `<div class="qwho"><span class="dot" style="--pc:${p.color}"></span><span class="n">${esc(p.name)}</span><span class="sp"></span>${diff(Engine.worth(q, g.view))}</div>`;
-    return `${head}<div class="slate${q.type === 'clues' ? ' has-clues' : ''}">${cat}<p class="q">${tx(q.q)}</p>${q.type === 'clues' ? clueList(q, g.view.shown) : ''}${packNote}</div>`;
+    const clues = q.type === 'clues' ? clueList(q, g.view.shown) : '';
+    if (art) return head + plak(art, 'fr' + (clues ? ' has-clues' : ''), `<div class="txt"><p class="q">${tx(q.q)}</p>${clues}</div>${cat}`);
+    const about = land ? `<div class="om">${cultIcon(land.culture, 'med')}<b>${tx(land.name)}</b>${cat}</div>` : cat;
+    return `${head}<div class="slate${q.type === 'clues' ? ' has-clues' : ''}">${about}<p class="q">${tx(q.q)}</p>${clues}${packNote}</div>`;
   }
 
   phases.question = g => {
@@ -375,11 +426,12 @@
     } else if (q.type === 'number') {
       review = `<div class="res-num"><div class="big">${fmt(q.a, isYear(q))}</div>${q.unit ? `<div class="unit">${tx(q.unit)}</div>` : ''}</div>`;
     }
+    const art = plaque(g, q);
     const lastInRound = g.i + 1 >= Engine.round(g).qs.length;
     const lastRound = g.r + 1 >= g.rounds.length;
     return `${hud(g)}
       <p class="qmini">${tx(q.q)}</p>
-      <div class="verdict ${last.correct ? 'ok' : 'no'}"><h2>${last.correct ? L().correct : L().wrong}</h2><i class="rule"></i><p class="pts">${last.correct ? `<b>${L().ptsTo(last.pts, esc(p.name)).replace(/^(\+\d+ \S+)/, '$1</b>')}` : L().noPts(esc(p.name))}</p></div>
+      <div class="verdict ${last.correct ? 'ok' : 'no'}${art ? ' med' : ''}"><div><h2>${last.correct ? L().correct : L().wrong}</h2><i class="rule"></i><p class="pts">${last.correct ? `<b>${L().ptsTo(last.pts, esc(p.name)).replace(/^(\+\d+ \S+)/, '$1</b>')}` : L().noPts(esc(p.name))}</p></div>${art ? plak(art, 'mini') : ''}</div>
       <p class="quip">${esc(quip)}</p>
       <div class="reveal">${review}</div>
       ${q.fun ? `<p class="fun">${tx(q.fun)}</p>` : ''}
@@ -683,7 +735,7 @@
     // En enda inmarsch per ny skärm, inte vid varje liten ändring
     app.classList.remove('enter');
     if (fresh && !still()) { void app.offsetWidth; app.classList.add('enter'); }
-    fitPlates();
+    fitPlates(); fitPlaque();
     if (fresh) window.scrollTo(0, 0);
     lastKey = key;
     // Stapelanimationer
@@ -692,8 +744,7 @@
     if (fresh) document.querySelectorAll('[data-count]').forEach((c, i) => countUp(c, +c.dataset.count, !!c.dataset.yr, +(c.dataset.from || 0), i ? 0 : 1));
     // Konfetti och vibration
     if (S.screen === 'game' && g) {
-      if (g.phase === 'result' && g.last && g.last.correct && !g.last.fx) { g.last.fx = 1; confetti(14); }
-      if (g.phase === 'result' && g.last && !g.last.correct && !g.last.fx) { g.last.fx = 1; }
+      if (g.phase === 'result' && g.last && !g.last.fx) { g.last.fx = 1; if (g.last.correct) confetti(14); moveFigure(g.last.correct); }
       if (g.phase === 'final' && !g.fx) { g.fx = 1; setTimeout(() => confetti(46), 900); }
       if (g.phase === 'final') dropPeg();
     }
@@ -810,6 +861,7 @@
     g.team = !!s.team;
     g.bank = Object.fromEntries(g.used.map(id => [id, MAP[id]]));
     store.set('seen', seenIds());
+    await showArt(g); if (S.screen !== S.from) return render();
     S.game = g; S.screen = 'game'; Sfx.round();
     render();
   }
@@ -951,7 +1003,9 @@
         g.rounds = g.rounds.filter((r, k) => k <= g.r || r.qs.length);
         g.bank = Object.fromEntries(g.rounds.flatMap(r => r.qs).filter(id => all[id]).map(id => [id, all[id]]));
       }
-      S.game = Engine.modernGame(g); S.screen = 'game'; S.modal = null; render();
+      const mg = Engine.modernGame(g), was = S.screen;
+      await showArt(mg); if (S.screen !== was) return;   // man hann gå någon annanstans
+      S.game = mg; S.screen = 'game'; S.modal = null; render();
     },
     again() { S.game = null; startGame(); },
     pack(id, el) {

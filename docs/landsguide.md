@@ -22,7 +22,8 @@ Varje land i Culture Clash får en egen plakett som frågan står i. Alla ritas 
 | 5. Rita och tryck | `node rita.js <kod>` och `python3 press.py <kod>`, titta, rätta, igen. Några sekunder respektive en kvart minut. | Claude |
 | 6. Kontrollista | Gå igenom den nedan i `visa.html` | Claude |
 | 7. Förhandsvisning | Egen sida med hela frågeskärmen, bredvid ett tidigare land | Joel säger ja eller nej |
-| 8. Lärdomar | Uppdatera loggen och tabellen "Det här har gått snett" | Claude |
+| 8. In i spelet | Se "Så läggs landet in i spelet" nedan. Ingen kod ändras. | Claude, efter ja |
+| 9. Lärdomar | Uppdatera loggen och tabellen "Det här har gått snett" | Claude |
 
 Inget läggs in i appen före steg 7.
 
@@ -56,6 +57,7 @@ tools/landstema/
   rita.js          ritar teckningen till arbete/<kod>/*.png
   press.py         ger teckningen material: emalj och mässing
   visa.html        visar plaketten med kort, vanlig och lång fråga
+  mat.js           mäter alla landets frågor i appen, efter steg 8
 ```
 
 Kräver Node med Playwright, och Python med `numpy scipy pillow`. Inget grafikkort behövs.
@@ -76,9 +78,27 @@ Så blir det en plakett:
 - **Bredvid namnskylten** ligger hela varv ur `kant.webp`, så mönstret slutar rent även där, hur långt namnet än är.
 - **Namnet är vanlig text**, inte en bild. Svenska och engelska fungerar utan extra filer.
 - **Rörelsen är två bilder**: kroppen vrids kring en led ovanpå benen. Leden anges i procent av bilden. Ingen rörelse om telefonen är inställd på minskad rörelse.
-- **Långa frågor** (över 75 tecken, ungefär 100 av 718) får textstorlek 22 i stället för 25 och en mindre figur. Då ryms alla fyra svaren på 360 × 740.
+- **Om det blir trångt** mäter appen skärmen (`fitPlaque` i `app.js`) och går ned ett steg i taget tills alla svar syns: mindre figur (`lagom`, `liten`), ingen figur (`utan`), smalare ram (`trang`). På 360 × 740 ryms alla 213 frågor för de tre första länderna, på svenska och engelska. Figuren är alltid med före frågan och på svarsskärmen.
 
-Tre värden hör till landet i sidan: **leden** som figuren vrids kring, **skyltens färg** (samma som fältet) och **luften** under frågan, som ska vara figurens höjd plus några pixlar. Nya Zeeland har 112, Sverige och Japan 124.
+Tre värden hör till landet: **leden** som figuren vrids kring, **skyltens färg** (samma som fältet) och **luften** under frågan, som ska vara figurens höjd plus några pixlar. Nya Zeeland har 112, Sverige och Japan 124.
+
+## Så läggs landet in i spelet
+
+1. Kopiera de fem bilderna: `mkdir -p img/land/<kod> && cp tools/landstema/ut/<kod>/*.webp img/land/<kod>/`
+2. Lägg till `"plak"` i `packs/land/<kod>.json`, före `"questions"`. Kopiera raden från `jp.json` och byt värdena:
+
+| Fält | Vad |
+|---|---|
+| `led` | punkten figuren vrids kring, i procent |
+| `skylt` | namnskyltens färg, samma som fältet |
+| `luft` | utrymmet under frågan |
+| `text` | textens färg på fältet |
+| `figur` | vad figuren är, på svenska och engelska, för skärmläsare |
+| `ratt`, `fel` | rörelsen: tid i millisekunder, sedan par av tidpunkt (0 till 1) och vinkel i grader |
+
+3. Kör `node tools/register.js`. Den stoppar om en bild saknas, om ett fält är tomt eller om bilderna väger över 150 kB.
+
+Bilderna sparas på telefonen tillsammans med landets frågor och tas bort om man stänger av landet. Går de inte att hämta visas skiffertavlan i stället, precis som för länder som inte har någon plakett än. Byts en bild ändras fingeravtrycket i registret, och då hämtas just det landets bilder på nytt.
 
 ### Penseldrag som redan finns
 
@@ -109,7 +129,8 @@ Plakett
 - [ ] Hörnen har samma botten som kanten, ingen hård färgväxling.
 - [ ] Inga skarvar eller hack där mönstret upprepas. Titta på den inre linjen också.
 - [ ] Figuren rör varken frågan, namnet eller kategorin, inte heller mitt i rörelsen.
-- [ ] Kort, vanlig och lång fråga ser bra ut, och svaren ryms på 360 × 740.
+- [ ] Kort, vanlig och lång fråga ser bra ut, alla fyra frågetyperna också, och svaren ryms på 360 × 740.
+- [ ] `node tools/landstema/mat.js 360 740 sv <kod>` visar 0 för höga och 0 träffar, på svenska och engelska.
 - [ ] Storleken per land är högst ungefär 150 kB.
 
 ## Det här har gått snett
@@ -131,15 +152,19 @@ Plakett
 | Örat slog i frågan när hästen gungade | Luften under frågan räknades efter kiwin | Luften räknas efter figurens höjd |
 | Ögon och mun blev kantiga | `linje` drar raka streck mellan punkterna | Skicka punkterna genom `kurva` först |
 | En fråga på 85 tecken blev 5 pixlar för hög | Gränsen för lång fråga låg på 85, och japanska namn är breda | Gränsen är 75 |
-| Lång fråga gjorde skärmen för hög | Samma textstorlek för alla | Klassen för långa frågor, se ovan |
+| Lång fråga gjorde skärmen för hög | Samma textstorlek för alla | Appen mäter och väljer själv, se "Om det blir trångt" |
+| Figuren försvann för alla frågor på en skärm med gott om plats | Storleken från förra frågan låg kvar | Storleken räknas om för varje ny fråga |
+| Ledtrådarna rymdes inte | Tre rader till och en knapp | Steget `trang`: smalare ram och tätare rader |
 
 ## Logg
 
 | Land | Färger | Kant | Hörn | Symbol | Rör sig | Storlek | Läget |
 |---|---|---|---|---|---|---|---|
-| Nya Zeeland | svart, varmbrunt, rött | vit och mörk ormbunke | pohutukawa | kiwi | kiwin pickar | 104 kB | stilen godkänd, inte i appen än |
-| Sverige | djupblått, gult, rött | kurbits på gult | kanelbulle | dalahäst | hästen gungar | 92 kB | godkänd av Joel, inte i appen än |
-| Japan | mörkrött, vitt, guld | asanohastjärnor i rött på vitt | körsbärsblomma | lyckokatt | katten vinkar | 85 kB | Joel tittar |
+| Nya Zeeland | svart, varmbrunt, rött | vit och mörk ormbunke | pohutukawa | kiwi | kiwin pickar | 104 kB | godkänd, i spelet från version 22 |
+| Sverige | djupblått, gult, rött | kurbits på gult | kanelbulle | dalahäst | hästen gungar | 92 kB | godkänd, i spelet från version 22 |
+| Japan | mörkrött, vitt, guld | asanohastjärnor i rött på vitt | körsbärsblomma | lyckokatt | katten vinkar | 85 kB | godkänd, i spelet från version 22 |
+
+**Vad bygget i spelet lärde oss:** mät på riktiga frågor, inte på teckenantal. Ledtrådar och "ordna" tar mest plats, inte långa frågor. Figuren gör mest nytta på svarsskärmen, där den rör sig utan att någon behöver vänta.
 
 **Vad Japan lärde oss:** ett land som börjar med flaggans färger, en leksak eller prydnad som symbol och en självklar rörelse går att rita på två omgångar. Glada slutna ögon är alltid trygga på en prydnad. En stor yta i vitt behöver nästan ingen skugga, annars ser den smutsig ut. Skriv inga tecken på språk vi inte kan läsa. Det första försöket i 3D är borttaget.
 
