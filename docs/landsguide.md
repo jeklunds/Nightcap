@@ -60,7 +60,7 @@ Undvik:          Vespa, Ferrari, landslagets blå
 tools/landstema/
   verkstad.js      penseldrag, linjer med varierande tjocklek, fjädrar och bandet i kanten. Lika för alla länder.
   lander/<kod>.js  landets teckning
-  vantar.json      värdena för ritade länder som väntar på Joels ja
+  vantar.json      värdena för ritade länder som inte är i spelet än
   rita.js          ritar teckningen till arbete/<kod>/*.png
   titta.py         visar teckningen stor och i telefonens storlek, före press.py
   press.py         ger teckningen material: emalj och mässing
@@ -228,17 +228,17 @@ Plakett
 
 | Land | Färger | Kant | Hörn | Symbol | Rör sig | Storlek | Läget |
 |---|---|---|---|---|---|---|---|
-| Nya Zeeland | svart, varmbrunt, rött | svart band med vita kanter och vita ormbunkar, på svart | pohutukawa | kiwi | kiwin pickar | 107 kB | ny banderoll ritad, den gamla kanten är i spelet, väntar på Joels ja |
-| Sverige | djupblått, gult, rött | band i blått, gult och blått på gult | kanelbulle | dalahäst | hästen gungar | 91 kB | ny banderoll ritad, den gamla kanten är i spelet, väntar på Joels ja |
-| Japan | mörkrött, vitt, guld | band i rött, vitt och rött på vitt | körsbärsblomma | lyckokatt | katten vinkar | 80 kB | ny banderoll ritad, den gamla kanten är i spelet, väntar på Joels ja |
-| Australien | mörkgrönt, guldgult | band i grönt, guldgult och grönt på guld | wattleblomma i bladkrans | känguru | kängurun hoppar | 94 kB | ny banderoll ritad, den gamla kanten är i spelet, väntar på Joels ja |
-| Finland | nattblått, flaggblått, vitt | band i vitt, blått och vitt på blått | snöflinga | bastu med vihta och stäva | ångan stiger | 91 kB | ny banderoll ritad, den gamla kanten är i spelet, väntar på Joels ja |
-| Israel | blått, vitt, guld | band i blått, vitt och blått på vitt | uppskuret granatäpple | davidsstjärna och menora | stjärnan glimmar | 118 kB | ny banderoll ritad, den gamla kanten är i spelet, väntar på Joels ja |
-| Storbritannien | marinblått, rött, vitt | band i blått, vitt och rött på rött | tekopp | vakt i björnskinnsmössa | mössan hoppar | 81 kB | ritad, kanten omgjord, väntar på Joels ja |
-| USA | mörkrött, marinblått, vitt | rödvitrandigt band på marinblått | hamburgare | Frihetsgudinnan | hon vinkar med facklan | 80 kB | ritad, kanten omgjord, väntar på Joels ja |
-| Tyskland | svart, guldgult, rött | band i svart, rött och guld på guldgult | kringla | ölsejdel med tennlock | locket slår upp | 93 kB | ritad, kanten omgjord, väntar på Joels ja |
-| Italien | mörkgrönt, vitt, rött | band i grönt, vitt och rött på vitt | pizzabit | lutande tornet i Pisa | tornet rätar upp sig | 89 kB | ritad, kanten omgjord, väntar på Joels ja |
-| Frankrike | blått, ljusblått, vitt, rött | band i blått, vitt och rött på ljusblått | croissant | Eiffeltornet | fyrverkeri tänds | 129 kB | ritad, kanten omgjord, väntar på Joels ja. Saknar frågor. |
+| Nya Zeeland | svart, varmbrunt, rött | svart band med vita kanter och vita ormbunkar, på svart | pohutukawa | kiwi | kiwin pickar | 107 kB | i spelet från version 22, ny banderoll i 27 |
+| Sverige | djupblått, gult, rött | band i blått, gult och blått på gult | kanelbulle | dalahäst | hästen gungar | 91 kB | i spelet från version 22, ny banderoll i 27 |
+| Japan | mörkrött, vitt, guld | band i rött, vitt och rött på vitt | körsbärsblomma | lyckokatt | katten vinkar | 80 kB | i spelet från version 22, ny banderoll i 27 |
+| Australien | mörkgrönt, guldgult | band i grönt, guldgult och grönt på guld | wattleblomma i bladkrans | känguru | kängurun hoppar | 94 kB | i spelet från version 23, ny banderoll i 27 |
+| Finland | nattblått, flaggblått, vitt | band i vitt, blått och vitt på blått | snöflinga | bastu med vihta och stäva | ångan stiger | 91 kB | i spelet från version 23, ny banderoll i 27 |
+| Israel | blått, vitt, guld | band i blått, vitt och blått på vitt | uppskuret granatäpple | davidsstjärna och menora | stjärnan glimmar | 118 kB | i spelet från version 23, ny banderoll i 27 |
+| Storbritannien | marinblått, rött, vitt | band i blått, vitt och rött på rött | tekopp | vakt i björnskinnsmössa | mössan hoppar | 81 kB | i spelet från version 27 |
+| USA | mörkrött, marinblått, vitt | rödvitrandigt band på marinblått | hamburgare | Frihetsgudinnan | hon vinkar med facklan | 80 kB | i spelet från version 27 |
+| Tyskland | svart, guldgult, rött | band i svart, rött och guld på guldgult | kringla | ölsejdel med tennlock | locket slår upp | 93 kB | i spelet från version 27 |
+| Italien | mörkgrönt, vitt, rött | band i grönt, vitt och rött på vitt | pizzabit | lutande tornet i Pisa | tornet rätar upp sig | 89 kB | i spelet från version 27 |
+| Frankrike | blått, ljusblått, vitt, rött | band i blått, vitt och rött på ljusblått | croissant | Eiffeltornet | fyrverkeri tänds | 129 kB | godkänd, väntar på frågor. Värdena står i `vantar.json`. |
 
 Fälten hittills: fem blå, två svarta, två mörkröda och två mörkgröna. Låt nästa land få en annan färg om landets färger tillåter det.
 
