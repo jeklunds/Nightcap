@@ -39,9 +39,9 @@ def granska(land):
     fot=np.where((alfa('kropp')|alfa('ben')).any(1))[0].max()/6
     rad(FOT[0]<=fot<=FOT[1],'figuren står på ramen, nedersta punkt',f'{fot:.1f} av 236 ({FOT[0]}–{FOT[1]})','Flytta hela figuren, annars svävar den')
     f=hexa(open(U+'falt.txt').read().strip());L,a,b=lab(f);c=np.hypot(a,b);rad(c<=MATTNAD,'fältets färgmättnad',f'{c:.0f} (högst {MATTNAD})','Dämpa färgen, frågan ska synas mest')
-    p=f'{H}/../../packs/land/{land}.json';plak=json.load(open(p,encoding='utf8')).get('plak') if os.path.exists(p) else None
+    p=f'{H}/../../packs/land/{land}.json';plak=(json.load(open(p,encoding='utf8')).get('plak') if os.path.exists(p) else None) or json.load(open(H+'/vantar.json',encoding='utf8')).get(land)
     t=hexa(plak['text'] if plak else '#fbf6e6');k=(ljus(t)+.05)/(ljus(f)+.05);rad(k>=TEXT,'texten mot fältet',f'{k:.1f}:1 (minst {TEXT}:1)','Mörkare fält')
-    if plak:rad(abs(hexa(plak['skylt'])-f).max()<=2,'skyltens färg i paketfilen är fältets',plak['skylt'],'Ändra "skylt" i packs/land')
+    if plak:rad(abs(hexa(plak['skylt'])-f).max()<=2,'skyltens färg är fältets',plak['skylt'],'Ändra "skylt" i packs/land eller vantar.json')
     s=sum(os.path.getsize(f'{H}/ut/{land}/{n}.webp') for n in('ram','kant','falt','ben','kropp'))/1000;rad(s<=KB,'storlek',f'{s:.0f} kB (högst {KB})','Mindre detaljer')
     return fel
 def bild():

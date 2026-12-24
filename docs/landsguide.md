@@ -9,6 +9,7 @@ Varje land i Culture Clash får en egen plakett som frågan står i. Alla ritas 
 - **Handmålad emalj är stilen för alla länder.** Målade penseldrag i dämpade färger, inom en tråd av mässing. Rörelsen är mjuk och en glans drar förbi. (Joel valde den framför ett tryck med bläck på papp, 22 december 2026. Trycket finns kvar i commit `d8ba524`.)
 - **Mönstret i kanten får aldrig klippas av**, varken i hörnen, vid namnskylten eller där det upprepas. Hörnen har samma botten som kanten, utan rutor eller stag, och ett eget litet ornament som mönstret slutar före. (Joel, 23 december 2026)
 - **Landets flaggfärger är temat**, symbolen får behålla sin egen färg. Är landet mer känt för andra färger, till exempel landslagets, gäller de. Australien är grönt och gult, inte flaggans blått. (Joel, 23 december 2026)
+- **Det självklara motivet går först**, även om det ger en ledtråd till någon enstaka fråga. Byt varken motiv eller frågor för den sakens skull. (Joel, 24 december 2026)
 - Länderna skiljer sig i motiv, färger, kantmönster och hörn, inte i teknik.
 
 ## Stegen
@@ -18,14 +19,15 @@ Varje land i Culture Clash får en egen plakett som frågan står i. Alla ritas 
 | 1. Motivkort | Fyll i kortet nedan. Åtta rader. | Claude |
 | 2. Ja till kortet | Ett kort meddelande till Joel, innan något ritas | Joel |
 | 3. Foton | Titta på 3–5 riktiga foton av symbolen för att få hållning och proportioner rätt. Inget kopieras. | Claude |
-| 4. Landsfil | Kopiera `lander/nz.js` till `lander/<kod>.js` och rita om | Claude |
-| 5. Rita och tryck | `node rita.js <kod>` och `python3 press.py <kod>`, titta, rätta, igen. Några sekunder respektive en kvart minut. | Claude |
+| 4. Landsfil | Kopiera den som liknar mest till `lander/<kod>.js` och rita om: `nz.js` för ett djur med päls, `gb.js` för en figur, `de.js` för ett föremål, `it.js` för en byggnad | Claude |
+| 5. Rita och tryck | `node rita.js <kod>` och `python3 titta.py <kod>`, titta, rätta, igen. Sedan `python3 press.py <kod>`. Några sekunder respektive en kvart minut. | Claude |
 | 6. Granska | `python3 granska.py <kod>` ska ge "Inga fel". Titta sedan i `ut/granskning.png`, där alla länder ligger bredvid varandra i telefonens storlek, och gå igenom kontrollistan. Är landet svagare än de andra ritas det om nu, inte efteråt. | Claude |
-| 7. Förhandsvisning | Egen sida med hela frågeskärmen, bredvid ett tidigare land | Joel säger ja eller nej |
-| 8. In i spelet | Se "Så läggs landet in i spelet" nedan. Ingen kod ändras. | Claude, efter ja |
-| 9. Lärdomar | Uppdatera loggen och tabellen "Det här har gått snett" | Claude |
+| 7. Prova i en kopia | Skriv landets värden i `vantar.json`. `node film.js <kod>` visar rörelsen som en filmremsa, och `node prova.js /tmp/prov` gör en kopia av appen med landet i. Mät alla frågor där med `mat.js` och titta på skärmarna. | Claude |
+| 8. Förhandsvisning | Egen sida med före och efter i telefonens storlek, knappar för rätt och fel svar, och alla länder tillsammans sist | Joel säger ja eller nej |
+| 9. In i spelet | Se "Så läggs landet in i spelet" nedan. Ingen kod ändras. | Claude, efter ja |
+| 10. Lärdomar | Uppdatera loggen och tabellen "Det här har gått snett" | Claude |
 
-Inget läggs in i appen före steg 7.
+Inget läggs in i appen före Joels ja i steg 8.
 
 ### Motivkort
 
@@ -42,10 +44,11 @@ Undvik:          maoriska mönster, idrottslagens märken
 
 ## Motivregler
 
-- **Välj det folk känner igen direkt.** En smart omväg som måste förklaras är fel val. En kea byttes mot en kiwi av just det skälet.
+- **Välj det folk känner igen direkt.** En smart omväg som måste förklaras är fel val. En kea byttes mot en kiwi, och en luftballong vid Eiffeltornet ströks, av just det skälet.
 - **Inga heliga eller ärvda mönster som dekor**: maoriska kōwhaiwhai och koru, samiska kolt- och trummönster, aboriginsk prickmålning, religiösa symboler.
   - **Undantag: Israel.** Davidsstjärnan och menoran är Joels val (december 2026), för judiska symboler är det folk känner igen. Granatäpplet som huvudmotiv var förvirrande och sitter nu i hörnen. Undvik statens vapen (menoran från Titusbågen mellan två olivkvistar), Jerusalems silhuett och hebreiska bokstäver. Ett annat land får bara religiösa symboler om Joel väljer det för just det landet.
 - **Inga skyddade märken**: lagloggor, företag, figurer. Man får låna en färgkänsla, som svart och vitt, men motivet ska vara egenritat. Ett ensamt vitt ormbunksblad på svart ligger för nära rugbylandslagets märke, därför sitter bladen i rad, vartannat svart.
+- **Kolla om själva föremålet är skyddat** innan kortet skickas. Londons röda buss [kräver licens](https://content.tfl.gov.uk/tfl-ip-guidance.pdf). Eiffeltornet får avbildas fritt på dagen, men [inte med kvällsbelysningen](https://www.toureiffel.paris/en/business/use-image-of-eiffel-tower).
 - **Se upp med röda stjärnor.** De läses som sovjetiska. Nya Zeelands flaggstjärnor byttes mot blommor i hörnen.
 - Skämta gärna med land, mat och djur, aldrig med folk.
 - Två länder får inte ha samma kombination av färg och kantmönster. Se loggen längst ned.
@@ -56,11 +59,15 @@ Undvik:          maoriska mönster, idrottslagens märken
 tools/landstema/
   verkstad.js      penseldrag, linjer med varierande tjocklek, fjädrar. Lika för alla länder.
   lander/<kod>.js  landets teckning
+  vantar.json      värdena för ritade länder som väntar på Joels ja
   rita.js          ritar teckningen till arbete/<kod>/*.png
+  titta.py         visar teckningen stor och i telefonens storlek, före press.py
   press.py         ger teckningen material: emalj och mässing
+  film.js          visar rörelsen vid rätt och fel svar som en filmremsa
   visa.html        visar plaketten med kort, vanlig och lång fråga
   granska.py       mäter om allt syns i telefonens storlek, och lägger länderna bredvid varandra
-  mat.js           mäter alla landets frågor i appen, efter steg 8
+  prova.js         gör en kopia av appen med länderna i vantar.json, spelet ändras inte
+  mat.js           mäter alla landets frågor, i kopian eller i spelet
 ```
 
 Kräver Node med Playwright, och Python med `numpy scipy pillow`. Inget grafikkort behövs.
@@ -80,13 +87,15 @@ En landsfil lämnar ifrån sig `LAND`:
 
 De första sex länderna fick putsas efteråt. Nästan allt berodde på att teckningen bedömdes i stort format. I telefonen är ramen 30 pixlar bred.
 
-1. **Få och stora former i kanten.** Två till sex per varv. Åtta små björkblad blev grötiga, sex större går att se.
+1. **Få och stora former i kanten.** Två till sex per varv. Åtta små björkblad blev grötiga, sex större går att se. Är de fyra får varje motiv vara högst 18 ritmått brett.
 2. **Konturen ska sticka av mot botten**, inte bara mitten. Gult på gult fungerar med mörkgröna blad bakom, brunt på gult med en nästan svart kant. Mörkgrått på svart syns inte alls, svart med en ljus kontur gör det.
 3. **Silhuetten ska räcka.** Fyll motivet med svart i tanken: är det fortfarande en ormbunke? Mellanrummen mellan flikarna gör den till en ormbunke, utan dem är den en fjäder.
 4. **Luddigt ritas luddigt.** En wattleboll av strån med ojämn kant är en blomma, en slät cirkel med kontur är en pärla.
 5. **Figuren står på ramen.** Lägsta punkten ligger mellan 232 och 236 av rutans 236 ritmått. Marken räknas.
 6. **Två delar i en figur** (stjärna och ljusstake): den minsta ska vara minst en fjärdedel av höjden.
 7. **Fältet är dämpat.** Det är bakgrund till frågan, inte landets klaraste färg.
+8. **Rita det som syns när figuren rör sig.** Under mössan finns hår, under locket finns skum. Foten på ett torn som vrids göms bakom gräs, annars syns en glipa.
+9. **Ansikten granskas i fem gångers förstoring.** Båda ögonen ska synas, och de ska vara små och mörka.
 
 `granska.py` mäter 2, 5 och 7, luften, textens kontrast och storleken. Gränserna är satta så att de gamla svaga versionerna underkänns. Resten går bara att se med ögonen.
 
@@ -107,11 +116,11 @@ Tre värden hör till landet: **leden** som figuren vrids kring, **skyltens fär
 ## Så läggs landet in i spelet
 
 1. Kopiera de fem bilderna: `mkdir -p img/land/<kod> && cp tools/landstema/ut/<kod>/*.webp img/land/<kod>/`
-2. Lägg till `"plak"` i `packs/land/<kod>.json`, före `"questions"`. Kopiera raden från `jp.json` och byt värdena:
+2. Flytta landets rad från `tools/landstema/vantar.json` till `"plak"` i `packs/land/<kod>.json`, före `"questions"`. Är inget land kvar i `vantar.json` ska det stå `{}` där. Så här läses värdena:
 
 | Fält | Vad |
 |---|---|
-| `led` | punkten figuren vrids kring, i procent |
+| `led` | punkten figuren vrids kring, i procent av bilden. Från ritmått: x = (x · 5,2 + 24) / 16,08 och y = (y · 5,2 + 24) / 12,75 |
 | `skylt` | namnskyltens färg, samma som fältet |
 | `luft` | utrymmet under frågan |
 | `text` | textens färg på fältet |
@@ -128,9 +137,10 @@ Bilderna sparas på telefonen tillsammans med landets frågor och tas bort om ma
 - **Fjädrar och päls:** `fro` och `riktare` i `verkstad.js`, används i `nz.js`.
 - **Målad yta**, trä eller porslin: `maladyta`, med landets tre toner.
 - **Blommor:** `ros`. **Kurbitsblad:** `kblad`. **Prickar:** `prick`. **Mjuka linjer:** `linje` med `kurva`.
-- **Släta föremål** (trä, snö, guld, päls med kontur): `yta` i `fi.js`, `guld` i `il.js`, `lem` i `au.js`. Alla är en form, en riktning och tre toner.
+- **Föremål, kläder, hud, sten och metall:** `malad` i `verkstad.js`. En form, en riktning och tre toner i ett anrop, med kontur. `over` målar mönster som klipps av formen, till exempel blått på stengods. `rand` drar bara konturen, `fyra` är en rektangel med skarpa hörn. Används i de fem senaste länderna, börja där.
+- **Äldre varianter av samma sak:** `yta` i `fi.js`, `guld` i `il.js`, `lem` i `au.js`.
 - **Flätade band:** `stjarna` i `il.js`. Korsningen ritas en gång till, men bara i korsningens romb.
-- **I landsfilerna:** björkblad med sågad kant (`blad` i `fi.js`), fluffig wattleboll och bladkrans (`boll`, `krans` i `au.js`), ormbunksblad (`ormbunke` i `nz.js`), kanelbulle (`horn` i `se.js`), snöflinga (`horn` i `fi.js`), rad av runda blommor (`slinga` i `se.js`), kattfläckar (`flack` i `jp.js`), körsbärsblomma (`horn` i `jp.js`).
+- **I landsfilerna:** björkblad med sågad kant (`blad` i `fi.js`), fluffig wattleboll och bladkrans (`boll`, `krans` i `au.js`), ormbunksblad (`ormbunke` i `nz.js`), kanelbulle (`horn` i `se.js`), snöflinga (`horn` i `fi.js`), rad av runda blommor (`slinga` i `se.js`), kattfläckar (`flack` i `jp.js`), körsbärsblomma (`horn` i `jp.js`), ros, tistel, påsklilja, klöver och tekopp (`gb.js`), stjärna med fasetter och hamburgare (`us.js`), pepparkakshjärta, kringla, tennlock och blått mönster på stengods (`de.js`), pelarvåningar, cypresser, tomat, basilika och pizzabit (`it.js`), fackverk, fyrverkeri, buskar, blåklint, prästkrage, vallmo och croissant (`fr.js`).
 
 ### Fjädrar och päls
 
@@ -156,6 +166,7 @@ Plakett
 - [ ] Alla motiv i kanten är hela: i alla fyra hörn, på båda sidor om namnskylten och i kort, vanlig och lång fråga.
 - [ ] Hörnen har samma botten som kanten, ingen hård färgväxling.
 - [ ] Inga skarvar eller hack där mönstret upprepas. Titta på den inre linjen också.
+- [ ] I `ut/film_<kod>.png`: ingen glipa mellan delarna och inget som klipps, vid både rätt och fel svar.
 - [ ] Figuren rör varken frågan, namnet eller kategorin, inte heller mitt i rörelsen.
 - [ ] Kort, vanlig och lång fråga ser bra ut, alla fyra frågetyperna också, och svaren ryms på 360 × 740.
 - [ ] `node tools/landstema/mat.js 360 740 sv <kod>` visar 0 för höga och 0 träffar, på svenska och engelska.
@@ -197,6 +208,14 @@ Plakett
 | Stjärnan blev liten bredvid ljusstaken | Ljusstaken fick bestämma storleken | Ljusstaken krymptes 8 % och stjärnan växte 16 % |
 | Förbrukade poäng på ledtrådar gick inte att läsa | 45 % synlighet gånger 75 % | 80 % gånger 90 % |
 | Ledtrådarna rymdes inte | Tre rader till och en knapp | Steget `trang`: smalare ram och tätare rader |
+| Cypresserna såg ut som tegel | Korta penseldrag med tydliga fogar på en smal form | Långa drag och svagare `kont` |
+| Spetsarna blev utan mässing | Tråden följer inget som är smalare än 3 ritmått | Runda toppar |
+| Vakten fick bara ett öga | Pälsen hängde ned över ansiktet | Stråna slutar ovanför ögonen |
+| Tomaten såg ut som en jordgubbe och basilikan som en groda | Fodret hängde ned över frukten, och kvisten hade små blad | Bred frukt med platt foder, och tre stora blad med nerver |
+| Skummet såg ut som stearin | Släta vita klumpar | Små ringar som bubblor, och droppar som rinner |
+| Ångan över tekoppen såg ut som horn | Två spegelvända linjer | Tre likadana linjer bredvid varandra |
+| Prästkragen försvann i kanten | Vitt på ljusblått med tunn kontur | Tjockare och nästan svart kontur |
+| Hårfina streck i hörnen på skärmbilderna | Playwrights `deviceScaleFactor` ritar ramen på halva pixlar när talet är ojämnt | Inget fel i bilderna. Starta webbläsaren med `--force-device-scale-factor=2.625` och `viewport: null` när skarvar granskas |
 
 ## Logg
 
@@ -208,6 +227,15 @@ Plakett
 | Australien | mörkgrönt, guldgult | eukalyptusblad och wattle på guld | wattleblomma i bladkrans | känguru | kängurun hoppar | 94 kB | i spelet från version 23, putsad i 24 |
 | Finland | nattblått, flaggblått, vitt | vita och isblå björkblad på blått | snöflinga | bastu med vihta och stäva | ångan stiger | 91 kB | i spelet från version 23, putsad i 24 |
 | Israel | blått, vitt, guld | olivkvist i blått på vitt | uppskuret granatäpple | davidsstjärna och menora | stjärnan glimmar | 117 kB | i spelet från version 23, putsad i 24 |
+| Storbritannien | marinblått, rött, vitt | ros, tistel, påsklilja och klöver på rött | tekopp | vakt i björnskinnsmössa | mössan hoppar | 80 kB | ritad, väntar på Joels ja |
+| USA | mörkrött, marinblått, vitt | vita stjärnor och rödvita band på marinblått | hamburgare | Frihetsgudinnan | hon vinkar med facklan | 73 kB | ritad, väntar på Joels ja |
+| Tyskland | svart, guldgult, rött | pepparkakshjärtan på guldgult | kringla | ölsejdel med tennlock | locket slår upp | 98 kB | ritad, väntar på Joels ja |
+| Italien | mörkgrönt, vitt, rött | tomat och basilika på vitt | pizzabit | lutande tornet i Pisa | tornet rätar upp sig | 88 kB | ritad, väntar på Joels ja |
+| Frankrike | blått, ljusblått, vitt, rött | blåklint, prästkrage och vallmo på ljusblått | croissant | Eiffeltornet | fyrverkeri tänds | 132 kB | ritad, väntar på Joels ja. Saknar frågor. |
+
+Fälten hittills: fem blå, två svarta, två mörkröda och två mörkgröna. Låt nästa land få en annan färg om flaggan tillåter det.
+
+**Vad Storbritannien, USA, Tyskland, Italien och Frankrike lärde oss:** ta det mest självklara motivet direkt. Luftballongen, gökuret och citronerna i första kortet byttes alla mot något folk ser på en sekund. Fem länder går att rita i ett svep när `malad` gör grovjobbet. Rita klart alla, lägg dem bredvid de gamla och rita om det svagaste, i stället för att putsa färdigt ett i taget. Prova rörelsen och alla frågor i en kopia av appen innan Joel får se något.
 
 **Vad putsningen i version 24 lärde oss:** lägg alla länder bredvid varandra i telefonens storlek innan Joel får se något. Svagheter som inte syns när man tittar på ett land i taget syns direkt då. En ny version ska alltid jämföras med den gamla: Finlands första nya blad såg ut som lönn och var sämre än de som redan satt där.
 
