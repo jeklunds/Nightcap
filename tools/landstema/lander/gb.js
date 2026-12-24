@@ -75,7 +75,7 @@ const klovern=(x,a,b,r)=>{linje(x,kurva([[a,b+r*.12],[a+r*.10,b+r*.6],[a+r*.34,b
 const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12);x.fillStyle=BOTTEN;x.fillRect(0,0,PER,T);rosen(x,10.5,15,8.8);tisteln(x,31.5,14.6,9.4);liljan(x,52.5,15,9.2);klovern(x,73.3,14.6,8.7);return[x,m]};
 /* ---------- hörnen: en kopp te med ånga ---------- */
 const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12);x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);const M='#3d0810';x.translate(15,15);x.scale(.88,.88);x.translate(-14.2,-15);
- for(const[a,s]of[[11.4,1],[16.4,-1]])linje(x,kurva([[a,10.4],[a+s*1.6,8.4],[a-s*1.2,6.2],[a+s*.8,3.6]]),1.7,1,'#ffe9dc');
+ for(const a of[9.6,13.4,17.2])linje(x,kurva([[a,10.2],[a+1.1,8.7],[a+.1,7],[a-.9,5.4],[a+.3,3.4]],12),1.7,1,'#ffe9dc');
  x.lineWidth=3;x.strokeStyle=M;x.beginPath();x.ellipse(21.6,16,3.4,3,0,0,TAU);x.stroke();x.lineWidth=1.8;x.strokeStyle='#fffaf0';x.stroke();
  mjuk(x,[[3.6,23.2],[8,22],[14,21.6],[20,22],[24.4,23.2],[21,26],[14,26.6],[7,26]]);x.fillStyle='#fffaf0';x.fill();x.lineWidth=.6;x.strokeStyle=M;x.stroke();linje(x,kurva([[6,24],[14,25],[22,24]]),1,1,'#2d55a8');
  mjuk(x,[[4.6,12,1],[21.4,12,1],[20.4,18],[16.8,22.6],[13,23.2],[9.2,22.6],[5.6,18]]);x.fillStyle='#fffaf0';x.fill();x.save();mjuk(x,[[4.6,12,1],[21.4,12,1],[20.4,18],[16.8,22.6],[13,23.2],[9.2,22.6],[5.6,18]]);x.clip();x.fillStyle='#2d55a8';x.fillRect(4,15,18,2.6);x.fillStyle='rgba(120,90,70,.22)';x.fillRect(17,11,6,13);for(const a of[7,10,13,16,19])prick(x,a,16.3,.8,'#ffe08a');x.restore();
