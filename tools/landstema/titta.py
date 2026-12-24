@@ -1,4 +1,5 @@
 """Visar en teckning medan den växer fram: figuren stor och i telefonens storlek, kanten och hörnet likaså.
+Bandet slutar tvärt vid hörnet här. Det är press.py som drar det vidare bakom hörnets motiv.
 Kör efter rita.js: python3 titta.py nz  ->  ut/titta_nz.png. Kräver pillow."""
 import os,sys
 from PIL import Image

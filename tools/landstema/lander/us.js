@@ -1,4 +1,4 @@
-// USA: Frihetsgudinnan i ärggrönt på mörkrött fält. Marinblå kant med vita stjärnor och rödvita band, hamburgare i hörnen.
+// USA: Frihetsgudinnan i ärggrönt på mörkrött fält. Marinblå kant med ett rödvitrandigt band, hamburgare i hörnen.
 // Undvik sigillet med örn och sköld (skyddat i lag), röda stjärnor, och exakt 13 ränder eller 50 stjärnor (det finns en fråga om ränderna).
 const ARG=['#2a6a5f','#84c2ad','#e4f8ea'],STEN=['#7d5636','#c79f70','#f0d5a8'],GULD=['#a85f12','#f0b23a','#fff0b4'],MORK='#123c37',UT='rgba(14,48,44,.85)',KONT='rgba(20,70,62,.055)';
 const veck=(x,p,w=1.9,f='rgba(26,86,76,.85)')=>linje(x,kurva(p),w,w*.55,f),dager=(x,p,w=1.7)=>linje(x,kurva(p),w,w*.6,'rgba(240,255,246,.9)');
@@ -58,14 +58,8 @@ const ben=()=>{const x=duk(300,236,6);fr=29;
  malad(x,[[177,72.4],[178.4,62.6],[185,55.6],[194.5,53],[204,55.6],[210.6,62.6],[212,72.4],[208,69.4],[201.6,65],[194.5,63.6],[187.4,65],[181,69.4]],(a,b)=>[(a-194.5)*.035,10,3.4],(a,b)=>1.05-Math.abs(a-190)/34,ARG,{kont:KONT,ut:UT});
  for(let i=0;i<7;i++){const v=(-154+i*21.3)*Math.PI/180;prick(x,194.5+Math.cos(v)*14.4,72.4+Math.sin(v)*14,1.15,MORK)}
  return x};
-/* ---------- kanten: vita stjärnor och korta rödvita band ---------- */
-const PER=84,BOTTEN='#1b2a5a';
-const stj=(x,a,b,r,v,f)=>{x.beginPath();for(let i=0;i<10;i++){const g=v+i*TAU/10,q=i%2?r*.44:r;x[i?'lineTo':'moveTo'](a+Math.cos(g)*q,b+Math.sin(g)*q)}x.closePath();x.fillStyle=f;x.fill()};
-const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12);x.fillStyle=BOTTEN;x.fillRect(0,0,PER,T);
- for(const c of[10.5,52.5]){stj(x,c,15.6,9.4,-Math.PI/2,'#0a1230');stj(x,c,15.5,8.8,-Math.PI/2,'#fffaf0');for(let i=0;i<5;i++){const g=-Math.PI/2+i*TAU/5;x.beginPath();x.moveTo(c,15.5);x.lineTo(c+Math.cos(g)*8.8,15.5+Math.sin(g)*8.8);x.lineTo(c+Math.cos(g+TAU/10)*3.87,15.5+Math.sin(g+TAU/10)*3.87);x.closePath();x.fillStyle='#c5cde0';x.fill()}}
- for(const c of[31.5,73.5]){const P=(u,v)=>[c+u,15+v],band=k=>{x.beginPath();[[-7.9-k,-6-k],[7.9+k,-6-k],[5+k*.6,0],[7.9+k,6+k],[-7.9-k,6+k],[-5-k*.6,0]].forEach((p,i)=>x[i?'lineTo':'moveTo'](...P(...p)));x.closePath()};
-  band(.9);x.fillStyle='#fffaf0';x.fill();x.save();band(0);x.clip();for(let i=0;i<5;i++){x.fillStyle=i%2?'#fffaf0':'#cc2f3a';x.fillRect(c-10,9+i*2.4,20,2.42)}x.restore()}
- return[x,m]};
+/* ---------- kanten: ett band i flaggans ränder på flaggans blå ---------- */
+const BOTTEN='#1b2a5a',FLAGGA=[['#c42a36',1],['#fbf5e6',1],['#c42a36',1],['#fbf5e6',1],['#c42a36',1]];
 /* ---------- hörnen: hamburgare ---------- */
 const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#3a1606';fr=12;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);x.translate(15,15);x.scale(.9,.9);x.translate(-15,-15.2);
  const form=(P,f,w=.7)=>{mjuk(x,P);x.fillStyle=f;x.fill();x.lineWidth=w;x.strokeStyle=M;x.stroke()};
@@ -76,4 +70,4 @@ const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#3a1606';fr=12;x.fillStyle=
  const B=[[4.4,14.6,1],[5.2,9.4],[9.6,5.2],[15,4.2],[20.4,5.2],[24.8,9.4],[25.6,14.6,1]];form(B,'#eba445');x.save();mjuk(x,B);x.clip();x.fillStyle='rgba(150,74,20,.35)';x.beginPath();x.ellipse(17.4,16.6,12,6.4,0,0,TAU);x.fill();x.fillStyle='rgba(255,226,150,.65)';x.beginPath();x.ellipse(11.4,8,4.6,2,-.45,0,TAU);x.fill();x.restore();
  for(const[a,b,g]of[[10,9.6,.4],[14.4,7,-.2],[19,8.4,.5],[15.6,11,.1],[21.4,11.6,-.3],[8.4,12.4,.2]]){x.save();x.translate(a,b);x.rotate(g);x.beginPath();x.ellipse(0,0,1.15,.7,0,0,TAU);x.fillStyle='#fff6d8';x.fill();x.lineWidth=.25;x.strokeStyle='#8a4a14';x.stroke();x.restore()}
  return[x,m]};
-const LAND={kropp,ben,kant,horn,falt:'#641722',val:'uppratt'};
+const LAND={kropp,ben,horn,band:FLAGGA,falt:'#641722',val:'uppratt'};

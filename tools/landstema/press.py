@@ -3,9 +3,10 @@ Kör efter rita.js: python3 press.py nz  ->  ut/nz/*.webp. Kräver numpy, scipy 
 import numpy as np,os,sys
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd
+from scipy.spatial import ConvexHull
 H=os.path.dirname(os.path.abspath(__file__));LAND=sys.argv[1] if len(sys.argv)>1 else 'nz';U=f'{H}/arbete/{LAND}/';B_=f'{H}/ut/{LAND}/';K=3;T=30;P=66;S=2*T+P
 os.makedirs(B_,exist_ok=True)
-VAL=open(U+'val.txt').read().split() if os.path.exists(U+'val.txt') else []   # LAND.val: 'uppratt' = hörnen vrids inte, 'ljus' = kropp är sken, ingen mässing
+VAL=open(U+'val.txt').read().split() if os.path.exists(U+'val.txt') else []   # LAND.val: 'uppratt' = hörnen vrids inte, 'ljus' = kropp är sken, ingen mässing, 'band' = bandet i kanten löper vidare genom hörnen
 las=lambda n:Image.open(U+n+'.png').convert('RGBA')
 def brus(h,w,sig,fro=0):
     r=np.random.default_rng(fro).normal(size=(h,w));q=nd.gaussian_filter(r,sig,mode='wrap');return q/q.std()
@@ -25,16 +26,26 @@ def emalj(a,k,fro=2,ton=1):
     lum=b[...,:3].max(2);g=nd.gaussian_filter(lum,k*.55);gy,gx=np.gradient(g);gl=np.clip((gy*1.0+gx*.4)*k*.9,0,.16);b[...,:3]+=(gl*a[...,3])[...,None]*np.array([1,.96,.86]);return b.clip(0,1)
 def ruta(n,ins,rad,mjuk=0):
     q=4;im=Image.new('L',(n*q,n*q));ImageDraw.Draw(im).rounded_rectangle([ins*q,ins*q,(n-ins)*q-1,(n-ins)*q-1],rad*q,fill=255);return np.asarray(im.resize((n,n),Image.BOX)).astype(np.float32)/255
+def frizon(im,luft):
+    """1 där hörnets motiv står, med lite luft runt om. Räknat på höljet, så att bandet inte tittar fram i en hålighet, som under en croissant eller bredvid ångan från en kopp."""
+    c=np.asarray(im.convert('RGB')).astype(int);yx=np.argwhere(np.abs(c-c[2,2]).sum(2)>30);m=Image.new('L',im.size);ImageDraw.Draw(m).polygon([(int(x),int(y)) for y,x in yx[ConvexHull(yx).vertices]],fill=1)
+    return np.clip(luft-nd.distance_transform_edt(np.asarray(m)<1)+.5,0,1)[...,None].astype(np.float32)
 def ram():
     """Fyra hörn och ett varv av mönstret på varje sida, på samma botten runt om. Inga rutor eller stag."""
     R=2;k=K*R;n=S*k;B=24*k;of=3*k;l=P*k             # rita i dubbel storlek, krymp sist
     a=np.zeros((n,n,4),np.float32);am=np.zeros((n,n,4),np.float32)
     ton=lambda n,s,e:np.clip(np.minimum(np.arange(n) if s else 9e9,np.arange(n)[::-1] if e else 9e9)/(5*k),0,1)  # materialet tonas ut mot skarven
+    stor=lambda n:las(n).resize((T*k,T*k),Image.LANCZOS);hb=stor('horn').getpixel((2,2))
+    if 'band' in VAL:fri=frizon(stor('horn'),1.5*k)
     for nm,mal in(('horn',a),('hornm',am)):
-        c=las(nm).resize((T*k,T*k),Image.LANCZOS)
+        c=stor(nm)
         for x in(0,1):
             for y in(0,1):
-                q=pm(c if 'uppratt' in VAL else c.rotate(90*(x+2*y)))
+                v=0 if 'uppratt' in VAL else x+2*y;q=pm(c.rotate(90*v))
+                if 'band' in VAL:   # bandet är ritat för hörnet uppe till vänster och går bakom motivet
+                    b=pm(stor('band' if nm=='horn' else 'bandm').rotate([0,-90,90,180][x+2*y]));f=np.rot90(fri,v)
+                    if nm=='horn':b=over(np.broadcast_to(np.array(hb,np.float32)/255,b.shape),b)
+                    q=b*(1-f)+q*f
                 if nm=='horn':q=emalj(q,k,ton=np.outer(ton(T*k,y,1-y),ton(T*k,x,1-x)))
                 mal[y*(n-T*k):y*(n-T*k)+T*k,x*(n-T*k):x*(n-T*k)+T*k]=q
     for nm,mal in(('kant',a),('kantm',am)):

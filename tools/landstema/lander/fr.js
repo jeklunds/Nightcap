@@ -1,4 +1,4 @@
-// Frankrike: Eiffeltornet i dagsljus. Ljusare blått fält än de andra blå länderna, blekt blågrå kant med blåklint, prästkrage och vallmo, croissant i hörnen.
+// Frankrike: Eiffeltornet i dagsljus. Ljusare blått fält än de andra blå länderna, blekt blågrå kant med ett band i blått, vitt och rött, croissant i hörnen.
 // Undvik tornets kvällsbelysning (skyddad, dagsbilden är fri), tuppen som i fotbollsförbundets märke och liljan. Fyrverkeriet står bredvid tornet, aldrig på det.
 const JARN=['#241309','#4a2c16','#7a4d28'],BJ='#cf9656',BL='#f6d79c',BM='#8d5a2b',UT='rgba(34,18,8,.9)',KONT='rgba(20,10,4,.12)',LOV=['#255a2a','#559a3a','#b4da66'];
 const CX=178;                                             // tornets mittlinje
@@ -47,18 +47,8 @@ const kropp=()=>{const x=duk(300,236,6);fr=5;
   for(let i=0;i<n;i++){const v=i*TAU/n+.1,l=r*(i%2?.74:1),c=Math.cos(v),s=Math.sin(v),P=kurva([[a+c*r*.17,b+s*r*.17],[a+c*l*.6,b+s*l*.6-.4],[a+c*l*.93,b+s*l*.93+l*.035]]);linje(x,P,1.4,r*.115,f);linje(x,P.slice(3),.6,r*.05,g);prick(x,a+c*l*1.02,b+s*l*1.02+l*.05,r*.066,f);prick(x,a+c*l*1.02,b+s*l*1.02+l*.05,r*.036,g)}
   for(let i=0;i<8;i++){const v=i*TAU/8+.3;prick(x,a+Math.cos(v)*r*.1,b+Math.sin(v)*r*.1,r*.028,g)}}
  return x};
-/* ---------- kanten: blåklint, prästkrage och vallmo ---------- */
-const PER=84,BOTTEN='#b9cbdc';
-const skott=(x,a,b,k)=>{for(const s of[-1,1]){drag(x,a+s*6*k,b+6.4*k,s>0?.5:Math.PI-.5,8*k,4.4*k,0,.7);x.fillStyle='#173d1c';x.fill();drag(x,a+s*6.4*k,b+6.5*k,s>0?.5:Math.PI-.5,6.4*k,2.6*k,0,.7);x.fillStyle='#4f9a3c';x.fill()}};
-const blaklint=(x,a,b,k)=>{const form=(g,q)=>{const P=(u,v)=>[a+(Math.cos(g)*u-Math.sin(g)*v)*k,b+(Math.sin(g)*u+Math.cos(g)*v)*k];mjuk(x,[[...P(1.5,-.8*q),1],[...P(6,-1.9*q)],[...P(9.6+q*.5,-4.1*q),1],[...P(9,-1.9*q),1],[...P(11+q*.6,-1.5*q),1],[...P(9.4,0),1],[...P(11+q*.6,1.5*q),1],[...P(9,1.9*q),1],[...P(9.6+q*.5,4.1*q),1],[...P(6,1.9*q)],[...P(1.5,.8*q),1]])};
- for(let i=0;i<8;i++){form(i*TAU/8,1.22);x.fillStyle='#0f2160';x.fill()}for(let i=0;i<8;i++){form(i*TAU/8,.84);x.fillStyle=i%2?'#2f5fd6':'#4a7bea';x.fill();linje(x,[[a+Math.cos(i*TAU/8)*3*k,b+Math.sin(i*TAU/8)*3*k],[a+Math.cos(i*TAU/8)*8.4*k,b+Math.sin(i*TAU/8)*8.4*k]],.5,1.1,'#a9c6ff')}
- prick(x,a,b,3.5*k,'#0f2160');for(let i=0;i<9;i++){const g=i*TAU/9;prick(x,a+Math.cos(g)*2.1*k,b+Math.sin(g)*2.1*k,.95*k,i%2?'#8a3fb0':'#c07be0')}prick(x,a,b,1.1*k,'#f3d9ff')};
-const krage=(x,a,b,k)=>{const n=13;for(const o of[1,0])for(let i=0;i<n;i++){const g=i*TAU/n,c=Math.cos(g),s=Math.sin(g),P=(u,v)=>[a+(c*u-s*v)*k,b+(s*u+c*v)*k];mjuk(x,[P(2,-.9),P(6,-1.8),P(8.9,-1.6),P(10,0),P(8.9,1.6),P(6,1.8),P(2,.9)]);x.lineJoin='round';if(o){x.lineWidth=3.1*k;x.strokeStyle='#16223f';x.stroke();continue}x.fillStyle='#fffdf6';x.fill();x.lineWidth=.45*k;x.strokeStyle='#7c89a6';x.stroke();linje(x,[P(3.6,.5),P(8.6,.4)],.7*k,.4*k,'#c3cfe2')}
- prick(x,a,b,4.1*k,'#6b3a08');prick(x,a,b,3.4*k,'#f2b226');prick(x,a-.8*k,b-.9*k,1.7*k,'#ffe07a')};
-const vallmo=(x,a,b,k)=>{const blad=(g,l,w)=>{const c=Math.cos(g),s=Math.sin(g),P=(u,v)=>[a+(c*u-s*v)*k,b+(s*u+c*v)*k];return[P(0,0),P(l*.35,-w*.42),P(l*.74,-w*.56),P(l*.95,-w*.3),P(l*.9,0),P(l*.97,w*.3),P(l*.74,w*.56),P(l*.35,w*.42)]};
- for(const g of[0,Math.PI,-Math.PI/2,Math.PI/2]){mjuk(x,blad(g,11.8,14));x.fillStyle='#5a0a0c';x.fill();const Q=blad(g,10.8,12.4);mjuk(x,Q);x.fillStyle='#d92a22';x.fill();x.save();mjuk(x,Q);x.clip();for(let i=0;i<16;i++){const v=g+G()*.42,l=4+R()*4;drag(x,a+Math.cos(v)*l*k,b+Math.sin(v)*l*k,v,4.6*k,1.5*k,0,.8);x.fillStyle=bl('#b01616','#f8664a',R());x.fill()}drag(x,a+Math.cos(g)*1*k,b+Math.sin(g)*1*k,g,5.6*k,5*k,0,1.2);x.fillStyle='#200709';x.fill();x.restore()}
- prick(x,a,b,2.9*k,'#200709');prick(x,a,b,2.2*k,'#7fae4a');for(let i=0;i<5;i++){const g=i*TAU/5;streck(x,[[a,b],[a+Math.cos(g)*1.7*k,b+Math.sin(g)*1.7*k]],.5*k,'#2c4a18')}for(let i=0;i<12;i++){const g=i*TAU/12+.2;prick(x,a+Math.cos(g)*3.7*k,b+Math.sin(g)*3.7*k,.5*k,'#e9cd92')}};
-const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12);fr=6;x.fillStyle=BOTTEN;x.fillRect(0,0,PER,T);blaklint(x,14,15,.98);krage(x,42,15,1);vallmo(x,70,15,.98);return[x,m]};
+/* ---------- kanten: ett band i blått, vitt och rött ---------- */
+const BOTTEN='#b9cbdc',FLAGGA=[['#2750a8',1],['#fffdf4',1],['#cf2b32',1]];
 /* ---------- hörnen: en croissant ---------- */
 const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#43200a';fr=16;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);x.translate(15.3,17.5);x.scale(.9,.9);x.rotate(-.12);
  // mittlinjen är en båge, bredast mitt på. Sju varv deg som buktar ut lite var
@@ -70,4 +60,4 @@ const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#43200a';fr=16;x.fillStyle=
   const t=a+(b-a)*.36;linje(x,kurva([punkt(t,.26),punkt(t,.58),punkt(t+.006,.90)],8),1.4,1.2,'#ffe9b8')}
  for(const t of G7.slice(1,-1)){const s=t<.5?1:-1;linje(x,kurva([punkt(t,1.3),punkt(t+s*.022,.5),punkt(t+s*.022,-.2),punkt(t,-1)]),1.35,1.1,M)}x.restore();
  return[x,m]};
-const LAND={kropp,ben,kant,horn,falt:'#24508c',val:'ljus uppratt'};
+const LAND={kropp,ben,horn,band:FLAGGA,falt:'#24508c',val:'ljus uppratt'};

@@ -1,5 +1,5 @@
-// Tyskland: ölsejdel i stengods med tennlock och skum. Kolsvart fält, guldgul kant med pepparkakshjärtan, kringlor i hörnen.
-// Undvik eklöv i guld på svart (liknar militära utmärkelser), örnen, järnkors, ölmärken och text på hjärtana.
+// Tyskland: ölsejdel i stengods med tennlock och skum. Kolsvart fält, guldgul kant med ett band i svart, rött och guld, kringlor i hörnen.
+// Undvik eklöv i guld på svart (liknar militära utmärkelser), örnen, järnkors och ölmärken.
 const GODS=['#626a75','#b4bbc1','#f2f3ef'],TENN=['#4b5259','#8d959b','#dfe3e4'],SKUM=['#d9c79c','#fbf3dc','#ffffff'],KOB='#24459c',KOL='#5f82cf',UT='rgba(18,16,20,.88)',KONT='rgba(40,46,60,.06)';
 const LX=226,LY=82;                                       // gångjärnet: locket vrids kring den här punkten
 /* ---------- locket: tenn med knopp och tumgrepp ---------- */
@@ -50,16 +50,8 @@ const ben=()=>{const x=duk(300,236,6);fr=37;
  malad(x,DR,()=>[Math.PI/2+G()*.4,7,4.6],(a,b)=>1.08-(a-112)/130-(b-86)/62,SKUM,{kont:'rgba(120,90,40,.05)',ut:'rgba(90,62,24,.85)',over:x=>{linje(x,kurva([[140.4,104],[140,112],[141.4,119]]),2,1.4,'rgba(255,255,255,.95)');linje(x,kurva([[122,103],[122.2,108],[123,113]]),1.8,1.2,'rgba(255,255,255,.95)')}});
  for(const[a,b,r]of[[113.6,87.6,2.6],[120,90,3.2],[127.4,91.4,2.4],[134.4,92.6,3.3],[142,93.6,2.6],[149.6,93.6,3.1],[157.4,94.6,2.7],[165,92.6,3],[124.6,97.4,1.8],[133.6,98.6,1.5],[142,100,1.9],[155.4,99.4,1.4],[117.6,95.4,1.6]]){prick(x,a,b,r+.35,'rgba(140,104,48,.55)');prick(x,a,b,r,'#fffaf0');prick(x,a+r*.22,b+r*.26,r*.62,'#f4e6c4');prick(x,a-r*.3,b-r*.34,r*.32,'#ffffff')}
  return x};
-/* ---------- kanten: tre pepparkakshjärtan per varv ---------- */
-const PER=84,BOTTEN='#dda11f';
-const HJ=[[0,10.6,1],[4.4,7.4],[9.4,1.6],[10.9,-4],[8.4,-8.4],[3.8,-8.4],[0,-4.8,1],[-3.8,-8.4],[-8.4,-8.4],[-10.9,-4],[-9.4,1.6],[-4.4,7.4]];
-const hjarta=(x,a,b,k)=>{const H=q=>HJ.map(([u,v,c])=>[a+u*k*q,b+v*k*q+(1-q)*-.4,c]);
- mjuk(x,H(1.06));x.fillStyle='#2b1006';x.fill();mjuk(x,H(.98));x.fillStyle='#74380f';x.fill();x.save();mjuk(x,H(.98));x.clip();for(let i=0;i<46;i++){drag(x,a+G()*7,b+G()*6,G()*.6,4,1.8,0,.8);x.fillStyle=bl('#5e2a0a','#9a5420',R());x.fill()}x.restore();
- // glasyren: en rad små spritsade klickar längs kanten
- const Q=kurva([...H(.76),H(.76)[0]].map(p=>p.slice(0,2)),6);let s=0;for(let i=1;i<Q.length;i++){const d=Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]);s+=d;if(s>=2.2){s=0;if(Math.abs(Q[i][0]-a)>4.6||Q[i][1]>b)prick(x,...Q[i],1.12,'#fffaf0')}}
- for(let i=0;i<5;i++){const g=i*TAU/5-Math.PI/2;prick(x,a+Math.cos(g)*1.9*k,b+1.6+Math.sin(g)*1.9*k,1.3*k,'#fffaf0')}prick(x,a,b+1.6,1.15*k,'#f2b92f')};
-const rosett=(x,a,b,k)=>{for(const s of[-1,1]){mjuk(x,[[a,b,1],[a+s*2.2*k,b-2.7*k],[a+s*5.4*k,b-3*k],[a+s*5.9*k,b],[a+s*5.2*k,b+2.3*k],[a+s*2.2*k,b+1.6*k]]);x.fillStyle='#d0242c';x.fill();x.lineWidth=.55;x.strokeStyle='#4a0a0c';x.stroke();linje(x,[[a+s*1.4*k,b-.4*k],[a+s*3.2*k,b-.9*k],[a+s*4.8*k,b-1*k]],.8,.5,'#ff8f86')}prick(x,a,b,1.75*k,'#4a0a0c');prick(x,a,b,1.3*k,'#e2404a')};
-const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12);fr=9;x.fillStyle=BOTTEN;x.fillRect(0,0,PER,T);for(const c of[14,42,70]){hjarta(x,c,15.4,1);rosett(x,c,8.4,.92)}for(const c of[28,56])prick(x,c,15,1.5,'#7a1016');return[x,m]};
+/* ---------- kanten: ett band i svart, rött och guld ---------- */
+const BOTTEN='#cf8f12',FLAGGA=[['#17120f',1],['#c11f27',1],['#ffd548',1]];
 /* ---------- hörnen: kringla med salt ---------- */
 const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12);fr=4;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);x.translate(15,15);x.scale(.9,.9);x.translate(-15,-15.4);
  const V=kurva([[9.4,22.6],[12.4,17.8],[15.6,13.6],[19.2,8.6],[22.8,6.8],[25.4,9.8],[25,15],[21.6,20.6],[15,23.8],[8.4,20.6],[5,15],[4.6,9.8],[7.2,6.8],[10.8,8.6],[14.4,13.6],[17.6,17.8],[20.6,22.6]],8),n=V.length;
@@ -67,4 +59,4 @@ const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12);fr=4;x.fillStyle=BOTTEN;x.fill
  drar();drar(V.slice(0,Math.round(n*.17)));drar(V.slice(Math.round(n*.80)));
  for(const[a,b,g]of[[8,19.4,.3],[12.6,23.2,.9],[17.2,23.2,.1],[22.4,19.2,.6],[25,13,.2],[5.2,12.6,.8],[8,7.2,.4],[22,7.2,1],[15,14.6,.7]]){x.save();x.translate(a,b);x.rotate(g);x.fillStyle='rgba(50,18,4,.75)';x.fillRect(-.8,-.65,2,1.8);x.fillStyle='#fffdf6';x.fillRect(-.95,-.9,1.8,1.6);x.restore()}
  return[x,m]};
-const LAND={kropp,ben,kant,horn,falt:'#15110f',val:'uppratt'};
+const LAND={kropp,ben,horn,band:FLAGGA,falt:'#15110f',val:'uppratt'};
