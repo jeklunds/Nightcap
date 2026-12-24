@@ -27,7 +27,11 @@ async function telefon(url, { setup = TVA, store = {}, lang = 'sv', sw = 'block'
     p.on('pageerror', e => fel.push(String(e))); p.on('console', m => { if (m.type() === 'error') fel.push('konsolen: ' + m.text()); });
     // Tryck på en knapp. Två tryck på samma ställe inom en halv sekund räknas som dubbeltryck, så varannan gång trycker vi en bit åt sidan.
     p.knapp = (act, arg) => p.locator(`[data-act="${act}"]${arg === undefined ? '' : `[data-arg="${arg}"]`}`).first();
-    p.tryck = async (act, arg) => { const l = p.knapp(act, arg), b = await l.boundingBox({ timeout: 5000 }); p.sida = !p.sida; if (b.width < 80) await paus(500); await l.click({ timeout: 5000, position: { x: b.width * (b.width < 80 ? .5 : p.sida ? .25 : .75), y: b.height / 2 } }); await p.waitForTimeout(50); };
+    p.tryck = async (act, arg) => {
+      const l = p.knapp(act, arg), b = await l.boundingBox({ timeout: 5000 }), x = b.width * (b.width < 80 ? .5 : (p.sida = !p.sida) ? .25 : .75), y = b.height / 2, f = p.forra;
+      if (f && Math.hypot(b.x + x - f.x, b.y + y - f.y) < 60) await paus(Math.max(0, f.t + 600 - Date.now()));   // annan knapp på samma ställe: vänta ut dubbeltrycket
+      await l.click({ timeout: 5000, position: { x, y } }); p.forra = { x: b.x + x, y: b.y + y, t: Date.now() }; await p.waitForTimeout(50);
+    };
     p.starta = async mode => { await p.tryck('setup', mode); await p.tryck('start'); await p.waitForSelector('.hud', { timeout: 8000 }); };
     p.spel = () => p.evaluate(() => JSON.parse(localStorage.getItem('qor.game') || 'null'));
     p.skarm = () => p.evaluate(() => {

@@ -1,4 +1,4 @@
-// Sverige: dalahäst med kurbits, blått fält, gul kant, kanelbullar i hörnen.
+// Sverige: dalahäst med kurbits, blått fält, blågul banderoll, kanelbullar i hörnen.
 // Undvik tre kronor (riksvapnet) och samiska mönster.
 /* ---------- hästen ---------- */
 const HAST=[[94,13],[99,11],[106,22],[114,34,1],[126,39],[136,51],[142,68],[151,83],[172,86],[202,86],[229,90],[244,101],[251,122],[250,150],[246,180],[243,205],[239,211],[211,211],[207,205],[206,182],[203,160,1],[175,164],[146,164],[121,161,1],[119,182],[118,205],[114,211],[88,211],[84,205],[83,180],[80,156],[79,136],[83,118],[85,105],[72,109],[55,107,1],[46,98],[39,81],[47,70,1],[72,56],[92,44,1],[92,28]];
@@ -40,17 +40,7 @@ const ben=()=>{const x=duk(300,236,6);x.translate(0,NED);fr=31;
  mjuk(x,P);x.fillStyle='#3f6e3a';x.fill();x.save();mjuk(x,P);x.clip();
  for(let i=0;i<70;i++){const a=60+i*2.9+G(),h=8+R()*9;drag(x,a,220,-Math.PI/2+G()*.35,h,3.4,G()*.1,.8);x.fillStyle=bl('#2f5b33','#9db350',R());x.fill()}x.restore();
  for(const[a,h,r]of[[64,28,10],[160,33,10.5],[177,22,8.5],[254,31,10]])ros(x,a,216-h,r,[VIT,'#f1e8d0','#efbd3c'],11);return x};
-/* ---------- kanten: kurbits på gult ---------- */
-const PER=84,BOTTEN='#dca02a',KBLA=['#17466f','#4c86b0'];
-// ett helt motiv per varv, luft i båda ändar: inget får sticka ut över varvets kant
-const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12),c=PER/2;x.fillStyle=BOTTEN;x.fillRect(0,0,PER,T);
- for(const s of[-1,1]){
-  for(const[d,l,w,bo]of[[-.98,15,6.6,.42],[-.36,23,7.4,.34],[.36,23,7.4,-.34],[.98,15,6.6,-.42]])kblad(x,c+s*5,15+Math.sin(d)*3,s>0?d:Math.PI-d,l,w,s*bo,KBLA);
-  linje(x,[[c+s*9,15],[c+s*20,15],[c+s*31,15]],1.3,1,KBLA[0]);
-  for(const u of[-1,0,1]){drag(x,c+s*30,15,s>0?u*.8:Math.PI-u*.8,u?7:9,3.6,s*-u*.2,.4);x.fillStyle=u?'#b03222':'#f7efdc';x.fill()}
-  for(const[a,b,r]of[[29,7.6,1],[33.5,8.6,.8],[29,22.4,1],[33.5,21.4,.8]])prick(x,c+s*a,b,r,'#fff6df')}
- ros(x,c,15,9.6,['#b03222','#f7efdc',KBLA[0]]);m.strokeStyle='#fff';m.lineWidth=.8;m.beginPath();m.arc(c,15,10,0,TAU);m.stroke();
- return[x,m]};
+const BOTTEN='#dca02a';
 /* ---------- hörnen: kanelbulle ovanifrån ---------- */
 const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=9;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);for(const y of[x,m]){y.translate(c,c);y.scale(.8,.8);y.translate(-c+.4,-c+.4)}
 // mörk kant, få och breda varv och stora korn pärlsocker: tunna spiraler syns inte i 30 pixlar
@@ -61,4 +51,4 @@ const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=9;x.fillStyle=BOTTEN;
  for(let i=0;i<15;i++){const t=i*2.4+G()*.3,r=Math.sqrt((i+.5)/15)*10.6;x.save();x.translate(c+Math.cos(t)*r,c+Math.sin(t)*r);x.rotate(R()*3);x.fillStyle='rgba(60,26,8,.7)';x.fillRect(-.9,-.6,2.3,2.1);x.fillStyle='#fffdf6';x.fillRect(-1.05,-1,2.1,1.9);x.restore()}
  return[x,m]};
 // kropp = det som rör sig, ben = det som står still, kant = ett varv av mönstret, horn = hörnrutan, falt = fältets färg.
-const LAND={kropp,ben,kant,horn,falt:'#0c3557',skylt:'#0c3557'};
+const LAND={kropp,ben,horn,band:[['#1f5f9f',1],['#ffca2e',1],['#1f5f9f',1]],falt:'#0c3557',skylt:'#0c3557'};
