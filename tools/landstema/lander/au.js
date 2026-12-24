@@ -1,4 +1,4 @@
-// Australien: känguru på torr gyllene jord. Landslagens och wattlens grönt och guld: grönt fält, guldkant med eukalyptusblad och wattle, en wattleblomma i varje hörn.
+// Australien: känguru på torr gyllene jord. Landslagens och wattlens grönt och guld: grönt fält, guldgul och grön banderoll, en wattleblomma i varje hörn.
 // Undvik prickmålning, koncentriska ringar med prickar, bumerang och Uluru: det hör till ursprungsfolken. Inga stjärnor från flaggan.
 const PALS=['#6d2c14','#b9602f','#e29b5c'],LJUS=['#c79a6c','#ecd2a6','#fbeed2'],GRA=['#7b4a33','#a9795a','#d2ab84'],KONT='rgba(60,24,10,.16)',MORK='#2b140c';
 /* ---------- kängurun, åt vänster. Svansen ligger på marken och håller balansen ---------- */
@@ -45,26 +45,14 @@ const ben=()=>{const x=duk(300,236,6);fr=17;const M=[[4,227],[20,221],[60,219],[
  const tuva=(a,b,h,n)=>{for(let i=0;i<n;i++){const g=-Math.PI/2+(i-(n-1)/2)*.30+G()*.05,l=h*(1-.3*Math.abs(i-(n-1)/2)/(n/2))*(.9+R()*.2);drag(x,a+(i-(n-1)/2)*4.2,b,g,l,8.5,G()*.12,.9);x.fillStyle=bl('#5f9a4e','#c9d06a',R());x.fill();x.lineWidth=.6;x.strokeStyle='rgba(80,44,12,.55)';x.stroke()}};
  tuva(172,223,40,5);tuva(262,224,34,4);
  mjuk(x,M);x.fillStyle='#c4892f';x.fill();x.save();mjuk(x,M);x.clip();maladyta(x,{guide:()=>[G()*.04,22,4.2],inne:former(M),box:[2,215,296,21],ton:(a,b)=>1.05-(b-217)/17,farger:['#8a5414','#d09a35','#f2cf74'],kont:KONT});x.restore();return x};
-/* ---------- kanten: wattle i mitten, två eukalyptusblad åt varje håll ---------- */
-const PER=84,BOTTEN='#e3a81c';
-// skäreformat blad med mittnerv
-const gumblad=(x,m,a,b,g,l,w,bo,[f,h])=>{drag(x,a,b,g,l,w,bo,.35);x.fillStyle=f;x.fill();x.lineWidth=.3;x.strokeStyle='rgba(20,34,26,.7)';x.stroke();const P=u=>[a+Math.cos(g)*u-Math.sin(g)*bo*u*u/l,b+Math.sin(g)*u+Math.cos(g)*bo*u*u/l];
- x.save();drag(x,a,b,g,l,w,bo,.35);x.clip();drag(x,a,b,g-.10*Math.sign(bo||1),l*.94,w*.52,bo,.4);x.fillStyle=h;x.fill();x.restore();linje(x,[0,.2,.4,.6,.8,.96].map(t=>P(l*t)),.7,.4,'#eef0d2')};
+const BOTTEN='#e3a81c';
 // wattle: en luftig boll av ståndare med ojämn kant. En slät boll med kontur läses som en pärla.
 const boll=(x,a,b,r)=>{const g=x.createRadialGradient(a-r*.25,b-r*.3,0,a,b,r*.86);g.addColorStop(0,'#f7b90f');g.addColorStop(1,'#c56a06');x.fillStyle=g;x.beginPath();x.arc(a,b,r*.84,0,TAU);x.fill();
  for(const[n,r0,r1,w,f]of[[46,.55,1.08,.085,'#d98408'],[40,.38,.98,.085,'#f6b415'],[30,.18,.74,.09,'#ffd43c']])for(let i=0;i<n;i++){const t=(i+G()*.5)*TAU/n,k=r*(r1-R()*.16),c=Math.cos(t),s=Math.sin(t);linje(x,[[a+c*r*r0*.5,b+s*r*r0*.5],[a+c*k*.7,b+s*k*.7],[a+c*k,b+s*k]],r*w*1.5,r*w*1.2,f);prick(x,a+c*k,b+s*k,r*w*.95,f==='#ffd43c'?'#fff0a0':'#ffdc55')}
  for(let i=0;i<9;i++){const t=R()*TAU,k=Math.sqrt(R())*r*.42;prick(x,a-r*.12+Math.cos(t)*k,b-r*.14+Math.sin(t)*k,r*.085,'#fff3b0')}};
-// mörkgrön bladkrans bakom blommorna, så att gult syns mot gult
+// mörkgrön bladkrans bakom blomman, så att gult syns mot gult
 const krans=(x,a,b,r,n,l,w,v=0)=>{for(let i=0;i<n;i++){const g=v+i*TAU/n;drag(x,a+Math.cos(g)*r,b+Math.sin(g)*r,g,l,w,0,.8);x.fillStyle=i%2?'#0a4a2e':'#0d5a37';x.fill();linje(x,[.2,.6,.95].map(t=>[a+Math.cos(g)*(r+l*t),b+Math.sin(g)*(r+l*t)]),.6,.35,'#7fbf7a')}};
-const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12),c=PER/2;fr=13;x.fillStyle=BOTTEN;x.fillRect(0,0,PER,T);
- const S1=['#0d5a37','#3d9160'],S2=['#0a4a2e','#2f7d50'];
- for(const s of[-1,1]){const v=g=>s>0?g:Math.PI-g;
-  linje(x,kurva([[c+s*5,15],[c+s*16,15.6],[c+s*28,14.6]]),1.5,.9,'#0a4a2e');
-  gumblad(x,m,c+s*8,14.6,v(-.50),24,6.2,s*.30,S1);gumblad(x,m,c+s*8,15.8,v(.50),24,6.2,s*-.30,S2);gumblad(x,m,c+s*20,15,v(.02),19.5,5.6,s*.05,S1)}
- krans(x,c,15,3,8,9.5,8,TAU/16);for(const s of[-1,1])prick(x,c+s*13,15,5.4,'#0a4a2e');prick(x,c,15,8.6,'#0a4a2e');
- for(const[a,r]of[[-13,4.3],[13,4.3],[0,7.2]])boll(x,c+a,15,r);
- return[x,m]};
 /* ---------- hörnen: en stor wattleblomma i en krans av mörkgröna blad ---------- */
 const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=8;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);
  krans(x,c,c,4,8,8,8,TAU/16);prick(x,c,c,7.4,'#0a4a2e');boll(x,c,c,7);return[x,m]};
-const LAND={kropp,ben,kant,horn,falt:'#0b4a31'};
+const LAND={kropp,ben,horn,band:[['#0f6b3d',1],['#ffc225',1],['#0f6b3d',1]],falt:'#0b4a31'};

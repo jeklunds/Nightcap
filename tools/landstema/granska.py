@@ -34,10 +34,10 @@ def granska(land):
     U=f'{H}/arbete/{land}/';fel=0
     def rad(ok,vad,varde,rad_=''):
         nonlocal fel;fel+=not ok;print(f'  {"OK " if ok else "FEL"} {vad}: {varde}'+('' if ok else f'. {rad_}'))
-    print(land);band='band' in open(U+'val.txt').read();kant,kx,ky,kb=monster(land,'kant',3 if band else 1);kx=ky if band else kx;horn,hx,hy,hb=monster(land,'horn')
-    rad(kant>=KONTUR,'bandet mot botten' if band else 'kantens mönster mot botten',f'{kant:.0f} (minst {KONTUR})','Ljusare eller mörkare kontur, eller en annan färg på det svagaste motivet')
+    print(land);kant,_,ky,kb=monster(land,'kant',3);horn,hx,hy,hb=monster(land,'horn')
+    rad(kant>=KONTUR,'bandet mot botten',f'{kant:.0f} (minst {KONTUR})','Ljusare eller mörkare kontur, eller en annan färg på det svagaste motivet')
     rad(horn>=KONTUR,'hörnet mot botten',f'{horn:.0f} (minst {KONTUR})','Mörk kontur eller en krans i motfärg runt motivet')
-    rad(min(kx,ky)>=LUFTK and min(hx,hy)>=LUFTH,'luft runt motiven',f'kant {min(kx,ky):.1f}, hörn {min(hx,hy):.1f} (minst {LUFTK} och {LUFTH})','Krymp motivet')
+    rad(ky>=LUFTK and min(hx,hy)>=LUFTH,'luft runt motiven',f'kant {ky:.1f}, hörn {min(hx,hy):.1f} (minst {LUFTK} och {LUFTH})','Krymp motivet')
     rad((kb==hb).all(),'samma botten i kant och hörn','ja' if (kb==hb).all() else 'nej','Använd samma färg')
     sk=skarv(land);rad(sk<=SKARV,'kanten hänger ihop runt om, största hopp i en skarv',f'{sk:.0f} (högst {SKARV})','Mönstret måste sluta som det börjar, och mötas i hörnet')
     alfa=lambda n:np.asarray(Image.open(U+n+'.png').convert('RGBA'))[...,3]>120

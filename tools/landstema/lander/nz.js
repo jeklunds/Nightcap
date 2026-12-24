@@ -1,5 +1,5 @@
-// Nya Zeeland: kiwi, vit ormbunke på svart, pohutukawa i hörnen.
-// Ormbunken är en krans av blad. Rita aldrig ett ensamt stående blad, det liknar skyddade idrottsmärken.
+// Nya Zeeland: kiwi, svart och vit banderoll med vita ormbunkar, pohutukawa i hörnen.
+// Ormbunkarna sitter i rad på banderollen. Rita aldrig ett ensamt stående blad, det liknar skyddade idrottsmärken.
 /* ---------- kiwin ---------- */
 const S=1.6,OX=156,OY=112,k=p=>p.map(q=>[OX+q[0]*S,OY+q[1]*S,q[2]]),K1=(a,b)=>[OX+a*S,OY+b*S];
 const KROPP=[[72,8],[72,-16],[62,-38],[44,-54],[22,-61],[0,-58],[-18,-48],[-31,-37],[-45,-36],[-57,-31],[-65,-21],[-67,-10],[-61,-1],[-51,4],[-40,12],[-27,25],[-8,34],[16,38],[40,39],[58,33],[69,22]];
@@ -37,27 +37,16 @@ const kropp=()=>{
   // kort fjäderkrage över näbbfästet
   fr=21;for(let i=0;i<13;i++){const[a,b]=K1(-55.5+G()*.8-2.4*Math.sin(i/12*Math.PI),-23+i*1.65);drag(x,a+3,b,(158+i*3+G()*7)*Math.PI/180,10+R()*4,4.6,0);x.fillStyle=bl('#8f5e36','#d9a566',R());x.fill();x.lineWidth=.7;x.strokeStyle='rgba(38,19,10,.7)';x.stroke()}
   oga(x);harstran(x,'#e6c48c');return x};
-/* ---------- ormbunksblad ---------- */
-const blad=(x,x0,y0,L,H,typ)=>{const n=15,sp=t=>[x0+L*t,y0-H*(.40-.98*t+.38*t*t)],an=t=>{const a=sp(t),b=sp(t+.01);return Math.atan2(b[1]-a[1],b[0]-a[0])};
- for(let i=n;i>=0;i--){const t=.03+.93*i/n,l=H*.60*Math.sin(Math.PI*Math.min(1,.22+.76*t))**.8*(1-.15*t)+.8;for(const u of i==n?[0]:[-1,1]){const[a,b]=sp(t),g=an(t)+u*(1.12-.42*t),w=L/n*1.02*(1-.35*t);
-  if(typ==='vit'){drag(x,a,b,g,l,w,-u*.10,.5);x.fillStyle=u<0?'#f6f1e2':'#d3d2c6';x.fill();x.lineWidth=.22;x.strokeStyle='#4b4d49';x.stroke();drag(x,a,b,g,l*.8,w*.28,-u*.10,.5);x.fillStyle=u<0?'#c9cbc0':'#9fa59e';x.fill()}
-  if(typ==='mork'){drag(x,a,b,g,l,w,-u*.10,.5);x.fillStyle=u<0?'#3d4644':'#242b2a';x.fill();x.lineWidth=.22;x.strokeStyle='#090b0b';x.stroke();drag(x,a,b,g,l*.8,w*.22,-u*.10,.5);x.fillStyle='#66716c';x.globalAlpha=.7;x.fill();x.globalAlpha=1}}}
- return[0,.12,.25,.38,.5,.62,.75,.88,1].map(sp)};
-const PER=84;                                           // ett varv i kanten: ett vitt och ett svart blad
-// ormbunksblad: brett vid foten och smalt mot spetsen, med tydliga mellanrum mellan flikarna. Utan mellanrummen läses det som en fjäder.
-const ormbunke=(x,m,a,b,l,w,bo,[f,h,mork,kl=.22])=>{const P=t=>[a+l*t,b+bo*Math.sin(Math.PI*t)],n=8;
- for(const u of[-1,1])for(let i=n-1;i>=0;i--){const t=.07+i*.112+(u>0?.03:0),[p,q]=P(t),k=w*(i?1-t*.86:.80),g=u*(1.18-t*.42);
-  drag(x,p,q,g,k,4,u*-.10,.75);x.fillStyle=f;x.fill();x.lineWidth=kl;x.strokeStyle=mork;x.stroke();linje(x,[0,.4,.8].map(s=>[p+Math.cos(g)*k*s,q+Math.sin(g)*k*s]),.6,.35,h)}
- drag(x,...P(.90),-bo*.03,l*.10,3,0,.8);x.fillStyle=f;x.fill();x.lineWidth=kl;x.strokeStyle=mork;x.stroke();
- const S=[0,.2,.4,.6,.8,.97].map(P);linje(x,kurva(S),1.5,.8,h);m.strokeStyle='#fff';m.lineWidth=.62;m.beginPath();S.forEach((p,i)=>m[i?'lineTo':'moveTo'](...p));m.stroke()};
-const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12);x.fillStyle='#0b0d0e';x.fillRect(0,0,PER,T);
- // det svarta bladet har ljus kontur, annars försvinner det mot botten
- // båda bladen är hela inom varvet, så att inget klipps av i hörnen
- ormbunke(x,m,2.5,15.4,40,14.4,-.9,['#eef1ea','#9fb0a6','#2a3330']);ormbunke(x,m,44,14.6,37.5,13.6,.9,['#121516','#121516','#eef1ea',.74]);
- return[x,m]};
+/* ---------- banderollen: svart med vita kanter och vita ormbunkar ---------- */
+const BOTTEN='#0b0d0e',BAND=[['#f4f1e6',1.3],['#101314',8],['#f4f1e6',1.3]];
+// ormbunksblad längs vägen P(t), t 0-1: brett vid foten och smalt mot spetsen, nio flikar per sida med tydliga mellanrum. Utan mellanrummen läses det som en fjäder.
+const ormbunke=(x,P,l,w)=>{const n=9,FY='#eef1ea',MO='#2a3330',v=t=>{const a=P(Math.max(0,t-.01)),b=P(Math.min(1,t+.01));return Math.atan2(b[1]-a[1],b[0]-a[0])},flik=()=>{x.fillStyle=FY;x.fill();x.lineWidth=.22;x.strokeStyle=MO;x.stroke()};
+ for(const u of[-1,1])for(let i=n-1;i>=0;i--){const t=.07+i*.784/(n-1)+(u>0?.03:0);drag(x,...P(t),v(t)+u*(1.18-t*.42),w*(i?1-t*.86:.80),3.2,u*-.10,.75);flik()}
+ drag(x,...P(.90),v(.95),l*.10,2.9,0,.8);flik();linje(x,kurva([0,.2,.4,.6,.8,.97].map(P)),1.5,.8,'#9fb0a6')};
+// två hela blad per varv, så att inget klipps av i hörnen
+const monster=(x,F)=>{for(const[a,b]of[[1.5,41],[43.5,83]])ormbunke(x,t=>F(a+(b-a)*t).p,b-a,7.8)};
 // hörnen: pohutukawa, det röda julträdets blomma, som en krans av ståndare
-const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=3;x.fillStyle='#0b0d0e';x.fillRect(0,0,T,T);x.translate(c,c);x.scale(.84,.84);x.translate(-c+.3,-c+.3);
+const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=3;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);x.translate(c,c);x.scale(.84,.84);x.translate(-c+.3,-c+.3);
  for(const[n,r0,r1,f]of[[30,10.5,13,'#7d1019'],[30,8,11.6,'#c4202c'],[18,5,8.4,'#ef5a4e']])for(let i=0;i<n;i++){const t=(i+G()*.22)*TAU/n+(r1===8.4?.1:0),r=r0+R()*(r1-r0),b=t+G()*.10,p=[c+r*Math.cos(b),c+r*Math.sin(b)];linje(x,[[c+1.4*Math.cos(t),c+1.4*Math.sin(t)],[c+r*.5*Math.cos((t+b)/2),c+r*.5*Math.sin((t+b)/2)],p],.85,.7,f);x.fillStyle='#f3c659';x.beginPath();x.arc(p[0],p[1],0.62,0,TAU);x.fill()}
  x.fillStyle='#5d7a35';x.beginPath();x.arc(c,c,2,0,TAU);x.fill();x.fillStyle='#b9cf6e';x.beginPath();x.arc(c-.3,c-.4,1,0,TAU);x.fill();return[x,m]};
-// kropp = det som rör sig, ben = det som står still, kant = ett varv av mönstret, horn = hörnrutan.
-const LAND={kropp,ben:()=>{const x=duk(300,236,6);ben(x);return x},kant,horn};
+const LAND={kropp,ben:()=>{const x=duk(300,236,6);ben(x);return x},horn,band:BAND,monster};

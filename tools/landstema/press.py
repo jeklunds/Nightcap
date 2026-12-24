@@ -6,7 +6,7 @@ from scipy import ndimage as nd
 from scipy.spatial import ConvexHull
 H=os.path.dirname(os.path.abspath(__file__));LAND=sys.argv[1] if len(sys.argv)>1 else 'nz';U=f'{H}/arbete/{LAND}/';B_=f'{H}/ut/{LAND}/';K=3;T=30;P=66;S=2*T+P
 os.makedirs(B_,exist_ok=True)
-VAL=open(U+'val.txt').read().split() if os.path.exists(U+'val.txt') else []   # LAND.val: 'uppratt' = hörnen vrids inte, 'ljus' = kropp är sken, ingen mässing, 'band' = bandet i kanten löper vidare genom hörnen
+VAL=open(U+'val.txt').read().split() if os.path.exists(U+'val.txt') else []   # LAND.val: 'uppratt' = hörnen vrids inte, 'ljus' = kropp är sken, ingen mässing
 las=lambda n:Image.open(U+n+'.png').convert('RGBA')
 def brus(h,w,sig,fro=0):
     r=np.random.default_rng(fro).normal(size=(h,w));q=nd.gaussian_filter(r,sig,mode='wrap');return q/q.std()
@@ -36,16 +36,16 @@ def ram():
     a=np.zeros((n,n,4),np.float32);am=np.zeros((n,n,4),np.float32)
     ton=lambda n,s,e:np.clip(np.minimum(np.arange(n) if s else 9e9,np.arange(n)[::-1] if e else 9e9)/(5*k),0,1)  # materialet tonas ut mot skarven
     stor=lambda n:las(n).resize((T*k,T*k),Image.LANCZOS);hb=stor('horn').getpixel((2,2))
-    if 'band' in VAL:fri=frizon(stor('horn'),1.5*k)
+    fri=frizon(stor('horn'),1.5*k)
     for nm,mal in(('horn',a),('hornm',am)):
         c=stor(nm)
         for x in(0,1):
             for y in(0,1):
                 v=0 if 'uppratt' in VAL else x+2*y;q=pm(c.rotate(90*v))
-                if 'band' in VAL:   # bandet är ritat för hörnet uppe till vänster och går bakom motivet
-                    b=pm(stor('band' if nm=='horn' else 'bandm').rotate([0,-90,90,180][x+2*y]));f=np.rot90(fri,v)
-                    if nm=='horn':b=over(np.broadcast_to(np.array(hb,np.float32)/255,b.shape),b)
-                    q=b*(1-f)+q*f
+                # bandet är ritat för hörnet uppe till vänster och går bakom motivet
+                b=pm(stor('band' if nm=='horn' else 'bandm').rotate([0,-90,90,180][x+2*y]));f=np.rot90(fri,v)
+                if nm=='horn':b=over(np.broadcast_to(np.array(hb,np.float32)/255,b.shape),b)
+                q=b*(1-f)+q*f
                 if nm=='horn':q=emalj(q,k,ton=np.outer(ton(T*k,y,1-y),ton(T*k,x,1-x)))
                 mal[y*(n-T*k):y*(n-T*k)+T*k,x*(n-T*k):x*(n-T*k)+T*k]=q
     for nm,mal in(('kant',a),('kantm',am)):

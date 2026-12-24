@@ -35,7 +35,7 @@ const rand=(x,P,w=1.4,f='rgba(30,14,8,.8)')=>{mjuk(x,P);x.lineWidth=w;x.strokeSt
 const lada=(P,m=5)=>{const a=P.map(p=>p[0]),b=P.map(p=>p[1]),u=Math.min(...a)-m,v=Math.min(...b)-m;return[u,v,Math.max(...a)+m-u,Math.max(...b)+m-v]};
 const malad=(x,P,guide,ton,farger,{kont='rgba(30,14,8,.13)',tat=[.34,.42],w=1.4,ut='rgba(30,14,8,.8)',over}={})=>{const L=lada(P);x.save();mjuk(x,P);x.clip();x.fillStyle=farger[1];x.fillRect(...L);maladyta(x,{guide,inne:inuti(P),box:L,ton,farger,kont,tat});if(over)over(x);x.restore();if(w)rand(x,P,w,ut)};
 const fyra=(a,b,c,d)=>[[a,b,1],[c,b,1],[c,d,1],[a,d,1]];                   // rektangel med skarpa hörn
-/* ---------- kanten: ett band i flaggans färger som slingrar sig runt hela ramen ---------- */
+/* ---------- kanten: ett band i landets färger som slingrar sig runt hela ramen ---------- */
 // farger = [[färg, bredd], ...] från ytterkanten och inåt. Bara förhållandet mellan bredderna räknas.
 // Ett varv är en våg. Där varven möts ligger bandet ytterst och vågrätt, så det löper vidare i nästa varv, bakom hörnets motiv och bakom namnskylten.
 const VAG={varv:84,hojd:4.9,halv:6.5};                      // vågens längd och höjd, och bandets halva bredd
@@ -44,16 +44,17 @@ const bandvag=u=>{const v=TAU*u/VAG.varv,d=VAG.hojd*TAU/VAG.varv*Math.sin(v),l=M
  return{p:[u,15-VAG.hojd*Math.cos(v)],n:[-d/l*h,h/l],t:[1/l,d/l],s:.60-.34*ned+.22*upp}};
 // Samma band genom hörnet, en kvarts cirkel. Hörnets 30 mått är 30 pixlar men kantens är 24, därav 0,8.
 const bandbage=u=>{const h=VAG.halv*.8,r=27-.8*(15-VAG.hojd),g=Math.PI*(1+u/VAG.varv/2),c=Math.cos(g),s=Math.sin(g);return{p:[30+c*r,30+s*r],n:[-c*h,-s*h],t:[-s,c],s:.60}};
-const bandet=(x,m,farger,F,k)=>{                          // k = skalan: 1 i kanten, 0,8 i hörnet
+const bandet=(x,m,farger,F,k,monster)=>{                          // k = skalan: 1 i kanten, 0,8 i hörnet
  const U=[...Array(185)].map((_,i)=>F(-4+i/2)),P=(q,s)=>[q.p[0]+q.n[0]*s,q.p[1]+q.n[1]*s],langs=(x,s)=>{x.beginPath();U.forEach((q,i)=>x[i?'lineTo':'moveTo'](...P(q,s)))},form=()=>{langs(x,-1);[...U].reverse().forEach(q=>x.lineTo(...P(q,1)));x.closePath()};
  x.save();x.translate(.5*k,1.1*k);form();x.fillStyle='rgba(20,8,4,.28)';x.fill();x.restore();   // skuggan mot botten
  for(const s of[-1.09,1.09]){langs(x,s);x.lineWidth=1.5*k;x.strokeStyle='rgba(24,9,5,.85)';x.stroke()}   // mörk kontur, så att en rand i bottens färg ändå syns
  const W=farger.reduce((a,f)=>a+f[1],0);let c=0;
  for(const[f,w]of farger){const s0=-1+2*c/W,s1=Math.min(1,s0+2*w/W+.02);c+=w;
   for(let i=0;i<U.length-2;i++){const A=U[i],B=U[i+2];x.beginPath();x.moveTo(...P(A,s0));for(const q of[P(B,s0),P(B,s1),P(A,s1)])x.lineTo(...q);x.closePath();x.fillStyle=A.s<.6?bl(f,'#14080a',(.6-A.s)*1.1):bl(f,'#ffffff',(A.s-.6)*.9);x.fill()}}
+ if(monster){x.save();form();x.clip();monster(x,F);x.restore()}   // landets eget mönster ovanpå ränderna, bara i kanten
  // penseldrag längs bandet. Samma drag i varje varv, annars syns skarven.
  x.save();form();x.clip();fr=17;const D=[...Array(90)].map(()=>[R()*VAG.varv,R()*2-1,8+R()*10,.9+R()*1.1,R()]);
  for(const n of[-1,0,1])for(const[u,s,l,w,z]of D){const v=u+n*VAG.varv;if(v<-20||v>VAG.varv+20)continue;const q=F(v);drag(x,...P(q,s*.94),Math.atan2(q.t[1],q.t[0]),l*k,w*k,0,.7);x.fillStyle=z<.5?`rgba(20,6,4,${.05+z*.16})`:`rgba(255,248,230,${.04+(z-.5)*.26})`;x.fill()}
  x.restore();for(const s of[-1,1]){langs(m,s);m.lineWidth=1.25*k;m.strokeStyle='#fff';m.stroke()}};   // mässingstråden
-const bandkant=(botten,farger)=>{const x=duk(VAG.varv,T,12),m=duk(VAG.varv,T,12);x.fillStyle=botten;x.fillRect(0,0,VAG.varv,T);bandet(x,m,farger,bandvag,1);return[x,m]};
+const bandkant=(botten,farger,monster)=>{const x=duk(VAG.varv,T,12),m=duk(VAG.varv,T,12);x.fillStyle=botten;x.fillRect(0,0,VAG.varv,T);bandet(x,m,farger,bandvag,1,monster);return[x,m]};
 const bandhorn=farger=>{const x=duk(T,T,12),m=duk(T,T,12);bandet(x,m,farger,bandbage,.8);return[x,m]};

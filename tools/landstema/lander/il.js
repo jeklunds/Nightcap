@@ -1,4 +1,4 @@
-// Israel: menora med davidsstjärnan ovanför, blå och guld på vitt, olivkvistar i kanten, granatäpplen i hörnen.
+// Israel: menora med davidsstjärnan ovanför, blå och vit banderoll på vitt, granatäpplen i hörnen.
 // Judiska symboler är Joels val. Undvik statens vapen (Titusbågens menora mellan två olivkvistar), Jerusalems silhuett och hebreiska bokstäver.
 const GULD=['#7a4a12','#cf9428','#f7d877'],KONT='rgba(70,40,6,.13)',MORK='#4a2b0a',BLA=['#1d4fb8','#4a86e8','#a9c8f5'];
 const former=p=>{const x=duk(300,236,1);mjuk(x,p);return(a,b)=>x.isPointInPath(a,b)};
@@ -37,17 +37,7 @@ const ben=()=>{const x=duk(300,236,6);fr=19;stjarna(x,BLA,'#f7efdc','#e2ae48');
  for(let i=-3;i<=3;i++){const a=CX+i*31,K=[[a-9.4,121,1],[a+9.4,121,1],[a+7.4,127],[a+3.6,130.4],[a+4.4,134,1],[a-4.4,134,1],[a-3.6,130.4],[a-7.4,127]];guld(x,K,()=>[G()*.05,9,3],[a-10,120,20,15],(p,q)=>.96-(p-a+9)/26-(q-121)/40);
   const L=(k,f)=>{mjuk(x,[[a,121-25*k,1],[a+3.4*k,121-15*k],[a+6*k,121-7*k],[a+3.6*k,120.4],[a-3.6*k,120.4],[a-6*k,121-7*k],[a-3.2*k,121-15*k]]);x.fillStyle=f;x.fill()};L(1.08,'#b5541a');L(.98,'#ee8a22');L(.70,'#fbc743');L(.40,'#fff4c4')}
  return x};
-/* ---------- kanten: olivkvist i blått på vitt, med oliver i guld ---------- */
-const PER=84,BOTTEN='#f3eee0';
-const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12),c=PER/2;fr=3;x.fillStyle=BOTTEN;x.fillRect(0,0,PER,T);
- const blad=(a,b,g,l,w,bo,[f,h])=>{const D=()=>drag(x,a,b,g,l,w,bo,.3);D();x.fillStyle=f;x.fill();x.save();D();x.clip();drag(x,a-Math.sin(g)*-w*.26,b+Math.cos(g)*-w*.26,g,l,w*.6,bo,.3);x.fillStyle=h;x.fill();x.restore();D();x.lineWidth=.26;x.strokeStyle='rgba(10,30,90,.8)';x.stroke()};
- const M1=['#1b469f','#4f83d6'],M2=['#3f74c9','#9fc0ee'];
- for(const s of[-1,1]){const v=g=>s>0?g:Math.PI-g;linje(x,kurva([[c+s*.4,15],[c+s*18,14.2],[c+s*33,15.2]]),1.2,.8,'#1b469f');
-  for(const[d,g,l,k]of[[6,-.78,13,M1],[8,.74,13,M2],[15,-.66,13.4,M2],[17,.66,13,M1],[24,-.56,12.4,M1],[26,.54,11.6,M2],[31.5,.02,7.6,M1]])blad(c+s*d,14.8,v(g),l,4.7,s*Math.sign(g)*-.12,k)}
- // två oliver på varsin stjälk i mitten
- linje(x,kurva([[c-3.4,9],[c-.8,12.4],[c,15],[c+.8,17.6],[c+3.4,21]]),1.1,1.1,'#1b469f');
- for(const[a,b,v]of[[-3,8.6,-.45],[3,21.4,-.45]]){x.save();x.translate(c+a,b);x.rotate(v);for(const[k,f]of[[1.14,'#6b4308'],[1,'#d29a2c'],[.72,'#e9bd55']]){x.beginPath();x.ellipse(0,0,3.3*k,4.1*k,0,0,TAU);x.fillStyle=f;x.fill()}prick(x,-.9,-1.2,.75,'#fff3c4');x.restore()}
- return[x,m]};
+const BOTTEN='#f3eee0';
 /* ---------- hörnen: ett uppskuret granatäpple, upprätt i alla fyra hörn. Skalet, det ljusa fruktköttet och kärnorna är det man känner igen ---------- */
 const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=14;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);x.translate(c,c);x.scale(.94,.94);x.translate(-c,-c+.3);
  const F=[[c-2.6,8.2,1],[c-4.9,3.4,1],[c-2.1,5.0,1],[c,2.6,1],[c+2.1,5.0,1],[c+4.9,3.4,1],[c+2.6,8.2,1],[c+7.4,10.2],[c+10.3,15.4],[c+8.6,22.2],[c+3.6,26.2],[c,26.8],[c-3.6,26.2],[c-8.6,22.2],[c-10.3,15.4],[c-7.4,10.2]];
@@ -58,4 +48,4 @@ const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=14;x.fillStyle=BOTTEN
  // tre rum med kärnor, ljusa hinnor emellan
  for(const[a,b]of[[-2.6,13.2],[-5.1,14.4],[-2.5,16.2],[-5.5,17.4],[-3.5,19.1],[2.6,13.2],[5.1,14.4],[2.5,16.2],[5.5,17.4],[3.5,19.1],[-1.5,22],[1.5,22],[0,20]]){prick(x,c+a,b,1.62,'#7d0f1c');prick(x,c+a-.1,b-.1,1.28,'#d92b3c');prick(x,c+a-.45,b-.5,.48,'#ffc9c4')}
  return[x,m]};
-const LAND={kropp,ben,kant,horn,falt:'#14306b',val:'uppratt ljus'};
+const LAND={kropp,ben,horn,band:[['#1f52ad',1],['#fffdf6',1],['#1f52ad',1]],falt:'#14306b',val:'uppratt ljus'};
