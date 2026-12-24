@@ -29,3 +29,9 @@ const ros=(x,a,b,r,[y,i,m],n=8)=>{for(const[R0,f,w,v]of[[r,y,.95,0],[r*.70,i,.62
 const prick=(x,a,b,r,f=VIT)=>{x.beginPath();x.arc(a,b,r,0,TAU);x.fillStyle=f;x.fill()};
 // mjuk linje genom punkterna, att skicka till linje(). Utan den blir kurvor med få punkter kantiga.
 const kurva=(p,N=6)=>p.flatMap((q,i)=>{if(i===p.length-1)return[q];const g=k=>p[Math.max(0,Math.min(p.length-1,k))],[u,w,z]=[g(i-1),g(i+1),g(i+2)];return[...Array(N).keys()].map(j=>{const t=j/N;return[0,1].map(n=>.5*(2*q[n]+(w[n]-u[n])*t+(2*u[n]-5*q[n]+4*w[n]-z[n])*t*t+(3*q[n]-u[n]-3*w[n]+z[n])*t**3))})});
+// Föremål och figurer: en form målas i ett anrop. P = punkterna, guide = dragens riktning, längd och bredd, ton 0–1, farger = [mörk, mellan, ljus].
+const inuti=p=>{const x=duk(300,236,1);mjuk(x,p);return(a,b)=>x.isPointInPath(a,b)};
+const rand=(x,P,w=1.4,f='rgba(30,14,8,.8)')=>{mjuk(x,P);x.lineWidth=w;x.strokeStyle=f;x.stroke()};
+const lada=(P,m=5)=>{const a=P.map(p=>p[0]),b=P.map(p=>p[1]),u=Math.min(...a)-m,v=Math.min(...b)-m;return[u,v,Math.max(...a)+m-u,Math.max(...b)+m-v]};
+const malad=(x,P,guide,ton,farger,{kont='rgba(30,14,8,.13)',tat=[.34,.42],w=1.4,ut='rgba(30,14,8,.8)',over}={})=>{const L=lada(P);x.save();mjuk(x,P);x.clip();x.fillStyle=farger[1];x.fillRect(...L);maladyta(x,{guide,inne:inuti(P),box:L,ton,farger,kont,tat});if(over)over(x);x.restore();if(w)rand(x,P,w,ut)};
+const fyra=(a,b,c,d)=>[[a,b,1],[c,b,1],[c,d,1],[a,d,1]];                   // rektangel med skarpa hörn
