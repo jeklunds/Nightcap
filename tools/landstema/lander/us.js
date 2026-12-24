@@ -62,7 +62,7 @@ const ben=()=>{const x=duk(300,236,6);fr=29;
 const PER=84,BOTTEN='#1b2a5a';
 const stj=(x,a,b,r,v,f)=>{x.beginPath();for(let i=0;i<10;i++){const g=v+i*TAU/10,q=i%2?r*.44:r;x[i?'lineTo':'moveTo'](a+Math.cos(g)*q,b+Math.sin(g)*q)}x.closePath();x.fillStyle=f;x.fill()};
 const kant=()=>{const x=duk(PER,T,12),m=duk(PER,T,12);x.fillStyle=BOTTEN;x.fillRect(0,0,PER,T);
- for(const c of[10.5,52.5]){stj(x,c,15.8,10.2,-Math.PI/2,'#0a1230');stj(x,c,15.7,9.5,-Math.PI/2,'#fffaf0');for(let i=0;i<5;i++){const g=-Math.PI/2+i*TAU/5;x.beginPath();x.moveTo(c,15.7);x.lineTo(c+Math.cos(g)*9.5,15.7+Math.sin(g)*9.5);x.lineTo(c+Math.cos(g+TAU/10)*4.18,15.7+Math.sin(g+TAU/10)*4.18);x.closePath();x.fillStyle='#c5cde0';x.fill()}}
+ for(const c of[10.5,52.5]){stj(x,c,15.6,9.4,-Math.PI/2,'#0a1230');stj(x,c,15.5,8.8,-Math.PI/2,'#fffaf0');for(let i=0;i<5;i++){const g=-Math.PI/2+i*TAU/5;x.beginPath();x.moveTo(c,15.5);x.lineTo(c+Math.cos(g)*8.8,15.5+Math.sin(g)*8.8);x.lineTo(c+Math.cos(g+TAU/10)*3.87,15.5+Math.sin(g+TAU/10)*3.87);x.closePath();x.fillStyle='#c5cde0';x.fill()}}
  for(const c of[31.5,73.5]){const P=(u,v)=>[c+u,15+v],band=k=>{x.beginPath();[[-7.9-k,-6-k],[7.9+k,-6-k],[5+k*.6,0],[7.9+k,6+k],[-7.9-k,6+k],[-5-k*.6,0]].forEach((p,i)=>x[i?'lineTo':'moveTo'](...P(...p)));x.closePath()};
   band(.9);x.fillStyle='#fffaf0';x.fill();x.save();band(0);x.clip();for(let i=0;i<5;i++){x.fillStyle=i%2?'#fffaf0':'#cc2f3a';x.fillRect(c-10,9+i*2.4,20,2.42)}x.restore()}
  return[x,m]};

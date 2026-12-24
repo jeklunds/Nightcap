@@ -19,7 +19,7 @@ const cyl=(a,b)=>.98-Math.abs(a-150)/92-Math.max(0,a-190)/120-Math.max(0,126-a)/
 const ben=()=>{const x=duk(300,236,6);fr=37;
  // handtaget
  const HA=[[214,104,1],[236,99],[256,104],[269,120],[270,146],[260,170],[242,184],[216,192,1],[216,177,1],[234,171],[247,159],[254.6,144],[254,126],[247,115],[235,112.6],[214,118,1]];
- malad(x,HA,(a,b)=>[Math.atan2(b-146,a-226)+Math.PI/2+G()*.05,14,4.4],(a,b)=>.92-(b-100)/170-Math.abs(Math.hypot(a-222,(b-145)*.92)-39)/22,GODS,{kont:KONT,ut:UT,over:x=>{for(const g of[-.86,-.5,-.14,.22,.58,.94]){const c=Math.cos(g),s=Math.sin(g)*1.06;drag(x,222+c*50,147+s*50,Math.atan2(-s,-c)+.12,15,6.4,0,1.2);x.fillStyle=KOB;x.fill()}}});
+ malad(x,HA,(a,b)=>[Math.atan2(b-146,a-226)+Math.PI/2+G()*.05,14,4.4],(a,b)=>.92-(b-100)/170-Math.abs(Math.hypot(a-222,(b-145)*.92)-39)/22,GODS,{kont:KONT,ut:UT,over:x=>{const M=kurva([[222,110],[239,106],[253,110.4],[262,123],[263,145],[254,166],[238,179],[220,184]],8);for(let i=9;i<M.length-6;i+=7){const[a,b]=M[i],g=Math.atan2(M[i+1][1]-M[i-1][1],M[i+1][0]-M[i-1][0])-Math.PI/2;drag(x,a+Math.cos(g)*9,b+Math.sin(g)*9,g+Math.PI,14.5,6.6,0,1.3);x.fillStyle=KOB;x.fill()}}});
  // beslaget som håller locket
  malad(x,[[219,82,1],[233,80,1],[236,90],[243,98],[245,107],[238,111],[230,107],[226,98],[219,93,1]],()=>[1.2,11,3.4],(a,b)=>.92-(a-220)/40,TENN,{kont:KONT,ut:UT});
  // skummet under locket
