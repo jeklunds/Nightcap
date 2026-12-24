@@ -8,7 +8,7 @@ const pals=(a,b)=>Math.atan2(b+16-Math.max(0,b-40)*-.5,(a-C)*(1.15-Math.max(0,Ma
 const kropp=()=>{const x=duk(300,236,6);mjuk(x,HATT);x.fillStyle='#0a0c12';x.fill();
  for(const p of fro([.28,.46],9000,(a,b)=>[pals(a,b),15+(b-6)*.09,4.4],inuti(HATT),[150,2,92,92]).sort((q,r)=>r.y-q.y)){const u=(p.x-C)/42,v=(p.y-6)/84;
   // glansen: ett mjukt band uppe till vänster och en smal strimma till höger
-  const t=Math.max(0,Math.min(1,.17+.60*Math.exp(-(((u+.46)/.30)**2))*Math.exp(-(((v-.34)/.36)**2))+.26*Math.exp(-(((u-.74)/.17)**2))*(1-v*.6)+.10*(1-v)**2+G()*.10)),l=p.l*1.15;
+  const t=Math.max(0,Math.min(1,.17+.60*Math.exp(-(((u+.46)/.30)**2))*Math.exp(-(((v-.34)/.36)**2))+.26*Math.exp(-(((u-.74)/.17)**2))*(1-v*.6)+.10*(1-v)**2+G()*.10)),l=Math.max(5,Math.min(p.l*1.15,(91.5+G()*.6+13*Math.abs(u)**1.8-p.y)/(.65*Math.sin(p.a))));
   drag(x,p.x-Math.cos(p.a)*l*.35,p.y-Math.sin(p.a)*l*.35,p.a+G()*.11,l,p.w*(.8+R()*.4),G()*.08,.45);x.fillStyle=t<.4?bl('#0a0c12','#2b313f',t/.4):bl('#2b313f','#97a4bd',(t-.4)/.6);x.fill();x.lineWidth=.45;x.strokeStyle='rgba(4,5,9,.55)';x.stroke()}
  // tofsar i ytterkanten och luggen: luddigt ritas luddigt
  fr=41;for(let i=0;i<54;i++){const g=Math.PI*(.90+1.20*i/53),a=C+Math.cos(g)*40.5,b=47+Math.sin(g)*40,l=7+R()*4;drag(x,a,b,pals(a,b)+G()*.14,l,3.4,G()*.1,.6);x.fillStyle=bl('#1a1e28','#566178',R()*.8*(1-(i/53)*.5));x.fill()}

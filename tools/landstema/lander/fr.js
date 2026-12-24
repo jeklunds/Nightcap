@@ -38,7 +38,7 @@ const ben=()=>{const x=duk(300,236,6);fr=33;
  const platt=(y,h,w,n)=>{malad(x,[[CX-w,y,1],[CX+w,y,1],[CX+w-1.6,y+h,1],[CX-w+1.6,y+h,1]],()=>[G()*.06,12,2.6],(a,b)=>.95-(a-CX+w)/w*.34-(b-y)/h*.3,[BM,BJ,BL],{kont:KONT,ut:UT,w:1.2,over:x=>{x.fillStyle='rgba(44,24,10,.82)';for(let i=0;i<n;i++){const u=CX-w+2.2+(i+.5)*(2*w-4.4)/n,q=(2*w-4.4)/n*.32;x.beginPath();x.moveTo(u-q,y+h-1.6);x.lineTo(u-q,y+h*.5);x.arc(u,y+h*.5,q,Math.PI,0);x.lineTo(u+q,y+h-1.6);x.closePath();x.fill()}}});balk(x,[[CX-w-.8,y-.4],[CX+w+.8,y-.4]],1.5,bl(BJ,BL,.4))};
  platt(181.4,9.8,34.6,13);platt(140.4,8,19,8);
  // toppen
- streck(x,[[CX,25],[CX,5]],2.6,UT);streck(x,[[CX,25],[CX,5]],1.5,BL);for(const b of[10.6,15])streck(x,[[CX-2,b],[CX+2,b]],1.1,BL);
+ streck(x,[[CX,25],[CX,5]],3,UT);streck(x,[[CX,25],[CX,5]],1.8,BL);
  malad(x,[[CX-4.6,31,1],[CX-4.4,25.4],[CX-2.6,21.6],[CX,20.4],[CX+2.6,21.6],[CX+4.4,25.4],[CX+4.6,31,1]],()=>[Math.PI/2,6,2.4],a=>.95-(a-CX+4)/12,[BM,BJ,BL],{kont:KONT,ut:UT,w:1.1});platt(30.6,5.6,7.6,4);
  return x};
 /* ---------- fyrverkeriet: tänds när svaret är rätt, syns inte i vila ---------- */

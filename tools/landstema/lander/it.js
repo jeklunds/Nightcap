@@ -41,7 +41,7 @@ const kropp=()=>{const x=duk(300,236,6);fr=21;
  x.translate(BX,BY);x.rotate(LUT);x.scale(1.12,1);x.translate(-M0,-G0);tornet(x);x.restore();
  x.save();x.globalCompositeOperation='source-atop';linje(x,kurva([[BX-43,BY-.4],[BX-21,BY+3],[BX,BY+4],[BX+21,BY+3],[BX+43,BY-.4]]),1.8,1.8,UT);x.restore();return x};
 /* ---------- gräset, gropen runt foten och cypresserna står still ---------- */
-const cypress=(x,a,b,w,h)=>{const P=[[a,b-h,1],[a+w*.16,b-h*.8],[a+w*.36,b-h*.55],[a+w*.5,b-h*.28],[a+w*.42,b-h*.07],[a+w*.16,b],[a-w*.16,b],[a-w*.42,b-h*.07],[a-w*.5,b-h*.28],[a-w*.36,b-h*.55],[a-w*.16,b-h*.8]];
+const cypress=(x,a,b,w,h)=>{const P=[[a,b-h],[a+w*.085,b-h*.95],[a+w*.18,b-h*.8],[a+w*.36,b-h*.55],[a+w*.5,b-h*.28],[a+w*.42,b-h*.07],[a+w*.16,b],[a-w*.16,b],[a-w*.42,b-h*.07],[a-w*.5,b-h*.28],[a-w*.36,b-h*.55],[a-w*.18,b-h*.8],[a-w*.085,b-h*.95]];
  x.fillStyle='#6b4522';x.fillRect(a-1.8,b-3,3.6,8);malad(x,P,(u,v)=>[-Math.PI/2+(u-a)/w*.7+G()*.10,19,3.6],(u,v)=>.80-(u-a+w*.4)/w*.75+(b-v)/h*.12,CYP,{kont:'rgba(8,24,8,.10)',ut:'rgba(8,20,8,.9)'})};
 const ben=()=>{const x=duk(300,236,6);fr=52;
  cypress(x,87,223,18,70);cypress(x,107,224,24,112);cypress(x,252,223,23,86);cypress(x,272,221,17,54);
