@@ -330,12 +330,11 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .slate.land.trang{padding-top:16px}
 
 /* Landets plakett: handmålad emalj, ritad med tools/landstema (se docs/landsguide.md).
-   Ramen är fyra hörn och ett varv av mönstret som upprepas i hela varv, så att inget motiv klipps. */
-.plak{position:relative;border:30px solid transparent;border-image:var(--ram) 90/30px round;border-radius:11px;background:var(--falt) center/cover border-box;color:var(--ptext);box-shadow:0 14px 22px rgba(0,0,0,.6)}
+   Ramen är fyra hörn och ett varv av banderollen, som upprepas i hela varv. Den löper vidare bakom namnskylten. */
+.plak{position:relative;border:30px solid transparent;border-image:var(--ram) 90/30px round;border-radius:11px;background:var(--falt) center/cover border-box;color:var(--ptext);box-shadow:0 14px 22px rgba(0,0,0,.6),inset 0 0 26px rgba(0,0,0,.34),inset 0 3px 7px rgba(0,0,0,.45)}
 .plak.fr{flex:1 1 auto;max-height:430px}.fr.has-clues{max-height:560px}
-.rad{position:absolute;inset:-30px 0 auto;height:30px;display:flex}
-.rad::before,.rad::after{content:"";flex:1;background:var(--kant) 0 0/66px 30px round}
-.namn{position:relative;top:-1px;height:32px;padding:0 15px;display:grid;place-items:center;white-space:nowrap;font:400 20px/1 var(--title);border-radius:3px 3px 6px 6px;color:#e9cd92;background:var(--skylt);
+.rad{position:absolute;inset:-30px 0 auto;height:30px;display:flex;justify-content:center}
+.namn{position:relative;top:-1px;height:32px;padding:0 15px;display:grid;place-items:center;white-space:nowrap;font:400 20px/1 var(--title);border-radius:3px 3px 6px 6px;color:#e9cd92;background:linear-gradient(rgba(255,255,255,.09),transparent 45%,rgba(0,0,0,.2)) var(--skylt);
   box-shadow:inset 0 0 0 1.5px #a9854c,inset 0 2.5px 0 #e7cd93,0 2px 4px rgba(0,0,0,.7);text-shadow:0 1px 0 #5d3f1a,0 -1px 0 rgba(255,246,216,.35)}
 .plak .txt{padding:16px 10px var(--luft) 12px}
 .plak .q{font:400 25px/1.24 var(--title);text-wrap:pretty}
@@ -358,7 +357,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .plak.liten .cat{max-width:calc(100% - 114px)}
 .plak:is(.liten,.utan,.trang) .cat img{width:26px;height:26px}
 .plak.trang{border-width:22px;border-image-width:22px}.plak.trang .figur{display:none}
-.trang .rad{inset:-22px 0 auto;height:22px}.trang .rad::before,.trang .rad::after{background-size:48.4px 22px}.trang .namn{height:25px;font-size:17px}
+.trang .rad{inset:-22px 0 auto;height:22px}.trang .namn{height:25px;font-size:17px}
 .plak.trang .txt{padding:7px 8px 32px}.plak.trang .cat{left:8px;bottom:4px}
 .trang .clues{margin-top:5px}.trang .clues li{padding:4px 0;min-height:33px;font-size:17px}
 .fr.trang~.opts .opt{min-height:51px;padding-block:4px}
@@ -369,7 +368,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .slate.minst{padding:6px 12px 7px;border-width:7px}.slate.minst .q{font-size:19px;line-height:1.16;padding:2px 0}.slate.minst .cat img{width:24px;height:24px}
 .slate.land.minst{padding-top:15px}.slate.minst .foot .cf.med{width:36px}
 .plak.minst{border-width:16px;border-image-width:16px}.plak.minst .figur{display:none}.plak.minst .q{font-size:19px;line-height:1.16}
-.minst .rad{inset:-16px 0 auto;height:16px}.minst .rad::before,.minst .rad::after{background-size:35.2px 16px}.minst .namn{height:21px;font-size:15px}
+.minst .rad{inset:-16px 0 auto;height:16px}.minst .namn{height:21px;font-size:15px}
 .plak.minst .txt{padding:8px 8px 27px}.plak.minst .cat{display:flex;align-items:center;gap:7px;left:8px;bottom:2px;max-width:none;font-size:14.5px}.plak.minst .cat img{width:22px;height:22px}
 .minst .clues{margin-top:3px}.fr.minst .clues li{font-size:16.5px;line-height:1.2;min-height:30px;padding-block:3px}.minst .clues .next button{margin-block:2px}
 .fr.minst~.opts .opt{min-height:44px;padding-block:2px}.fr.minst~.opts.two .opt{min-height:46px;font-size:17px}
@@ -381,7 +380,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 /* Före frågan och bredvid domen: samma plakett i mindre format */
 .plak.visa{width:min(272px,76vw);aspect-ratio:1.2;animation:settle .6s var(--ease) both}
 .plak.visa .figur{width:98%;right:1%;bottom:-6px}
-.plak.mini{flex:none;width:128px;height:102px;border-width:15px;border-image-width:15px;border-radius:6px}
+.plak.mini{flex:none;width:128px;height:102px;border-width:15px;border-image-width:15px;border-image-repeat:stretch;border-radius:6px}
 .mini .rad{display:none}.mini .figur{width:94px;right:1px;bottom:-4px}.mini .glans{inset:-14px;border-radius:5px}
 
 /* Svarsalternativ: en lista med mässingslinjer, nära tummen */

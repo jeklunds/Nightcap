@@ -1,9 +1,9 @@
 // USA: Frihetsgudinnan i ärggrönt på mörkrött fält. Marinblå kant med ett rödvitrandigt band, hamburgare i hörnen.
 // Undvik sigillet med örn och sköld (skyddat i lag), röda stjärnor, och exakt 13 ränder eller 50 stjärnor (det finns en fråga om ränderna).
-const ARG=['#2a6a5f','#84c2ad','#e4f8ea'],STEN=['#7d5636','#c79f70','#f0d5a8'],GULD=['#a85f12','#f0b23a','#fff0b4'],MORK='#123c37',UT='rgba(14,48,44,.85)',KONT='rgba(20,70,62,.055)';
+const ARG=['#2a6a5f','#84c2ad','#e4f8ea'],STEN=['#7d5636','#c79f70','#f0d5a8'],GULD=['#c9781a','#ffc648','#fff6c8'],MORK='#123c37',UT='rgba(14,48,44,.85)',KONT='rgba(20,70,62,.055)';
 const veck=(x,p,w=1.9,f='rgba(26,86,76,.85)')=>linje(x,kurva(p),w,w*.55,f),dager=(x,p,w=1.7)=>linje(x,kurva(p),w,w*.6,'rgba(240,255,246,.9)');
 /* ---------- armen med facklan: rör sig kring axeln ---------- */
-const kropp=()=>{const x=duk(300,236,6);
+const kropp=()=>{const x=duk(300,236,6);const sk=x.createRadialGradient(139.5,18,4,139.5,18,19);sk.addColorStop(0,'rgba(255,196,84,.46)');sk.addColorStop(1,'rgba(255,196,84,0)');x.fillStyle=sk;x.fillRect(110,0,60,50);
  // facklans skaft, skål och krans
  malad(x,[[136.6,70,1],[143.6,70,1],[144.6,38,1],[134.4,38,1]],()=>[Math.PI/2,10,3],a=>.9-(a-135)/12,ARG,{kont:KONT,ut:UT,w:1.2});
  malad(x,[[133,41],[139.6,43],[146,41],[151.6,31,1],[127.4,31,1]],()=>[G()*.05,9,3],(a,b)=>.95-(a-128)/28,ARG,{kont:KONT,ut:UT,w:1.2});
@@ -20,6 +20,12 @@ const kropp=()=>{const x=duk(300,236,6);
  // ärmen: tyget har fallit ned i veck kring överarmen
  malad(x,[[141.4,97],[139.6,90],[145,84.6],[154,84],[163.6,86.4],[172,94],[178,105],[178.6,118],[171,128],[161,127],[152,118],[145.4,108]],(a,b)=>[.95+G()*.1,15,4.6],(a,b)=>.95-(a-140)/62-(b-86)/110,ARG,{kont:KONT,ut:UT});
  for(const p of[[[145,88],[150,99],[160,111],[168,125]],[[153,85.6],[158,96],[167,108],[175,119]],[[162,87],[167,95],[174,104]],[[142.4,95],[148,107],[158,120]]])veck(x,p);for(const p of[[[148.6,88],[153.6,98.4],[163,111]],[[157.4,87.4],[162.4,96.6],[170.6,107.6]]])dager(x,p);
+ return x};
+/* ---------- hamnens vågor nedanför sockeln, utan mässingstråd ---------- */
+const bak=()=>{const x=duk(300,236,6);fr=43;
+ for(const[y,x0,x1,n,f,l]of[[222,104,286,7,['#173f63','#2f6f98'],'#a9d4e2'],[229,94,296,7,['#1c4f78','#4590b4'],'#e6f5f4']]){const w=(x1-x0)/n,P=[[x0,235.6,1],[x0+2,y+5]];
+  for(let i=0;i<n;i++){const a=x0+i*w;P.push([a+w*.30,y+1.2],[a+w*.62,y-3.4],[a+w*.86,y-1.2,1],[a+w*.80,y+1.8])}P.push([x1-2,y+5],[x1,235.6,1]);mjuk(x,P);const g=x.createLinearGradient(0,y-4,0,236);g.addColorStop(0,f[1]);g.addColorStop(1,f[0]);x.fillStyle=g;x.fill();
+  x.save();mjuk(x,P);x.clip();for(let i=0;i<n;i++){const a=x0+i*w;linje(x,kurva([[a+w*.10,y+3.4],[a+w*.36,y+.6],[a+w*.62,y-2.2],[a+w*.84,y-.4]]),2,1.4,l);linje(x,kurva([[a+w*.22,y+6],[a+w*.46,y+4.2],[a+w*.72,y+4.6]]),1.2,.7,bl(f[1],l,.45))}x.restore()}
  return x};
 /* ---------- gudinnan och sockeln står still ---------- */
 const ben=()=>{const x=duk(300,236,6);fr=29;
@@ -61,7 +67,7 @@ const ben=()=>{const x=duk(300,236,6);fr=29;
 /* ---------- kanten: ett band i flaggans ränder på flaggans blå ---------- */
 const BOTTEN='#1b2a5a',FLAGGA=[['#c42a36',1],['#fbf5e6',1],['#c42a36',1],['#fbf5e6',1],['#c42a36',1]];
 /* ---------- hörnen: hamburgare ---------- */
-const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#3a1606';fr=12;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);x.translate(15,15);x.scale(.9,.9);x.translate(-15,-15.2);
+const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#3a1606';fr=12;x.translate(15,15);x.scale(.9,.9);x.translate(-15,-15.2);
  const form=(P,f,w=.7)=>{mjuk(x,P);x.fillStyle=f;x.fill();x.lineWidth=w;x.strokeStyle=M;x.stroke()};
  form([[4.6,21.4,1],[25.4,21.4,1],[24.6,24.6],[21.6,26.2],[8.4,26.2],[5.4,24.6]],'#e39a3c');linje(x,[[6.4,24.6],[15,25.2],[23.6,24.6]],1,1,'#b96a1e');
  form([[4,18.4],[15,17.8],[26,18.4],[26,21],[15,22.2],[4,21]],'#7a3a17');
@@ -70,4 +76,4 @@ const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#3a1606';fr=12;x.fillStyle=
  const B=[[4.4,14.6,1],[5.2,9.4],[9.6,5.2],[15,4.2],[20.4,5.2],[24.8,9.4],[25.6,14.6,1]];form(B,'#eba445');x.save();mjuk(x,B);x.clip();x.fillStyle='rgba(150,74,20,.35)';x.beginPath();x.ellipse(17.4,16.6,12,6.4,0,0,TAU);x.fill();x.fillStyle='rgba(255,226,150,.65)';x.beginPath();x.ellipse(11.4,8,4.6,2,-.45,0,TAU);x.fill();x.restore();
  for(const[a,b,g]of[[10,9.6,.4],[14.4,7,-.2],[19,8.4,.5],[15.6,11,.1],[21.4,11.6,-.3],[8.4,12.4,.2]]){x.save();x.translate(a,b);x.rotate(g);x.beginPath();x.ellipse(0,0,1.15,.7,0,0,TAU);x.fillStyle='#fff6d8';x.fill();x.lineWidth=.25;x.strokeStyle='#8a4a14';x.stroke();x.restore()}
  return[x,m]};
-const LAND={kropp,ben,horn,band:FLAGGA,falt:'#641722',val:'uppratt'};
+const LAND={kropp,bak,ben,horn,band:FLAGGA,falt:'#641722',val:'uppratt'};

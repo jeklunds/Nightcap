@@ -1,6 +1,6 @@
 // Italien: lutande tornet i Pisa. Lövgrönt fält, vit kant med ett band i grönt, vitt och rött, pizzabit i hörnen.
 // Undvik Vespa och Ferrari (märken) och landslagets blå (blått är redan vanligast). Olivgrönt fält, så att det inte blir Australiens blågröna.
-const MAR=['#8a8068','#dcd2ba','#fffbf0'],GRAS=['#2f5a1c','#62932f','#b3d25c'],CYP=['#16381a','#33702d','#86b84e'],UT='rgba(44,32,18,.85)',KONT='rgba(70,54,32,.07)';
+const MAR=['#a5987a','#ece2ca','#fffdf6'],GRAS=['#2f5a1c','#62932f','#b3d25c'],CYP=['#16381a','#33702d','#86b84e'],UT='rgba(44,32,18,.85)',KONT='rgba(70,54,32,.07)';
 const BX=164,BY=224,LUT=8*Math.PI/180;                    // tornets fot på plaketten, och hur mycket det lutar
 const M0=60,G0=222;                                       // tornets egna mått: mittlinjen och marken
 /* ---------- tornet, ritat rakt och sedan lutat ---------- */
@@ -42,13 +42,14 @@ const kropp=()=>{const x=duk(300,236,6);fr=21;
  x.save();x.globalCompositeOperation='source-atop';linje(x,kurva([[BX-43,BY-.4],[BX-21,BY+3],[BX,BY+4],[BX+21,BY+3],[BX+43,BY-.4]]),1.8,1.8,UT);x.restore();return x};
 /* ---------- gräset, gropen runt foten och cypresserna står still ---------- */
 const cypress=(x,a,b,w,h)=>{const P=[[a,b-h],[a+w*.085,b-h*.95],[a+w*.18,b-h*.8],[a+w*.36,b-h*.55],[a+w*.5,b-h*.28],[a+w*.42,b-h*.07],[a+w*.16,b],[a-w*.16,b],[a-w*.42,b-h*.07],[a-w*.5,b-h*.28],[a-w*.36,b-h*.55],[a-w*.18,b-h*.8],[a-w*.085,b-h*.95]];
- x.fillStyle='#6b4522';x.fillRect(a-1.8,b-3,3.6,8);malad(x,P,(u,v)=>[-Math.PI/2+(u-a)/w*.7+G()*.10,19,3.6],(u,v)=>.80-(u-a+w*.4)/w*.75+(b-v)/h*.12,CYP,{kont:'rgba(8,24,8,.10)',ut:'rgba(8,20,8,.9)'})};
-const ben=()=>{const x=duk(300,236,6);fr=52;
- cypress(x,87,223,18,70);cypress(x,107,224,24,112);cypress(x,252,223,23,86);cypress(x,272,221,17,54);
- malad(x,[[60,235.4,1],[65,227.4],[80,221.6],[104,219],[140,217.6],[176,217],[212,217.6],[244,219],[270,221.6],[284,227],[290,235.4,1]],(a,b)=>[-Math.PI/2+(a-170)/420+G()*.35,7,2.6],(a,b)=>.92-(b-216)/26-(a-150)/500,GRAS,{kont:'rgba(20,40,8,.16)',ut:'rgba(20,34,8,.9)'});
+ x.fillStyle='#6b4522';x.fillRect(a-1.8,b-3,3.6,8);malad(x,P,(u,v)=>[-Math.PI/2+(u-a)/w*.7+G()*.10,19,3.6],(u,v)=>.80-(u-a+w*.4)/w*.75+(b-v)/h*.12,CYP,{kont:'rgba(8,24,8,.05)',w:1,ut:'rgba(8,20,8,.55)'})};
+const bak=()=>{const x=duk(300,236,6);fr=52;
+ cypress(x,84,226,19,78);cypress(x,107,226,25,120);cypress(x,254,226,24,96);cypress(x,275,225,17,60);
+ malad(x,[[56,235.6,1],[62,227.4],[80,221.6],[104,219],[140,217.6],[176,217],[212,217.6],[244,219],[272,221.6],[290,227],[297,235.6,1]],(a,b)=>[-Math.PI/2+(a-170)/420+G()*.35,7,2.6],(a,b)=>.92-(b-216)/26-(a-150)/500,GRAS,{kont:'rgba(20,40,8,.10)',w:0});gras(x,58,296,235,()=>9,70,['#3c6a22','#c3dc6a'],.4,2.8);
+ for(const[a,b]of[[76,227],[98,230],[240,229.4],[270,227]]){for(let i=0;i<5;i++){const g=i*TAU/5+.5;prick(x,a+Math.cos(g)*2.1,b+Math.sin(g)*1.9,1.5,'#fffaf0')}prick(x,a,b,1.3,'#f0b92e')}return x};
+const ben=()=>{const x=duk(300,236,6);
  // gropen och stenkanten runt foten
  x.beginPath();x.ellipse(BX,BY+.6,50,8.6,0,0,TAU);x.fillStyle='#cfc4a8';x.fill();x.lineWidth=1.2;x.strokeStyle=UT;x.stroke();x.beginPath();x.ellipse(BX,BY+.2,45,6.4,0,0,TAU);x.fillStyle='#22301a';x.fill();
- for(const[a,b]of[[78,230],[102,232],[234,231.6],[262,230]]){for(let i=0;i<4;i++){const g=i*TAU/4+.5;prick(x,a+Math.cos(g)*1.7,b+Math.sin(g)*1.5,1.2,'#fffaf0')}prick(x,a,b,1,'#f0b92e')}
  return x};
 /* ---------- kanten: ett band i grönt, vitt och rött ---------- */
 const BOTTEN='#f4eddd',FLAGGA=[['#1f8a45',1],['#fffdf4',1],['#cf2b32',1]];
@@ -56,7 +57,7 @@ const BOTTEN='#f4eddd',FLAGGA=[['#1f8a45',1],['#fffdf4',1],['#cf2b32',1]];
 const basblad=(x,a,b,g,l,w)=>{const c=Math.cos(g),s=Math.sin(g),P=(u,v)=>[a+c*u-s*v,b+s*u+c*v],F=q=>[[0,0,1],[l*.22,-w*.44*q],[l*.52,-w*.5*q],[l*.82,-w*.26*q],[l*(.94+.08*q),0,1],[l*.82,w*.26*q],[l*.52,w*.5*q],[l*.22,w*.44*q]].map(([u,v,h])=>[...P(u,v),h]);
  mjuk(x,F(1.12));x.fillStyle='#123c16';x.fill();mjuk(x,F(.9));x.fillStyle='#2f8a34';x.fill();x.save();mjuk(x,F(.9));x.clip();mjuk(x,[P(0,0),P(l*.3,-w*.5),P(l*.7,-w*.5),P(l,0)]);x.fillStyle='#62b548';x.fill();x.restore();
  linje(x,[P(0,0),P(l*.5,0),P(l*.92,0)],.9,.5,'#d6efa4');for(const t of[.3,.52,.72])for(const v of[-1,1])linje(x,[P(l*t,0),P(l*(t+.09),v*w*.17),P(l*(t+.15),v*w*.3)],.6,.3,'rgba(214,239,164,.8)')};
-const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#4a1a08';fr=14;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);x.translate(15,15);x.scale(.9,.9);x.translate(-15,-15);
+const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#4a1a08';fr=14;x.translate(15,15);x.scale(.9,.9);x.translate(-15,-15);
  const form=(P,f,w=.8)=>{mjuk(x,P);x.fillStyle=f;x.fill();x.lineWidth=w;x.strokeStyle=M;x.stroke()};
  form([[5,9,1],[25,9,1],[22.6,14.6],[19.6,20.6],[16.2,26],[15,27,1],[13.8,26],[10.4,20.6],[7.4,14.6]],'#c8321e');
  // osten med droppar i kanten
@@ -66,4 +67,4 @@ const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#4a1a08';fr=14;x.fillStyle=
  // den bakade kanten
  form([[3.4,7.6],[4.2,4.8],[8,3.6],[15,3.1],[22,3.6],[25.8,4.8],[26.6,7.6],[25.4,10.2],[21,10.4],[15,10],[9,10.4],[4.6,10.2]],'#d98a34');linje(x,kurva([[5.4,6],[10,4.9],[15,4.6],[20,4.9],[24.6,6]]),1.7,1.7,'#f8c877');for(const[a,b,r]of[[7.6,8.4,.9],[12.4,7.8,.7],[18.4,8.2,1],[22.8,7.8,.7]])prick(x,a,b,r,'rgba(110,50,10,.6)');
  return[x,m]};
-const LAND={kropp,ben,horn,band:FLAGGA,falt:'#25431a',val:'uppratt'};
+const LAND={rund:.24,kropp,bak,ben,horn,band:FLAGGA,falt:'#25431a',val:'uppratt'};

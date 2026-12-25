@@ -9,7 +9,7 @@
 | `tit-<namn>.webp` | utmärkelser på resultatskärmen, titlar och rekord i statistiken | 128 x 128, genomskinlig |
 | `krita-*.webp` | kritsymbolen i hörnet på varje sida. Ritas med `python3 tools/krita/rita.py` | 192 px, 28 kB tillsammans |
 | `fx-*.webp` | det som rör sig: stjärnor, ring, streck, mynt, spik, penselstreck, telefon med nattmössa, sejdel med skum. Ritas med `node tools/tecken/rita.js && python3 tools/tecken/pressa.py` | dubbel visningsstorlek, 65 kB tillsammans |
-| `land/<kod>/*.webp` | landets plakett i Culture Clash, fem bilder. Ritas med `tools/landstema`, se `docs/landsguide.md` | högst 150 kB tillsammans |
+| `land/<kod>/*.webp` | landets plakett i Culture Clash, fyra bilder. Ritas med `tools/landstema`, se `docs/landsguide.md` | högst 150 kB tillsammans |
 
 Medaljongerna ritas med `tools/medaljonger` (se `docs/bildstil.md`). `art`, `body`, `faith`, `life`, `people`, `trad` och `oceanic` och alla `typ-` och `tit-` är gjorda så, de andra tolv kommer från Gemini. Ny bild direkt i `img/` ska också in i listan `FILES` i `sw.js`.
 

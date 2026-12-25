@@ -36,23 +36,31 @@ const kropp=()=>{const x=duk(300,236,6);
  lem(x,ORA,[[50,16,85,11,3.6]],[38,0,26,36],(a,b)=>.72-(a-46)/50,PALS);mjuk(x,[[48,29],[46.5,18],[49.5,7.5],[54,14],[55.5,24],[53,30]]);x.fillStyle='#e9b795';x.fill();linje(x,kurva([[50,27],[49.8,18],[50.4,11]]),1.6,.9,'#b9704f');kontur(x,ORA);
  x.save();mjuk(x,KROPP);x.clip();mjuk(x,[[36,33],[46,29.5],[60,33],[62,46],[46,42],[34,42]]);x.clip();x.fillStyle=PALS[1];x.fillRect(0,0,300,60);maladyta(x,{guide:riktare(RIKT),inne:(a,b)=>a>32&&a<64&&b>28&&b<46,box:[32,28,32,18],ton:()=>.86,farger:PALS,kont:KONT});x.restore();
  x.fillStyle=MORK;x.beginPath();x.ellipse(38,46.5,4.1,3.7,-.2,0,TAU);x.fill();x.fillStyle='#fff6e0';x.beginPath();x.arc(36.8,45.2,1.15,0,TAU);x.fill();
+ // ungen som tittar upp ur pungen
+ const UO=[[[60,127],[55,117],[55,107.5,1],[62,112],[67,123]],[[71,122],[72,111],[77,103.5,1],[80.5,112],[79,124]]];for(const[i,o]of UO.entries()){lem(x,o,[[66,114,80,7,2.8]],[50,100,34,30],()=>i?.72:.45,PALS);mjuk(x,o.map(([p,q,c])=>[lerp(p,i?76:60.5,.42),lerp(q,117,.36),c]));x.fillStyle='#e9b795';x.fill();kontur(x,o,1.3)}
+ const UH=[[58,127],[63,121],[72,119.5],[80,123],[84,131],[83,142],[78,152],[66,152],[60,144],[52,142],[47,137.5],[49,132.5]];lem(x,UH,[[66,132,60,8,3]],[44,116,44,40],(a,b)=>.98-(b-120)/60-Math.max(0,a-74)/40,PALS);
+ x.save();mjuk(x,UH);x.clip();mjuk(x,[[44,136],[52,133.5],[61,136],[64,143],[56,147],[44,144]]);x.fillStyle='#f3dfba';x.fill();mjuk(x,[[45,133],[50.5,132.4],[53,135.6],[50,138.8],[45,139]]);x.fillStyle=MORK;x.fill();x.restore();kontur(x,UH,1.4);linje(x,kurva([[50.5,139.6],[54,141.6],[59,140.4],[62.4,136.8]]),1.7,1.2,MORK);
+ x.fillStyle=MORK;x.beginPath();x.ellipse(62.5,130.5,2.9,2.9,0,0,TAU);x.fill();prick(x,61.6,129.5,.95,'#fff6e0');
+ // pungens kant
+ const PU=[[50,143],[60,149],[72,150],[86,145],[92,150],[92,176],[80,176],[62,160]];x.save();mjuk(x,KROPP);x.clip();lem(x,PU,[[70,160,40,14,4.4]],[46,140,50,40],(a,b)=>.90-(b-144)/90,LJUS);linje(x,kurva([[49,142],[60,149],[73,150.4],[88,145]]),2.2,1.6,'rgba(90,40,18,.9)');x.restore();
  kontur(x,KROPP);
  lem(x,LAR,LARR,[26,112,124,120],(a,b)=>b>196?.62-(b-205)/90:.98-(b-116)/118-Math.max(0,a-118)/85,PALS);oppen(x,[...LAR.slice(3),...LAR.slice(0,0)],1.9);klor(x,[[44,222.2,3.1,14,4.6],[43,226.3,3.12,11,2.8]]);
  lem(x,ARM,ARMR,[28,80,46,84],(a,b)=>.90-(b-84)/120-(a-52)/70,PALS);oppen(x,ARM.slice(2),1.8);klor(x,[[35,155,2.05,11,3],[38.5,157,1.8,11,3],[42,157.5,1.55,10,3]]);
  return x};
-/* ---------- marken: röd jord med torrt gräs ---------- */
-const ben=()=>{const x=duk(300,236,6);fr=17;const M=[[4,227],[20,221],[60,219],[120,220],[190,217],[250,219],[292,224],[297,230],[270,234.5],[150,235],[30,234.5]];
- const tuva=(a,b,h,n)=>{for(let i=0;i<n;i++){const g=-Math.PI/2+(i-(n-1)/2)*.30+G()*.05,l=h*(1-.3*Math.abs(i-(n-1)/2)/(n/2))*(.9+R()*.2);drag(x,a+(i-(n-1)/2)*4.2,b,g,l,8.5,G()*.12,.9);x.fillStyle=bl('#5f9a4e','#c9d06a',R());x.fill();x.lineWidth=.6;x.strokeStyle='rgba(80,44,12,.55)';x.stroke()}};
- tuva(172,223,40,5);tuva(262,224,34,4);
- mjuk(x,M);x.fillStyle='#c4892f';x.fill();x.save();mjuk(x,M);x.clip();maladyta(x,{guide:()=>[G()*.04,22,4.2],inne:former(M),box:[2,215,296,21],ton:(a,b)=>1.05-(b-217)/17,farger:['#8a5414','#d09a35','#f2cf74'],kont:KONT});x.restore();return x};
+/* ---------- marken: torr gyllene jord med gräs, utan mässingstråd ---------- */
+const ben=()=>duk(300,236,6);
+const bak=()=>{const x=duk(300,236,6);fr=17;const M=[[6,235.5,1],[13,229],[34,223.5],[70,221],[120,221.5],[170,219],[214,220.5],[258,221],[283,226.5],[294,235.5,1]];
+ for(const[a,b,h,n]of[[150,196,44,15],[244,284,34,13],[12,34,19,7]])gras(x,a,b,226,()=>h,n,['#7f7a2c','#e9cf6c'],1.0,4.4);
+ malad(x,M,()=>[G()*.05,24,4.4],(a,b)=>1.02-(b-219)/19,['#8a4a1c','#c98032','#efbf62'],{kont:'rgba(60,24,10,.08)',w:0});
+ gras(x,34,272,229,()=>5,20,['#a87428','#f2d57c'],.7,2.4);return x};
 const BOTTEN='#e3a81c';
 // wattle: en luftig boll av ståndare med ojämn kant. En slät boll med kontur läses som en pärla.
 const boll=(x,a,b,r)=>{const g=x.createRadialGradient(a-r*.25,b-r*.3,0,a,b,r*.86);g.addColorStop(0,'#f7b90f');g.addColorStop(1,'#c56a06');x.fillStyle=g;x.beginPath();x.arc(a,b,r*.84,0,TAU);x.fill();
  for(const[n,r0,r1,w,f]of[[46,.55,1.08,.085,'#d98408'],[40,.38,.98,.085,'#f6b415'],[30,.18,.74,.09,'#ffd43c']])for(let i=0;i<n;i++){const t=(i+G()*.5)*TAU/n,k=r*(r1-R()*.16),c=Math.cos(t),s=Math.sin(t);linje(x,[[a+c*r*r0*.5,b+s*r*r0*.5],[a+c*k*.7,b+s*k*.7],[a+c*k,b+s*k]],r*w*1.5,r*w*1.2,f);prick(x,a+c*k,b+s*k,r*w*.95,f==='#ffd43c'?'#fff0a0':'#ffdc55')}
  for(let i=0;i<9;i++){const t=R()*TAU,k=Math.sqrt(R())*r*.42;prick(x,a-r*.12+Math.cos(t)*k,b-r*.14+Math.sin(t)*k,r*.085,'#fff3b0')}};
-// mörkgrön bladkrans bakom blomman, så att gult syns mot gult
-const krans=(x,a,b,r,n,l,w,v=0)=>{for(let i=0;i<n;i++){const g=v+i*TAU/n;drag(x,a+Math.cos(g)*r,b+Math.sin(g)*r,g,l,w,0,.8);x.fillStyle=i%2?'#0a4a2e':'#0d5a37';x.fill();linje(x,[.2,.6,.95].map(t=>[a+Math.cos(g)*(r+l*t),b+Math.sin(g)*(r+l*t)]),.6,.35,'#7fbf7a')}};
-/* ---------- hörnen: en stor wattleblomma i en krans av mörkgröna blad ---------- */
-const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=8;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);
- krans(x,c,c,4,8,8,8,TAU/16);prick(x,c,c,7.4,'#0a4a2e');boll(x,c,c,7);return[x,m]};
-const LAND={kropp,ben,horn,band:[['#0f6b3d',1],['#ffc225',1],['#0f6b3d',1]],falt:'#0b4a31'};
+/* ---------- hörnen: tre wattlebollar med långa mörkgröna blad ---------- */
+const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;fr=8;x.translate(c,c);x.scale(.94,.94);x.translate(-c,-c);
+ const blad=(a,b,g,l,w,bo)=>{drag(x,a,b,g,l,w+1.2,bo,.6);x.fillStyle='#06301d';x.fill();drag(x,a,b,g,l-.8,w,bo,.6);x.fillStyle='#17794a';x.fill();const C=Math.cos(g),S=Math.sin(g);linje(x,kurva([.05,.35,.65,.92].map(t=>[a+C*l*t-S*bo*l*t*t,b+S*l*t+C*bo*l*t*t])),.9,.5,'#a4dc8c')};
+ for(const[g,l,w,bo]of[[-2.72,13.6,6.6,.18],[-.42,13.6,6.6,-.18],[.95,12.6,6.4,.16],[2.19,12.6,6.4,-.16],[-1.12,12.2,6,.12],[-2.02,12.2,6,-.12],[1.57,11.4,6,0],[.18,12.8,5.6,.1],[2.96,12.8,5.6,-.1]])blad(c,c+.4,g,l,w,bo);
+ for(const[a,b,r]of[[c-4.5,c+2.7,4.7],[c+4.6,c+2.5,4.7],[c,c-4.5,4.9]]){prick(x,a,b,r+1.5,'#0b3a22');boll(x,a,b,r)}return[x,m]};
+const LAND={kropp,bak,ben,horn,band:[['#0f6b3d',1],['#ffc225',1],['#0f6b3d',1]],falt:'#0b4a31'};

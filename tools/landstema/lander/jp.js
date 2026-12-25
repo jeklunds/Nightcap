@@ -8,23 +8,25 @@ const former=p=>{const x=duk(300,236,1);mjuk(x,p);return(a,b)=>x.isPointInPath(a
 const PORSLIN=['#cdbfa8','#f4ecdb','#fffdf6'],KONT='rgba(120,96,70,.05)';
 const RIKT=[[200,50,90,26,11],[160,70,110,24,10],[240,70,70,24,10],[200,100,90,24,10],[150,170,100,30,11],[250,170,80,30,11],[200,150,90,28,11],[200,210,0,28,10],[160,25,70,18,8],[240,25,110,18,8]];
 const ARMR=[[118,55,90,20,9],[118,90,85,26,10],[124,130,70,26,10],[145,150,30,22,10]];
-// fläck som på en trefärgad katt: ockra med mörk mitt, mjuk kant
-const flack=(x,a,b,r,q,v)=>{for(const[k,f,o]of[[1.25,OCKRA,.35],[1.08,OCKRA,.75],[.92,OCKRA,1],[.62,'#5b3216',.7],[.50,SVART,1]]){x.globalAlpha=o;x.beginPath();x.ellipse(a,b,r*k,r*q*k,v,0,TAU);x.fillStyle=f;x.fill()}x.globalAlpha=1};
+// fläck som på en trefärgad katt: en rundad ockra fläck och en mindre svart som ligger på dess kant, aldrig mitt i. Mitt i ser den ut som ett hål.
+const flack=(x,a,b,r,q,v,o=[.55,.35])=>{const form=(k,dx,dy,f,z)=>{const n=9,P=[...Array(n)].map((_,i)=>{const g=i*TAU/n,w=k*(1+.12*Math.sin(g*2+a+z)+.08*Math.sin(g*3+b+z)),u=Math.cos(g)*r*w+dx*r,t=Math.sin(g)*r*q*w+dy*r*q;return[a+u*Math.cos(v)-t*Math.sin(v),b+u*Math.sin(v)+t*Math.cos(v)]});mjuk(x,P);x.fillStyle=f;x.fill()};
+ x.globalAlpha=.35;form(1.12,0,0,'#e9b06a',0);x.globalAlpha=1;form(1.04,0,0,OCKRA,0);form(.58,...o,'#4a3226',2);form(.52,...o,SVART,2)};
 // klor: korta röda streck, som på porslinskatterna
 const klor=(x,a,b,v,n=3,d=8)=>{for(let i=0;i<n;i++){const u=(i-(n-1)/2)*d,p=a+Math.cos(v)*u,q=b+Math.sin(v)*u;linje(x,[[p,q-5],[p+u*.05,q],[p+u*.08,q+5.5]],3,2,ROD)}};
 const kropp=()=>{const x=duk(300,236,6);x.save();mjuk(x,ARM);x.clip();x.fillStyle=PORSLIN[1];x.fillRect(0,0,300,236);
  maladyta(x,{guide:riktare(ARMR),inne:former(ARM),box:[94,38,70,128],ton:(a,b)=>.98-(a-100)/110-(b-60)/260,farger:PORSLIN,kont:KONT});
- flack(x,119,122,9,1.5,-.15);klor(x,120,76,-.08);
+ flack(x,113,120,10.5,1.45,-.25,[.25,.6]);klor(x,120,76,-.08);
  for(const u of[-1,1])linje(x,[[120+u*5,64],[120+u*5.5,69],[120+u*5,73]],1.4,.8,'rgba(120,90,66,.55)');
  x.restore();return x};
 const ben=()=>{const x=duk(300,236,6);
  // sittdynan
- const D=[[124,214],[134,207],[200,209],[266,207],[277,214],[280,224],[272,232],[200,233],[128,232],[120,224]];mjuk(x,D);x.fillStyle='#1d3a63';x.fill();x.save();mjuk(x,D);x.clip();
- for(let i=0;i<13;i++)prick(x,128+i*12.2,225+(i%2?-2.5:2.5),2.1,i%2?GULD:VIT);linje(x,[[118,231],[200,232],[282,231]],2.4,2.4,GULD);x.restore();
+ const D=[[124,214],[134,207],[200,209],[266,207],[277,214],[280,224],[272,232],[200,233],[128,232],[120,224]];mjuk(x,D);x.fillStyle='#1d3a63';x.fill();x.save();mjuk(x,D);x.clip();maladyta(x,{guide:()=>[G()*.03,24,4],inne:former(D),box:[118,205,164,30],ton:(a,b)=>.95-(b-208)/26,farger:['#12284a','#234d86','#4f7fbd'],kont:'rgba(8,16,36,.08)'});
+ for(let i=0;i<9;i++){const a=132+i*17,b=224.6+Math.sin(i*.785)*1.2;ros(x,a,b,4.4,['#f4ecdb','#f4ecdb',GULD],5)}linje(x,kurva([[121,230],[160,232],[200,232.4],[240,232],[279,230]]),2.2,2.2,GULD);x.restore();rand(x,D,1.4,'rgba(10,18,36,.85)');
+ for(const s of[-1,1]){const p=200+s*81;prick(x,p,223,4,'#7b4d12');prick(x,p,223,3.2,GULD);for(const u of[-1,0,1])linje(x,[[p+s*1.5,225],[p+s*(3+u),229.5],[p+s*(4.4+u*2.4),234.4]],2.8,2.2,u?GULD:'#f2cf74')}
  x.save();mjuk(x,KATT);x.clip();x.fillStyle=PORSLIN[1];x.fillRect(0,0,300,236);
  maladyta(x,{guide:riktare(RIKT),inne:former(KATT),box:[130,6,140,218],ton:(a,b)=>(b<122?.98-(b-30)/230:.95-(b-130)/170)-Math.abs(a-192)/210,farger:PORSLIN,kont:KONT});
  // fläckar och öron
- flack(x,206,34,13,.75,.1);flack(x,262,172,13,1.5,.1);flack(x,137,196,10,1.5,-.1);
+ flack(x,214,36,17,.80,.1,[-.62,-.1]);flack(x,262,172,14,1.5,.1,[-.1,.62]);flack(x,137,192,12,1.5,-.1,[.1,-.62]);
  for(const s of[-1,1]){const P=(a,b)=>[200+s*a,b];mjuk(x,[[...P(42,18),1],P(30,33),P(27,43),P(38,47),P(50,46),P(49,32)]);x.fillStyle=ROD;x.fill();drag(x,...P(41,23),s>0?1.75:1.39,20,6,0,.4);x.fillStyle='#d9505a';x.fill()}
  // skugga under hakan
  x.globalAlpha=.30;x.fillStyle='#8a6f55';x.beginPath();x.ellipse(200,126,48,9,0,0,TAU);x.fill();x.globalAlpha=1;
@@ -49,9 +51,9 @@ const ben=()=>{const x=duk(300,236,6);
  x.restore();return x};
 const BOTTEN='#f0e4cc';
 /* ---------- hörnen: körsbärsblomma, fem blad med hack ---------- */
-const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);m.strokeStyle='#fff';m.lineWidth=.7;for(const y of[x,m]){y.translate(c,c);y.scale(.9,.9);y.translate(-c,-c)}
- for(let i=0;i<5;i++){for(const y of[x,m]){y.save();y.translate(c+.3,c+.3);y.rotate(i*TAU/5-Math.PI/4);mjuk(y,[[0,0,1],[3.6,-5],[8.6,-5.2],[12,-2,1],[10.2,0,1],[12,2,1],[8.6,5.2],[3.6,5]])}
-  x.fillStyle='#c93650';x.fill();mjuk(x,[[2,0,1],[4.6,-3.3],[8.2,-3.5],[10.3,-1.3],[9.2,0],[10.3,1.3],[8.2,3.5],[4.6,3.3]]);x.fillStyle='#f5a3b1';x.fill();m.stroke();
+const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),c=T/2;m.strokeStyle='#fff';m.lineWidth=.7;for(const y of[x,m]){y.translate(c,c);y.scale(.9,.9);y.translate(-c,-c)}
+ for(let i=0;i<5;i++){for(const y of[x,m]){y.save();y.translate(c+.3,c+.3);y.rotate(i*TAU/5-Math.PI/4);mjuk(y,[[.9,0,1],[3.6,-2.3],[7.8,-5.1],[11,-4.3],[12.4,-1.7,1],[10.7,0,1],[12.4,1.7,1],[11,4.3],[7.8,5.1],[3.6,2.3]])}
+  x.fillStyle='#c22a48';x.fill();mjuk(x,[[2.2,0,1],[4.4,-1.6],[7.9,-3.8],[10.3,-3.1],[11.1,-1.6],[9.6,0],[11.1,1.6],[10.3,3.1],[7.9,3.8],[4.4,1.6]]);x.fillStyle='#f7adba';x.fill();m.stroke();
   for(const u of[-.34,0,.34]){linje(x,[[1,0],[2.6,u*2.6],[4.6,u*4.6]],1,.8,'#8e1226');prick(x,5.2,u*5.4,.85,'#ffe08a')}x.restore();m.restore()}
  prick(x,c+.3,c+.3,2,'#8e1226');return[x,m]};
 const LAND={kropp,ben,horn,band:[['#b8242e',1],['#fffaf0',1],['#b8242e',1]],falt:'#6a0f19'};

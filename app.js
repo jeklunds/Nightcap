@@ -137,8 +137,8 @@
     const u = Lib.art(p); if (!u) return false;
     if (!artOn.has(p.culture)) {
       artOn.add(p.culture);
-      const k = p.plak, [ram, kant, falt, ben, kropp] = u.map(x => `url("${x}")`);
-      artCss.append(`.pl-${p.culture}{--ram:${ram};--kant:${kant};--falt:${falt};--ben:${ben};--kropp:${kropp};--led:${k.led};--skylt:${k.skylt};--luft:${k.luft}px;--ptext:${k.text};--vila:${k.vila ?? 1}}\n`);
+      const k = p.plak, [ram, falt, ben, kropp] = u.map(x => `url("${x}")`);
+      artCss.append(`.pl-${p.culture}{--ram:${ram};--falt:${falt};--ben:${ben};--kropp:${kropp};--led:${k.led};--skylt:${k.skylt};--luft:${k.luft}px;--ptext:${k.text};--vila:${k.vila ?? 1}}\n`);
     }
     return true;
   }
