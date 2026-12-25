@@ -111,6 +111,18 @@ Frågan är skärmens största text och tavlan fyller all plats som blir över.
 - Nästa ledtråd är en knapp på sin egen rad på tavlan ("En ledtråd till"). Raden är lika hög före och efter, så att inget flyttar på sig när ledtråden kommer fram.
 - Svaren syns hela tiden, två och två, så att tavlan får plats. Håll dem korta: helst under 20 tecken. Håll ledtrådarna under 100 tecken.
 
+## Från lätt till svårt
+
+Varje runda går från lätta till svåra frågor, och spelet säger till när det trappas upp. Rundans första rad står på rundans första sida. Byts svårigheten mitt i rundan står det på sidan före frågan:
+
+- Flera spelare: ett mynt med poängen på, en rubrik och en rad om vad frågorna är värda, ovanför namnet på den som ska ha telefonen.
+- Ensam spelare: samma sak i stort, som en egen paus. Den finns bara där svårigheten byts.
+- Culture Clash: hela rundan är lika svår, så det står på rundans första sida. När ledtrådarna kommer sist i rundan står det som en rad under landet.
+
+Regler: aldrig på själva frågan. Poängen sägs alltid med samma ord (`worth` i `i18n.js`) och i ljus text. Rubriken får variera från runda till runda och får gärna vara lite skojig. Raden visas bara när den stämmer för alla spelare.
+
+Namnet på den som är på tur blir så stort det ryms, men ett ord delas aldrig mitt itu (`fitName` i `app.js`).
+
 ## Bakåt
 
 Telefonens Back-knapp gör samma sak som ringen uppe till vänster: en skärm eller en ruta i taget. Nya skärmar och rutor ska alltid gå att backa ur.
@@ -146,6 +158,7 @@ Rörelse svarar på något spelaren gör. Inget studsar eller pulserar av sig sj
 | Rätt | Medaljongen vänder sig in och ringas in med ett drag, strecken slår ut, tre stjärnor tänds. Penselstrecket under domen går uppåt och ett mynt landar per poäng, medan siffran tickar. |
 | Fel | Domen skakar till en gång. Medaljongen lossnar och blir hängande snett på sin spik. Penselstrecket sjunker ihop. |
 | Rätt och fel i Culture Clash | Samma sak med landets plakett: den tar ett skutt eller blir hängande, och figuren gör sin rörelse. Vid fel stannar figuren i sin ledsna pose. |
+| Svårigheten byts | Myntet med poängen vänder sig in, som medaljongen när en runda börjar. Spelar man ensam hörs rundans klocka. |
 | Lämna över | Telefonen med nattmössan går från den som svarade till den som är på tur. Mössan släpar efter och sätter sig på sned. |
 | Ställningen | Raderna ligger som före rundan. Mynten staplas, ett per poäng, siffrorna tickar, och sedan byter raderna plats. Rubriken med ledaren kommer sist. |
 | Kvällens slut | Pallens block växer upp, sejdeln ställs på översta steget, skummet stiger och det blir skål. Vid delad seger klirrar sejdlarna mot varandra. |

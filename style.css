@@ -280,13 +280,20 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .rmed{display:block;width:132px;height:132px;margin-bottom:8px;filter:drop-shadow(0 12px 16px rgba(0,0,0,.6));animation:coin .7s var(--spring) both}
 .pass{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
 .pass .to{color:var(--dim);font-size:19px;margin-top:20px}
-.pass .who{font:400 clamp(48px,15vw,72px)/1.02 var(--title);color:var(--brass-hi);text-shadow:0 3px 0 var(--mah-dk),0 4px 0 #0e0703;word-break:break-word;text-wrap:balance;animation:enter .5s .1s var(--ease) both}
+.pass .who{font:400 clamp(48px,15vw,72px)/1.02 var(--title);color:var(--brass-hi);text-shadow:0 3px 0 var(--mah-dk),0 4px 0 #0e0703;max-width:100%;text-wrap:balance;animation:enter .5s .1s var(--ease) both}
 /* Spelarbricka med initial i spelarens färg */
 .token{position:absolute;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;font:400 36px var(--title);color:rgba(20,10,4,.72);
   background:radial-gradient(circle at 50% 50%,var(--pc) 0 52%,rgba(0,0,0,.18) 53% 55%,var(--pc) 56%);
   box-shadow:inset 0 3px 2px rgba(255,255,255,.35),inset 0 -4px 4px rgba(0,0,0,.3),0 0 0 2px #1a0c05,0 0 0 7px var(--mah),0 0 0 8px #1a0c05,0 14px 24px rgba(0,0,0,.6)}
 .pass .medal{height:auto;filter:drop-shadow(0 10px 16px rgba(0,0,0,.7));animation:coin .7s var(--spring) both}
 .pass .about{font:400 22px/1.25 var(--title);color:var(--ink);margin-top:12px}
+/* Från lätt till svårt: det spelet säger på sidan före frågan när svårigheten byts. Poängen står alltid i ljus text. */
+.lvl,.intro .lvl,.intro.lvl p{color:var(--ink)}
+.pass p.lvl{font-size:18px;line-height:1.35;max-width:30ch;text-wrap:balance}
+.pass div.lvl{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:18px}
+.pass .lvl .coin{width:88px;height:88px;margin-bottom:6px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6));animation:coin .7s var(--spring) both}
+.pass .lvl h2{font-size:clamp(27px,8.4vw,36px);text-wrap:balance}
+.pass .lvl p{font-size:19px;max-width:28ch;text-wrap:balance}
 
 /* ---------- Frågan ---------- */
 .qwho{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
@@ -708,7 +715,7 @@ body::after{content:"";position:fixed;left:-9px;top:0;width:1px;height:1px;opaci
 /* Mössan släpar efter, åker upp när telefonen landar och sätter sig på sned */
 .enter .tel .fx-mossa{animation:mossa 1.25s both}
 @keyframes mossa{from,14%{transform:rotate(-4deg)}34%{transform:rotate(-20deg)}52%{transform:rotate(4deg);animation-timing-function:ease-out}66%{transform:translateY(-22%) rotate(12deg);animation-timing-function:ease-in}78%{transform:rotate(-14deg)}90%{transform:rotate(-6deg)}}
-.trangt .over,.trangt .brow .coins{display:none}.trangt .brow{grid-template-columns:22px 14px 1fr auto auto}
+.trangt .over,.trangt .brow .coins{display:none}.trangt .pass .about{font-size:20px}.trangt .pass .to{margin-top:14px}.trangt .brow{grid-template-columns:22px 14px 1fr auto auto}
 
 /* Vinnarens sejdel. Den ställs på pallen, skummet stiger och så blir det skål. */
 .pod .plab{position:relative;z-index:1}.pod.r1 .plab{margin-bottom:16px}

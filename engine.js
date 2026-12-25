@@ -198,24 +198,36 @@ window.Engine = (() => {
   // Lägg varvet i rundans turordning (startspelaren roterar varje runda, se turn)
   const seat = (got, r) => got.map((_, i) => got[(i + r) % got.length].id);
 
-  // Svårigheter för varven i varje runda, så att hela spelet landar nära målmixen.
-  // can = vilka svårigheter varje runda har frågor för. "Ordna" saknar 1-poängare,
-  // så den lägger i stället fler av det den har och de andra väger upp.
+  // Lägg rundans varv från lätt till svårt, med ledtrådarna sist. Ett varv kan ha fått en annan svårighet än den planerade.
+  // steps = vid vilken fråga svårigheten byts, och till vad: { 0: 1, 4: 2, 8: 3, 10: 'clues' }. Där säger spelet vad frågorna är värda.
+  // Fick spelarna olika svåra frågor i samma varv (bara när frågorna nästan är slut) säger spelet inget, för det skulle bli fel för någon.
+  function climb(laps, r) {
+    const level = l => l.every(q => q.type === 'clues') ? 'clues' : l.every(q => q.type !== 'clues' && q.d === l[0].d) ? l[0].d : 0;
+    const rank = l => level(l) === 'clues' ? 4 : l.reduce((a, q) => a + q.d, 0) / l.length;
+    const up = laps.slice().sort((a, b) => rank(a) - rank(b)), steps = {};
+    if (up.every(level)) up.forEach((l, i) => { if (!i || level(l) !== level(up[i - 1])) steps[i * l.length] = level(l); });
+    return { qs: up.flatMap(l => seat(l, r)), steps };
+  }
+
+  // Svårigheter för varven i varje runda, från lätt till svårt, så att hela spelet landar nära målmixen.
+  // Har rundan tre varv eller fler finns alla tre svårigheterna med, och har den två är de olika.
+  // can = vilka svårigheter varje runda har frågor för. Saknas en svårighet i en runda väger de andra upp.
   // Ledtrådar står utanför mixen: där bestämmer spelaren själv om det blir 3, 2 eller 1 poäng.
   function mixPlan(can, per) {
-    const N = can.length * per, out = can.map(() => []);
+    const R = can.length, N = R * per, out = can.map(() => []);
     const put = (d, k) => {
       while (k-- > 0) {
         const free = shuffle(can.map((_, i) => i)).filter(i => out[i].length < per && can[i].includes(d));
         if (!free.length) return;
         const has = i => out[i].filter(x => x === d).length;
-        out[free.sort((a, b) => has(a) - has(b) || can[a].length - can[b].length)[0]].push(d);
+        out[free.sort((a, b) => has(a) - has(b) || out[a].length - out[b].length || can[a].length - can[b].length)[0]].push(d);
       }
     };
-    // Korta spel har bara ett par varv. Då avgör slumpen om resten blir en till, så att mixen stämmer i längden.
-    const some = x => Math.floor(x) + (Math.random() < x % 1 ? 1 : 0);
-    put(3, some(N * MIX[3])); put(1, some(N * MIX[1]));
-    return out.map(ds => shuffle(ds.concat(Array(per - ds.length).fill(2))));
+    // Korta spel har bara ett par varv. Då avgör slumpen vilken svårighet resten blir, så att mixen stämmer i längden.
+    const dice = Math.random(), upTo = x => Math.ceil(N * x - dice), least = per > 2 ? R : 0;
+    const hard = Math.max(least, N - upTo(MIX[1] + MIX[2])), easy = Math.min(Math.max(least, upTo(MIX[1])), N - hard - least);
+    put(3, hard); put(1, easy);
+    return out.map(ds => ds.concat(Array(per - ds.length).fill(2)).sort());
   }
 
   // Culture Clash: vilka länder får var och en frågor om? De andras hemländer och de extra länderna (extra),
@@ -250,16 +262,16 @@ window.Engine = (() => {
 
     const fill = (r, ds, opt) => {
       cx.tags.round = {};
-      const qs = []; let last = null;
+      const laps = []; let last = null;
       for (const d of ds) {
         // Räcker inte ledtrådarna till alla blir det en vanlig fråga i stället
         const got = (d === CLUE && lap(cx, { d: 3, last, oks, types: ['clues'], step: 0 }))
-          || lap(cx, Object.assign({ d: d === CLUE ? opt.spare : d, last, oks }, opt, { any: opt.any && qs.length < 3 * n }));
+          || lap(cx, Object.assign({ d: d === CLUE ? opt.spare : d, last, oks }, opt, { any: opt.any && laps.length < 3 }));
         if (!got) break;
         last = got[0].type;
-        qs.push(...seat(got, r));
+        laps.push(got);
       }
-      return qs;
+      return climb(laps, r);
     };
 
     if (clash) {
@@ -268,25 +280,25 @@ window.Engine = (() => {
       const per = Math.max(2, Math.round(9 / n));
       for (let r = 0; r < 3; r++) {
         const k = !both ? 0 : per > 2 ? Math.round(per / 4.5) : r === 2 ? 1 : 0;
-        rounds.push({ type: 'mixed', qs: fill(r, [...Array(per - k).fill(r + 1), ...tail(k)], { types: mixed, step: 1e6, spare: r + 1 }) });
+        rounds.push({ type: 'mixed', ...fill(r, [...Array(per - k).fill(r + 1), ...tail(k)], { types: mixed, step: 1e6, spare: r + 1 }) });
       }
     } else if (mode === 'quick') {
       const per = Math.max(3, Math.round(12 / n));
       const k = both ? Math.round(per / 5) || 1 : 0;
-      rounds.push({ type: 'mixed', qs: fill(0, [...mixPlan([levels(mixed)], per - k)[0], ...tail(k)], { types: mixed, step: 5, spare: 2 }) });
+      rounds.push({ type: 'mixed', ...fill(0, [...mixPlan([levels(mixed)], per - k)[0], ...tail(k)], { types: mixed, step: 5, spare: 2 }) });
     } else if (on.length) {
       let order = shuffle(on);
       while (order.length < 4) order.push(on[Math.floor(Math.random() * on.length)]);
       order = order.slice(0, 4);
       const per = Math.max(2, Math.round(8 / n)), rest = order.filter(t => t !== 'clues'), plan = mixPlan(rest.map(t => levels([t])), per);
-      order.forEach((t, r) => rounds.push({ type: t, qs: fill(r, t === 'clues' ? Array(per).fill(3) : plan.shift(), { types: [t], step: 5 }) }));
+      order.forEach((t, r) => rounds.push({ type: t, ...fill(r, t === 'clues' ? Array(per).fill(3) : plan.shift(), { types: [t], step: 5 }) }));
     }
     // För få frågor för vanliga rundor (t.ex. bara några egna frågor): gör en blandad runda av det som finns.
     // Bara här, och bara för de tre första varven, får spelarna olika svåra frågor om det inte går på annat sätt.
     if (rounds.reduce((a, r) => a + r.qs.length, 0) < 3 * n) {
       cx = context(mine, seen, n);
       rounds.length = 0;
-      rounds.push({ type: 'mixed', qs: fill(0, mixPlan([[1, 2, 3]], Math.min(16, Math.floor(mine.length / n)))[0], { types: on, step: 5, any: true }) });
+      rounds.push({ type: 'mixed', ...fill(0, mixPlan([[1, 2, 3]], Math.min(16, Math.floor(mine.length / n)))[0], { types: on, step: 5, any: true }) });
     }
     const left = rounds.filter(r => r.qs.length);
     return {
@@ -347,14 +359,19 @@ window.Engine = (() => {
     return g.last;
   }
 
+  // Byts svårigheten till just den här frågan? 1, 2, 3 eller 'clues', annars inget. Rundans första fråga räknas också.
+  const step = g => (round(g).steps || {})[g.i];
+  // Telefonen lämnas över före varje fråga. Den som spelar ensam får bara en paus när svårigheten byts.
+  const before = g => g.players.length > 1 || (g.i > 0 && step(g)) ? 'pass' : 'question';
+
   // Gå vidare efter ett resultat
   function advance(g) {
-    if (g.phase === 'roundIntro') { g.phase = g.players.length > 1 ? 'pass' : 'question'; return g.phase; }
+    if (g.phase === 'roundIntro') { g.phase = before(g); return g.phase; }
     if (g.phase === 'pass') { g.phase = 'question'; return g.phase; }
     if (g.phase === 'result') {
       g.i++;
       g.view = null;
-      g.phase = g.i >= round(g).qs.length ? 'roundEnd' : g.players.length > 1 ? 'pass' : 'question';
+      g.phase = g.i >= round(g).qs.length ? 'roundEnd' : before(g);
       return g.phase;
     }
     if (g.phase === 'roundEnd') {
@@ -406,5 +423,5 @@ window.Engine = (() => {
     return res;
   }
 
-  return { TYPES, CLUES, COLORS, MIX, guess, maxPts, worth, modern, modernGame, clue, tagsOf, text, qid, aliases, migrateIds, shuffle, pool, valid, countByType, landsFor, newGame, round, turn, currentQ, prepare, answer, advance, standings, awards };
+  return { TYPES, CLUES, COLORS, MIX, guess, maxPts, worth, modern, modernGame, clue, tagsOf, text, qid, aliases, migrateIds, shuffle, pool, valid, countByType, landsFor, newGame, round, turn, step, currentQ, prepare, answer, advance, standings, awards };
 })();

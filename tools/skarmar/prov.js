@@ -1,6 +1,7 @@
 // Spelar appen som en människa och provar det som brukar gå sönder. Kör före varje ny version, det tar drygt en minut.
 //   export NODE_PATH=$(npm root -g)
-//   node tools/skarmar/prov.js [mapp] [filter]       filter: spel, bakåt, dubbeltryck, utan nät, ny version, stilla, krita, ljud eller en del av ett namn
+//   node tools/skarmar/prov.js [mapp] [filter]       SEG=6 före raden: som på en långsam telefon
+//   filter: spel, lätt till svårt, bakåt, dubbeltryck, utan nät, ny version, stilla, krita, ljud eller en del av ett namn
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), serve = require('./server');
 const root = path.resolve(process.argv[2] || '.'), filter = new RegExp(process.argv[3] || '.', 'i');
 const DAG = 864e5, NU = Date.now(), prov = [];
@@ -15,8 +16,8 @@ const TVA = { mode: 'evening', names: ['Astrid', 'Bo'] }, CC = { mode: 'clash', 
 
 // ---- En telefon med appen öppen ----
 let br;
-async function telefon(url, { setup = TVA, store = {}, lang = 'sv', sw = 'block' } = {}) {
-  const cx = await br.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, serviceWorkers: sw, locale: 'sv-SE' });
+async function telefon(url, { setup = TVA, store = {}, lang = 'sv', sw = 'block', hojd = 740 } = {}) {
+  const cx = await br.newContext({ viewport: { width: 360, height: hojd }, isMobile: true, hasTouch: true, serviceWorkers: sw, locale: 'sv-SE' });
   await cx.addInitScript(({ setup, store, lang }) => {
     if (localStorage.getItem('qor.settings')) return;
     localStorage.setItem('qor.settings', JSON.stringify({ lang, sound: false }));
@@ -25,7 +26,7 @@ async function telefon(url, { setup = TVA, store = {}, lang = 'sv', sw = 'block'
   }, { setup, store, lang });
   const fel = [];
   const sida = async () => {
-    const p = await cx.newPage();
+    const p = await cx.newPage(); if (process.env.SEG) await (await cx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.SEG });
     p.on('pageerror', e => fel.push(String(e))); p.on('console', m => { if (m.type() === 'error') fel.push('konsolen: ' + m.text()); });
     // Tryck på en knapp. Två tryck på samma ställe inom en halv sekund räknas som dubbeltryck, så varannan gång trycker vi en bit åt sidan.
     p.knapp = (act, arg) => p.locator(`[data-act="${act}"]${arg === undefined ? '' : `[data-arg="${arg}"]`}`).first();
@@ -48,17 +49,22 @@ async function telefon(url, { setup = TVA, store = {}, lang = 'sv', sw = 'block'
 
 // ---- Ett tryck framåt i spelet. Tar reda på vad som går att trycka på, att knappen syns och att inget ligger över den ----
 let fro = 7; const slump = n => (fro = fro * 16807 % 2147483647) % n;
-async function steg(p) {
-  const s = await p.evaluate(([a, b, ledtrad, vanster]) => {
+async function steg(p, stanna) {
+  const s = await p.evaluate(([a, b, ledtrad, vanster, stanna]) => {
     const alla = s => [...document.querySelectorAll('#app ' + s)].filter(e => !e.disabled), ta = (s, n = 0) => { const l = alla(s); return l[n % l.length]; };
     if (document.querySelector('.final-head')) return { slut: true };
+    if (stanna && JSON.parse(localStorage.getItem('qor.game')).phase === stanna) return { framme: true };
     if (document.querySelector('.opt.chosen')) return { vanta: true };
     const k = (ledtrad && ta('[data-act=clue]')) || ta('[data-act=pick]', a) || ta('[data-act=ordCheck]') || ta('[data-act=ord]:not(.picked)', b) || ta('[data-act=numReveal]') || ta('[data-act=judge]', a) || ta('[data-act=adv]');
-    const fas = JSON.parse(localStorage.getItem('qor.game')).phase, de = document.documentElement; if (!k) return { fel: 'inget att trycka på: ' + fas };
+    const g = JSON.parse(localStorage.getItem('qor.game')), fas = g.phase, de = document.documentElement; if (!k) return { fel: 'inget att trycka på: ' + fas };
+    // Raden om svårigheten: på rundans första sida och där svårigheten byts, med rätt poäng, och aldrig någon annanstans
+    const rd = g.rounds[g.r], niva = (rd.steps || {})[g.i], ska = niva && rd.type !== 'clues' && (fas === 'roundIntro' || (fas === 'pass' && g.i > 0)), rad = [...document.querySelectorAll('.lvl')].map(e => e.textContent).join(' ');
+    const ratt = niva === 'clues' ? /3 (poäng|points).*2.*1/ : RegExp(`(^|\\D)${niva} (poäng|points?)( |\\.|$)`);
+    const lvl = ska && !rad ? `säger inget om nivå ${niva}: ${fas}` : !ska && rad ? `säger "${rad}" när inget byts: ${fas}` : ska && !ratt.test(rad) ? `nivå ${niva}, men säger "${rad}"` : '';
     const r = k.getBoundingClientRect(), x = r.left + r.width * (vanster ? .25 : .75), y = r.top + r.height / 2, t = document.elementFromPoint(x, y);
-    const fel = r.bottom > innerHeight + 1 ? 'knappen syns inte' : !t || !k.contains(t) ? 'något ligger över knappen' : de.scrollWidth > innerWidth ? 'bredare än skärmen' : de.scrollHeight > innerHeight + 1 ? 'måste skrollas' : '';
-    return { x, y, fel: fel && `${fel}: ${fas}, ${k.dataset.act}, ${(document.querySelector('.q') || {}).textContent || ''}` };
-  }, [slump(1000), slump(1000), slump(3) > 0, p.sida = !p.sida]);
+    const fel = r.bottom > innerHeight + 1 ? 'knappen syns inte' : !t || !k.contains(t) ? 'något ligger över knappen' : de.scrollWidth > innerWidth ? 'bredare än skärmen' : de.scrollHeight > innerHeight + 1 ? 'måste skrollas' : /"/.test(document.getElementById('app').innerText) ? 'raka citattecken' : '';
+    return { x, y, rad: ska && rad, fel: lvl || (fel && `${fel}: ${fas}, ${k.dataset.act}, ${(document.querySelector('.q') || {}).textContent || ''}`) };
+  }, [slump(1000), slump(1000), slump(3) > 0, p.sida = !p.sida, stanna]);
   if (s.x) await p.touchscreen.tap(s.x, s.y);
   await p.waitForTimeout(s.vanta ? 60 : 30);
   return s;
@@ -77,15 +83,68 @@ for (const [namn, setup, lang] of [
   const delat = await p.spel(), vem = (r, i) => (i + r) % delat.players.length;
   delat.rounds.forEach((r, ri) => r.qs.forEach((id, i) => { const n = vem(ri, i), c = delat.bank[id].cult; if (c && [(setup.cults || setup.tcults || [])[n], ...((setup.blocks || [])[n] || [])].includes(c)) obs.add(`${delat.players[n].name} fick en fråga om ${c}`); }));
   for (const c of setup.extra || []) if (!Object.values(delat.bank).some(q => q.cult === c)) obs.add('inga frågor om det extra landet ' + c);
-  while (!s.slut && k++ < 1500) { s = await steg(p); if (s.fel) obs.add(s.fel); }
+  let sagt = 0; while (!s.slut && k++ < 1500) { s = await steg(p); if (s.fel) obs.add(s.fel); if (s.rad) sagt++; }
+  if (!sagt) obs.add('sa aldrig vad frågorna är värda');
   const h = await p.evaluate(() => JSON.parse(localStorage.getItem('qor.history') || '[]')), antal = ((h[0] || {}).p || []).map(x => x.r + x.w);
   if (!s.slut) obs.add('kom aldrig till slutet'); if (h.length !== 1) obs.add(`${h.length} spel sparade i statistiken`); if (new Set(antal).size > 1) obs.add('olika många frågor var: ' + antal);
-  await cx.close(); return [[...fel, ...obs], `${antal.reduce((a, b) => a + b, 0)} frågor`];
+  await cx.close(); return [[...fel, ...obs], `${antal.reduce((a, b) => a + b, 0)} frågor, sa till ${sagt} gånger`];
+}]);
+
+// ---- Från lätt till svårt: sidan som säger vad frågorna är värda ----
+// Spelet hoppar till varje sida där svårigheten byts. Långa namn, minsta skärmen, båda språken: allt ska synas utan att skrolla.
+const LANGA = ['Wilhelmina Mossgren', 'Maximilian Åkerlund', 'Annemarie-Kristina', 'Bartholomeus W', 'Gottfrid-Emanuel Ö', 'Ida'].map(n => n.slice(0, 18));
+const hoppa = (p, r, i, fas, andra = '') => p.evaluate(([r, i, fas, andra]) => { const g = JSON.parse(localStorage.getItem('qor.game')); g.r = r; g.i = i; g.phase = fas; g.view = null; if (andra === 'gammalt') g.rounds.forEach(x => { delete x.steps; }); localStorage.setItem('qor.game', JSON.stringify(g)); }, [r, i, fas, andra])
+  .then(() => p.reload()).then(() => p.waitForSelector('[data-act=resume]')).then(() => p.tryck('resume')).then(() => p.waitForSelector('.hud')).then(() => p.waitForTimeout(120));
+for (const [namn, setup, lang] of [['kvällsomgång, sex långa namn', { mode: 'evening', names: LANGA }, 'sv'], ['kvällsomgång, sex långa namn, engelska', { mode: 'evening', names: LANGA }, 'en'], ['Culture Clash, sex långa namn', { mode: 'clash', names: LANGA, cults: ['jp', 'nz', 'gb', 'us', 'il', 'au'] }, 'sv'], ['Culture Clash, sex långa namn, engelska', { mode: 'clash', names: LANGA, cults: ['jp', 'nz', 'gb', 'us', 'il', 'au'], extra: ['de', 'fr', 'it', 'se', 'fi'] }, 'en'], ['snabbspel, ensam', { mode: 'quick', names: LANGA.slice(0, 1) }, 'sv'], ['snabbspel, ensam, engelska', { mode: 'quick', names: LANGA.slice(0, 1) }, 'en']])
+  prov.push(['lätt till svårt: minsta skärmen, ' + namn, async ({ url }) => {
+    const { p, fel, cx } = await telefon(url, { setup, lang, hojd: 640 }); await p.starta(setup.mode); const g = await p.spel(); let n = 0;
+    for (const [r, rd] of g.rounds.entries()) for (const i of Object.keys(rd.steps || {}).map(Number)) {
+      await hoppa(p, r, i, i ? 'pass' : 'roundIntro'); n++;
+      const f = await p.evaluate(ska => {
+        if (ska !== !!document.querySelector('.lvl')) return ska ? 'raden saknas' : 'raden finns fast rundan redan förklarar poängen';
+        const ut = [...document.querySelectorAll('.lvl,.intro>*,.pass>*,.btn')].filter(e => e.offsetParent), l = ut.map(e => [e, e.getBoundingClientRect()]).filter(([, b]) => b.height), t = e => (e.textContent || e.className).trim().slice(0, 30);
+        for (const [e, b] of l) if (b.top < 60 || b.bottom > innerHeight + 1 || b.left < 0 || b.right > innerWidth + 1) return 'utanför skärmen: ' + t(e);
+        for (const [e, b] of l) for (const [f, c] of l) if (e !== f && !e.contains(f) && !f.contains(e) && b.top < c.top && b.bottom > c.top + 1 && b.left < c.right && c.left < b.right) return `${t(e)} ligger på ${t(f)}`;
+        const vem = document.querySelector('.who'), txt = vem && vem.firstChild;   // namnet delas aldrig mitt i ett ord
+        for (const m of vem ? txt.data.matchAll(/[^\s-]+/g) : []) { const o = document.createRange(); o.setStart(txt, m.index); o.setEnd(txt, m.index + m[0].length); if (new Set([...o.getClientRects()].map(b => Math.round(b.top))).size > 1) return `${m[0]} delas på två rader`; }
+        return document.documentElement.scrollHeight > innerHeight + 1 ? 'måste skrollas' : '';
+      }, rd.type !== 'clues');
+      if (f) fel.push(`runda ${r + 1}, fråga ${i + 1}: ${f}`);
+    }
+    if (!n) fel.push('hittade inga byten'); await cx.close(); return [fel, n + ' sidor'];
+  }]);
+prov.push(['lätt till svårt: frågan står på samma ställe med och utan rad', async ({ url }) => {
+  let n = 0; const alla = [];
+  for (const setup of [{ mode: 'quick', names: ['Astrid'] }, { mode: 'evening', names: ['Astrid', 'Bo'] }]) {
+    const { p, fel, cx } = await telefon(url, { setup }); await p.starta(setup.mode); const g = await p.spel(), lage = () => p.evaluate(() => [...document.querySelectorAll('.q,.fr,.opt,.btn,.hud,.ticks')].map(e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round).join(); }).join(' '));
+    for (const [r, rd] of g.rounds.entries()) for (const i of Object.keys(rd.steps || {}).map(Number).filter(i => i && rd.type !== 'order').slice(0, 2)) {
+      await hoppa(p, r, i, 'question'); const med = await lage(); await hoppa(p, r, i, 'question', 'gammalt'); if (await lage() !== med) fel.push(`runda ${r + 1}, fråga ${i + 1} flyttar sig`); n++;
+      await p.evaluate(g => localStorage.setItem('qor.game', JSON.stringify(g)), g);
+    }
+    alla.push(...fel); await cx.close();
+  }
+  if (!n) alla.push('hittade inga byten'); return [alla, n + ' frågor'];
+}]);
+prov.push(['lätt till svårt: pausen för den som spelar ensam', async ({ url }) => {
+  const { p, fel, cx } = await telefon(url, { setup: { mode: 'quick', names: ['Astrid'] } }); await p.starta('quick'); const g = await p.spel(), byten = Object.keys(g.rounds[0].steps || {}).map(Number).filter(Boolean);
+  if (byten.length < 2) fel.push('för få byten: ' + byten); else {
+    // Från svaret före bytet: nästa tryck ger pausen, sedan kommer frågan
+    await hoppa(p, 0, byten[0] - 1, 'question'); await svara(p); await p.tryck('adv'); if (await p.skarm() !== 'spel: pass') fel.push('ingen paus, utan ' + await p.skarm());
+    if (/Skicka telefonen/.test(await p.locator('#app').textContent())) fel.push('ber en ensam spelare att skicka telefonen');
+    for (const vill of [AV, 'spel: pass', AV]) { await p.evaluate(() => history.back()); await p.waitForTimeout(300); if (await p.skarm() !== vill) fel.push(`bakåt gav ${await p.skarm()}, skulle vara ${vill}`); }
+    await p.evaluate(() => history.back()); await p.waitForTimeout(700); await p.tryck('adv'); if (await p.skarm() !== 'spel: question') fel.push('efter pausen kom ' + await p.skarm());
+    // Med avstängd rörelse står sidan still från början
+    await p.emulateMedia({ reducedMotion: 'reduce' }); await hoppa(p, 0, byten[1], 'pass'); if (!await p.locator('.lvl').count()) fel.push('raden saknas'); const ror = await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length); if (ror) fel.push('rör sig trots avstängd rörelse');
+  }
+  // Ett spel som sparades i en äldre version säger inget, men går att spela klart
+  await hoppa(p, 0, 0, 'roundIntro', 'gammalt'); if (await p.locator('.lvl').count()) fel.push('säger något i ett gammalt spel'); let s = {}; for (let k = 0; k < 400 && !s.slut; k++) { s = await steg(p); if (s.fel) fel.push(s.fel); } if (!s.slut) fel.push('det gamla spelet kom aldrig till slutet');
+  await cx.close(); return [fel, byten.length + ' pauser'];
 }]);
 
 // ---- Telefonens Back-knapp: en skärm eller ruta i taget, och en fråga innan spelet avslutas ----
 const VS = 'Vilka spelar?', IN = 'Inställningar', ST = 'Statistik', AV = 'ruta: Avsluta spelet?', T = (...a) => a;
-const svara = async p => { for (let k = 0; k < 40 && (await p.spel()).phase !== 'result'; k++) await steg(p); };
+// Svara på frågan och stanna på svaret. Skärmen kan bytas när som helst, så steg får själv se efter om vi är framme.
+const svara = async p => { for (let k = 0; k < 80 && !(await steg(p, 'result')).framme; k++); };
 for (const [namn, setup, tryck, vill] of [
   ['Vilka spelar', TVA, [T('setup', 'evening')], ['start']], ['kategorier', TVA, [T('setup', 'evening'), T('catsOpen')], [VS, 'start']],
   ['länder', CC, [T('setup', 'clash'), T('lands')], [VS, 'start']], ['hemland', CC, [T('setup', 'clash'), T('cultOpen', 'p0')], [VS, 'start']],
@@ -136,9 +195,13 @@ for (const lang of ['sv', 'en']) prov.push(['katalogen: filter och sökning, ' +
   await p.tryck('katMore'); if (await p.locator('.kq').count() !== 80) fel.push('Visa fler gav ' + await p.locator('.kq').count());
   await p.evaluate(() => scrollTo(0, 0)); await p.tryck('katOpen', 'cat'); await p.tryck('katSet', 'cat:geo'); await p.tryck('katOpen', 'src'); await p.tryck('katSet', 'src:culture-nz');   // geografi finns inte där: alla kategorier visas
   await p.tryck('katOpen', 'cat'); await p.tryck('katSet', 'cat:food'); await p.tryck('katSet', 'd:2');
-  const fick = (await p.locator('.kq h3').allTextContents()).sort(), vill = nz.map(q => q.q[lang === 'sv' ? 0 : 1]).sort(); if (String(fick) !== String(vill)) fel.push('Nya Zeeland, 2 p, mat: ' + fick.join(' / '));
+  const rakt = t => t.replace(/[“”]/g, '"'), fick = (await p.locator('.kq h3').allTextContents()).map(rakt).sort(), vill = nz.map(q => rakt(q.q[lang === 'sv' ? 0 : 1])).sort(); if (String(fick) !== String(vill)) fel.push('Nya Zeeland, 2 p, mat: ' + fick.join(' / '));
   if (await p.locator('.kq .ka').count() !== nz.length || await p.locator('.kq .kf').count() !== nz.filter(q => q.fun).length) fel.push('svar eller fun fact saknas');
   await p.fill('#katFind', 'pavlova'); if (await antal() !== nz.filter(q => /pavlova/i.test(JSON.stringify([q.q, q.a, q.w, q.fun]))).length) fel.push('sökningen gav ' + await antal());
+  // Citattecken ska vara riktiga på skärmen, och procent skrivas som man gör på språket
+  await p.tryck('katClear'); const visa = async (q, sel) => { await p.fill('#katFind', q); return p.locator('.kq').first().locator(sel).textContent(); };
+  const cit = await visa('Sin City', 'h3'); if (!cit.includes(lang === 'sv' ? '”Sin City”' : '“Sin City”')) fel.push('citattecken: ' + cit);
+  const pr = fs.readdirSync(path.join(root, 'packs/bas')).flatMap(f => las('packs/bas/' + f)).find(q => q.unit === '%'), svar = await visa(pr.q[lang === 'sv' ? 0 : 1], '.ka'); if (!RegExp(lang === 'sv' ? '^\\d[\\d,]*\\s%$' : '^\\d[\\d.]*%$').test(svar)) fel.push('procent: ' + svar);
   await p.fill('#katFind', 'xyzzy'); if (await p.locator('.kq').count()) fel.push('nonsens gav träffar'); await p.tryck('katClear'); if (await antal() !== totalt) fel.push('rensa filter gav ' + await antal());
   if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fel.push('bredare än skärmen');
   await cx.close(); return [fel, `${totalt} frågor`];
