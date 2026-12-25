@@ -238,11 +238,13 @@ Plakett
 | USA | mörkrött, marinblått, vitt | rödvitrandigt band på marinblått | hamburgare | Frihetsgudinnan | hon vinkar med facklan | 80 kB | i spelet från version 27 |
 | Tyskland | svart, guldgult, rött | band i svart, rött och guld på guldgult | kringla | ölsejdel med tennlock | locket slår upp | 93 kB | i spelet från version 27 |
 | Italien | mörkgrönt, vitt, rött | band i grönt, vitt och rött på vitt | pizzabit | lutande tornet i Pisa | tornet rätar upp sig | 89 kB | i spelet från version 27 |
-| Frankrike | blått, ljusblått, vitt, rött | band i blått, vitt och rött på ljusblått | croissant | Eiffeltornet | fyrverkeri tänds | 129 kB | godkänd, väntar på frågor. Värdena står i `vantar.json`. |
+| Frankrike | blått, ljusblått, vitt, rött | band i blått, vitt och rött på ljusblått | croissant | Eiffeltornet | fyrverkeri tänds | 129 kB | i spelet från version 28 |
 
 Fälten hittills: fem blå, två svarta, två mörkröda och två mörkgröna. Låt nästa land få en annan färg om landets färger tillåter det.
 
 **Vad Storbritannien, USA, Tyskland, Italien och Frankrike lärde oss:** ta det mest självklara motivet direkt. Luftballongen, gökuret och citronerna i första kortet byttes alla mot något folk ser på en sekund. Fem länder går att rita i ett svep när `malad` gör grovjobbet. Rita klart alla, lägg dem bredvid de gamla och rita om det svagaste, i stället för att putsa färdigt ett i taget. Prova rörelsen och alla frågor i en kopia av appen innan Joel får se något. Och håll kanten enkel: alla fem ritades först med blommor och småsaker i kanten, och alla fem fick göras om. Tanken bakom var fin, men den syntes inte. Med bandet är kanten dessutom det snabbaste på hela plaketten, en rad med färger. När de sex äldre länderna fick samma band syntes det direkt att alla elva hör ihop.
+
+**Vad Frankrikes frågor lärde oss:** när plaketten redan är godkänd tar frågorna nästan all tid, och det mesta av den går åt till källorna. Leta därför fakta först och skriv sedan, inte tvärtom. Några kända historier om Frankrike föll för att ingen läsbar källa bar dem, bland annat den om den hyrda fjortonde middagsgästen. En fråga har bara en källa, så ledtrådarna i en ledtrådsfråga måste gå att styrka på samma sida. Och skriver man ett helt land på en gång hamnar för mycket under samma ämnestagg: dela upp historia i flera (kungarna, revolutionen, Paris) så att spelet får något att välja på.
 
 **Vad putsningen i version 24 lärde oss:** lägg alla länder bredvid varandra i telefonens storlek innan Joel får se något. Svagheter som inte syns när man tittar på ett land i taget syns direkt då. En ny version ska alltid jämföras med den gamla: Finlands första nya blad såg ut som lönn och var sämre än de som redan satt där.
 
