@@ -247,8 +247,8 @@ Plakett
 | Australien | mörkgrönt, guldgult | band i grönt, guldgult och grönt på guld | tre wattlebollar med blad | känguru med unge | kängurun hoppar | 107 kB | i spelet från version 23, omritad i 32 |
 | Finland | nattblått, flaggblått, vitt | band i vitt, blått och vitt på blått | snöflinga | bastu med vihta, stäva och granar | ångan stiger | 96 kB | i spelet från version 23, omritad i 32 |
 | Israel | blått, vitt, guld | band i blått, vitt och blått på vitt | uppskuret granatäpple | davidsstjärna och menora | stjärnan glimmar | 135 kB | i spelet från version 23, omritad i 32 |
-| Storbritannien | marinblått, rött, vitt | band i blått, vitt och rött på rött | tekopp | vakt i björnskinnsmössa | mössan hoppar | 87 kB | i spelet från version 27, omritad i 32 |
-| USA | mörkrött, marinblått, vitt | rödvitrandigt band på marinblått | hamburgare | Frihetsgudinnan | hon vinkar med facklan | 90 kB | i spelet från version 27, omritad i 32 |
+| Storbritannien | marinblått, rött, vitt | band i blått, vitt och rött på rött | tekopp | vakt i björnskinnsmössa framför en låg häck med rosor | mössan hoppar | 92 kB | i spelet från version 27, omritad i 32 |
+| USA | mörkrött, marinblått, vitt | rödvitrandigt band på marinblått | hamburgare | Frihetsgudinnan med hamnens vågor nedanför | hon vinkar med facklan | 93 kB | i spelet från version 27, omritad i 32 |
 | Tyskland | svart, guldgult, rött | band i svart, rött och guld på guldgult | kringla | ölsejdel med tennlock | locket slår upp | 96 kB | i spelet från version 27, omritad i 32 |
 | Italien | mörkgrönt, vitt, rött | band i grönt, vitt och rött på vitt | pizzabit | lutande tornet i Pisa | tornet rätar upp sig | 95 kB | i spelet från version 27, omritad i 32 |
 | Frankrike | blått, ljusblått, vitt, rött | band i blått, vitt och rött på ljusblått | croissant | Eiffeltornet | fyrverkeri tänds | 128 kB | i spelet från version 28, omritad i 32 |

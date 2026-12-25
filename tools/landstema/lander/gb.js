@@ -56,6 +56,13 @@ const ben=()=>{const x=duk(300,236,6);fr=23;const rund=(m,k)=>(a,b)=>.86-Math.ab
  // hakremmen av mässing: går upp längs kinderna så att den räcker när mössan hoppar
  const K=kurva([[C-22.4,70],[C-22.6,88],[C-18,104],[C-9,113.6],[C,116],[C+9,113.6],[C+18,104],[C+22.6,88],[C+22.4,70]],8);linje(x,K,5,5,'#6b4308');linje(x,K,3.6,3.6,GULD);K.forEach((p,i)=>i%4===2&&prick(x,...p,1.1,'#fff0b8'));
  return x};
+/* ---------- bakom vakten: en låg klippt häck med röda rosor, utan mässingstråd ---------- */
+const bak=()=>{const x=duk(300,236,6),L=['#12351f','#2f6b38','#8db85a'];fr=37;
+ const topp=a=>206-3.2*Math.sin((a-92)/200*Math.PI)+(a<104?(104-a)**2*.09:0)+(a>288?(a-288)**2*.12:0);
+ const P=[[92,235.6,1]];for(let a=92;a<=296;a+=6)P.push([a,topp(a)+G()*.5]);P.push([296,235.6,1]);mjuk(x,P);x.fillStyle=L[0];x.fill();x.save();x.beginPath();x.rect(88,190,211,45.6);x.clip();
+ for(let i=0;i<900;i++){const a=92+R()*204,y=topp(a),b=y+R()**.8*(235-y),t=Math.max(0,Math.min(1,.80-(b-y)/30-(a-92)/1100+G()*.16));drag(x,a,b,R()*TAU,4.8,3.5,0,.8);x.fillStyle=t<.5?bl(L[0],L[1],t*2):bl(L[1],L[2],t*2-1);x.fill()}
+ for(const[a,b,r]of[[104,214,4.6],[121,222,4.2],[127,209,4.4],[140,218,4],[254,210,4.4],[261,221,4.2],[274,212,4.6],[287,220,4.2]]){prick(x,a,b,r+1.2,'#4a0a12');ros(x,a,b,r+1.3,['#c9202e','#f0625a','#ffd0a0'],6)}
+ x.restore();return x};
 /* ---------- kanten: ett band i blått, vitt och rött som i Union Jack ---------- */
 const BOTTEN='#b01e2a',FLAGGA=[['#27449a',3],['#fbf5e6',1.6],['#c8202f',3.4],['#fbf5e6',1.6],['#27449a',3]];
 /* ---------- hörnen: en kopp te med ånga ---------- */
@@ -66,4 +73,4 @@ const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12);const M='#3d0810';x.translate(
  mjuk(x,[[4.6,12,1],[21.4,12,1],[20.4,18],[16.8,22.6],[13,23.2],[9.2,22.6],[5.6,18]]);x.fillStyle='#fffaf0';x.fill();x.save();mjuk(x,[[4.6,12,1],[21.4,12,1],[20.4,18],[16.8,22.6],[13,23.2],[9.2,22.6],[5.6,18]]);x.clip();x.fillStyle='#2d55a8';x.fillRect(4,15,18,2.6);x.fillStyle='rgba(120,90,70,.22)';x.fillRect(17,11,6,13);for(const a of[7,10,13,16,19])prick(x,a,16.3,.8,'#ffe08a');x.restore();
  mjuk(x,[[4.6,12,1],[21.4,12,1],[20.4,18],[16.8,22.6],[13,23.2],[9.2,22.6],[5.6,18]]);x.lineWidth=.6;x.strokeStyle=M;x.stroke();
  x.beginPath();x.ellipse(13,12,8.4,2.1,0,0,TAU);x.fillStyle='#fffaf0';x.fill();x.stroke();x.beginPath();x.ellipse(13,12.2,6.8,1.35,0,0,TAU);x.fillStyle='#a4551c';x.fill();return[x,m]};
-const LAND={kropp,ben,horn,band:FLAGGA,falt:'#161f45',val:'uppratt'};
+const LAND={kropp,bak,ben,horn,band:FLAGGA,falt:'#161f45',val:'uppratt'};
