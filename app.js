@@ -179,21 +179,23 @@
   const tall = () => document.documentElement.scrollHeight > innerHeight + 1;
   const spill = el => { const t = el.querySelector('.txt') || el.lastElementChild; return t.getBoundingClientRect().bottom > el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).borderBottomWidth) + 1; };
   const lines = q => { const c = getComputedStyle(q); return Math.round((q.clientHeight - 2 * parseFloat(c.paddingTop)) / parseFloat(c.lineHeight)); };
+  // Stor text som är för bred eller gör sidan för hög krymper två pixlar i taget tills den får plats
+  const wide = el => el.scrollWidth > el.clientWidth;
+  const shrink = (el, big, min) => { for (let px = parseFloat(getComputedStyle(el).fontSize); px > min && big(el);) el.style.fontSize = (px -= 2) + 'px'; };
   // Namnet på den som är på tur: så stort som det ryms utan att ett ord delas mitt itu. På små skärmar går texten före figuren,
   // och först när det inte räcker blir namnet ännu mindre.
   function fitName() {
     const el = document.querySelector('.pass .who'); if (!el) return;
     el.style.cssText = '';
-    let px = parseFloat(getComputedStyle(el).fontSize);
-    const shrink = (big, min) => { while (px > min && big()) el.style.fontSize = (px -= 2) + 'px'; }, wide = () => el.scrollWidth > el.clientWidth;
-    shrink(wide, 28); if (wide()) el.style.overflowWrap = 'anywhere';
-    app.classList.toggle('trangt', tall()); shrink(tall, 28);
+    shrink(el, wide, 28); if (wide(el)) el.style.overflowWrap = 'anywhere';
+    app.classList.toggle('trangt', tall()); shrink(el, tall, 28);
   }
   function fitBoard() {
     app.classList.remove('long', 'trangt', ...TIGHT);
     fitName();
     if (document.querySelector('.brow')) app.classList.toggle('trangt', tall());   // ställningen på små skärmar: texten går före mynten
-    if (document.querySelector('.verdict')) TIGHT.some(c => { if (tall()) app.classList.add(c); else return true; });
+    const dom = document.querySelector('.verdict h2');
+    if (dom) { dom.style.fontSize = ''; TIGHT.some(c => { if (tall()) app.classList.add(c); else return true; }); shrink(dom, wide, 30); }   // "Wrong!" får inte gå in över landets plakett
     const el = document.querySelector('.fr');
     if (el) {
       const g = S.game, slate = el.classList.contains('slate'), steps = FIT[slate ? 'slate' : 'plak'], q = el.querySelector('.q');
@@ -493,9 +495,15 @@
     return !v || v === 'clues' ? '' : g.mode === 'clash' && v > 1 ? `${C.up[v][0]}. ${C.worth[v]}` : vary(C.start[v], g);
   };
   const climbUp = g => { const v = g.i && Engine.step(g), C = L().climb; return v ? { v, head: vary(C.up[v], g), worth: C.worth[v] } : null; };
+  // Culture Clash: vilka länder blir det frågor om? Spelar man ensam, eller har alla samma hemland, finns inga andra hemländer att fråga om.
+  const clashLands = g => {
+    const ex = g.extra || [], solo = g.players.length < 2, list = ex.length > 4 ? L().manyLands(ex.length) : names(ex);
+    if (!solo && new Set(g.players.map(p => p.culture).filter(Boolean)).size > 1) return L().clashHelp + (ex.length ? ' ' + L().clashExtra(list) : '');
+    return ex.length ? L().clashOnly(list, solo) : L().clashOpen(solo);
+  };
   phases.roundIntro = g => {
     const cl = g.mode === 'clash', only = Engine.step(g) === 'clues';   // bara ledtrådar: reglerna för dem säger redan poängen
-    const help = [cl ? (g.r ? '' : L().clashHelp + ((g.extra || []).length ? ' ' + L().clashExtra(names(g.extra)) : '')) : only ? '' : L().typeHelp[Engine.round(g).type], only ? L().typeHelp.clues : ''].filter(Boolean).join(' ');
+    const help = [cl ? (g.r ? '' : clashLands(g)) : only ? '' : L().typeHelp[Engine.round(g).type], only ? L().typeHelp.clues : ''].filter(Boolean).join(' ');
     const start = climbStart(g);
     return `${hud(g)}<div class="intro">${roundMedal(g, g.r, 'rmed')}<h2>${roundName(g, g.r)}</h2>${help ? `<p>${help}</p>` : ''}${start ? `<p class="lvl">${start}</p>` : ''}</div>
     <button class="btn" data-act="adv">${L().letsGo}</button>`;
@@ -673,6 +681,8 @@
     if (q.type === 'clues') q.clues.forEach((c, k) => { e['c' + k] = sv(c); });
     return e;
   }
+  // Tal som man skriver dem: 1 000 och 12,5 på svenska, 1,000 och 12.5 på engelska
+  const num = t => { t = String(t).replace(/\s/g, ''); return parseFloat((settings.lang === 'en' ? t.replace(/,(?=\d{3}(\D|$))/g, '') : t).replace(',', '.')); };
   function fromEdit(e) {
     const T = s => s.trim();
     const q = { type: e.type, d: +e.d };
@@ -680,7 +690,7 @@
     if (T(e.fun)) q.fun = T(e.fun);
     if (e.type === 'classic') { q.a = T(e.a); q.w = [e.w0, e.w1, e.w2].map(T).filter(Boolean); if (!q.q || !q.a || !q.w.length) return null; }
     if (e.type === 'order') { q.items = [0, 1, 2, 3].map(k => ({ x: T(e['i' + k]), v: T(e['v' + k]) })).filter(it => it.x).map(it => it.v ? it : { x: it.x }); if (!q.q || q.items.length < 3) return null; }
-    if (e.type === 'number') { q.a = parseFloat(String(e.num).replace(',', '.')); q.tol = Math.abs(parseFloat(String(e.tol).replace(',', '.')) || 0); if (T(e.unit)) q.unit = T(e.unit); if (!q.q || isNaN(q.a)) return null; }
+    if (e.type === 'number') { q.a = num(e.num); q.tol = Math.abs(num(e.tol) || 0); if (T(e.unit)) q.unit = T(e.unit); if (!q.q || isNaN(q.a)) return null; }
     if (e.type === 'clues') { q.clues = [e.c0, e.c1, e.c2].map(T); q.a = T(e.a); q.w = [e.w0, e.w1, e.w2].map(T).filter(Boolean); if (!q.q || !q.a || !q.w.length || q.clues.some(c => !c)) return null; q.d = Engine.CLUES; }
     q.d = Math.min(q.d, Engine.maxPts(q));
     return q;
@@ -719,7 +729,7 @@
     }
     return `<div class="top">${backBtn()}<div class="ttl"><h2>${L().custom}</h2></div>${krita('penna')}</div>
     <p class="intro-p">${L().customIntro}</p>
-    <div class="clist">${list.length ? list.map((q, i) => `<div class="citem"><span class="tx">${esc(sv(q.q))}<small>${L().types[q.type] || q.type}, ${q.type === 'clues' ? '1–3' : q.d} ${L().pts}</small></span><button class="btn ghost" data-act="editOpen" data-arg="${i}">${L().edit}</button><button class="ring sm" data-act="editDel" data-arg="${i}" aria-label="${L().del}">${ICO.x}</button></div>`).join('') : `<p class="center intro-p" style="padding:18px 0">${L().noCustom}</p>`}</div>
+    <div class="clist">${list.length ? list.map((q, i) => `<div class="citem"><span class="tx">${esc(sv(q.q))}<small>${L().types[q.type] || q.type}, ${q.type === 'clues' ? '1–3' : q.d} ${q.d === 1 ? L().pt : L().pts}</small></span><button class="btn ghost" data-act="editOpen" data-arg="${i}">${L().edit}</button><button class="ring sm" data-act="editDel" data-arg="${i}" aria-label="${L().del}">${ICO.x}</button></div>`).join('') : `<p class="center intro-p" style="padding:18px 0">${L().noCustom}</p>`}</div>
     <div class="stackbtns"><button class="btn ghost" data-act="exportQ" ${list.length ? '' : 'disabled'}>${L().exportBtn}</button><button class="btn ghost" data-act="importToggle">${L().importBtn}</button></div>
     ${S.exportText ? `<textarea id="exportBox" readonly>${esc(S.exportText)}</textarea>` : ''}
     ${S.importOpen ? `<div class="card form"><textarea id="importBox" placeholder="${L().importPh}"></textarea></div>` : ''}
@@ -923,13 +933,12 @@
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   function render() {
     applyTheme();
-    if (S.screen === 'game' && S.game) {
-      if (S.game.phase === 'final') store.set('game', null); else store.set('game', S.game);
-    }
     const g = S.game;
     const key = S.screen + (S.screen === 'stats' ? S.tab : S.screen === 'player' ? S.who : S.screen === 'duel' ? S.duel : '') + (S.screen === 'game' && g ? g.phase + g.r + '.' + g.i : '') + (S.edit ? 'e' : '');
     const fresh = key !== lastKey;
     app.innerHTML = (screens[S.screen] || screens.home)() + modalHtml();
+    // Spelet sparas när sidan är ritad. Då finns svarens ordning med, så att den är densamma om appen laddas om mitt i en fråga.
+    if (S.screen === 'game' && g) store.set('game', g.phase === 'final' ? null : g);
     // En enda inmarsch per ny skärm, inte vid varje liten ändring
     app.classList.remove('enter');
     app.classList.toggle('fraga', S.screen === 'game' && !!g && g.phase === 'question');   // här får inget röra sig, bara tonas in
@@ -1289,7 +1298,11 @@
     catsOpen(v) { S.catFor = v; S.modal = 'cats'; render(); },
     land(c, el) { settings.lands[c] = el.checked; saveSettings(); S.err = ''; if (!el.checked) S.setup.extra = (S.setup.extra || []).filter(x => x !== c); if (el.checked) fetchLand(c); else { delete (S.getting || {})[c]; Lib.drop(landOf(c)).then(render); } },
     landsAll() { cultures().forEach(p => { settings.lands[p.culture] = true; }); saveSettings(); cultures().filter(p => !Lib.has(p)).forEach(p => fetchLand(p.culture)); render(); },
-    reportsOpen() { acts.push('reports', {}); },
+    reportsOpen() {
+      acts.push('reports', {});
+      // Vilka som är rättade står i paketen, och de är inte inlästa förrän ett spel har startat
+      if (reports().length) Lib.all().then(({ packs }) => { ALIAS = Engine.aliases(packs); if (S.screen === 'reports') render(); });
+    },
     repOpen() { S.rep = { r: '', c: '' }; S.modal = 'rep'; render(); },
     // Ändra bara knapparna, så att arket inte glider in igen
     repWhy(k, b) { S.rep.r = k; b.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); app.querySelector('[data-act=repSave]').disabled = false; },
@@ -1357,7 +1370,7 @@
   // Då går telefonens bakåtknapp ett steg tillbaka i taget och stänger appen bara från startsidan.
   // sync() körs efter varje ändring på skärmen och ser till att historiken är lika djup som appen.
   const START = { home: 0, game: 6 };      // ett pågående spel har extra steg, så att flera bakåttryck i rad inte råkar stänga appen
-  const NAV = { at: 0, moving: false, back: false };
+  const NAV = { at: 0, moving: false, back: false, timer: 0 };
   function depth() {
     const root = S.trail.length ? S.trail[0].screen : S.screen;
     const base = root === 'game' && !(S.game && S.game.phase !== 'final') ? 1 : root in START ? START[root] : 1;
@@ -1369,7 +1382,9 @@
     try {
       // Nya steg läggs aldrig till av själva bakåttrycket: webbläsaren hoppar över steg som ingen tryckt fram
       while (NAV.at < want && !NAV.back) history.pushState({ nc: ++NAV.at }, '');
-      if (NAV.at > want) { NAV.moving = true; history.go(want - NAV.at); setTimeout(() => { NAV.moving = false; }, 1500); }
+      // Klockan är bara en reserv om svaret aldrig kommer. Det får bara finnas en, annars stänger den förra av väntan för tidigt
+      // och vårt eget hopp ser ut som ett tryck på Back.
+      if (NAV.at > want) { NAV.moving = true; history.go(want - NAV.at); clearTimeout(NAV.timer); NAV.timer = setTimeout(() => { NAV.moving = false; }, 1500); }
     } catch (e) { NAV.moving = false; }
   }
   // Ett steg bakåt, precis som knapparna på skärmen
@@ -1442,7 +1457,8 @@
   });
   app.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.dataset.inp === 'ren') { e.preventDefault(); acts.renameDo(); }
-    if (e.key === 'Enter' && e.target.dataset.inp === 'name') { e.preventDefault(); const i = +e.target.dataset.i; const nx = document.getElementById('pl' + (i + 1)); if (nx) nx.focus(); else startGame(); }
+    const rad = { name: 'pl', team: 'team' }[e.target.dataset.inp];
+    if (e.key === 'Enter' && rad) { e.preventDefault(); const nx = document.getElementById(rad + (+e.target.dataset.i + 1)); if (nx) nx.focus(); else startGame(); }
   });
 
   // ---------- Start (överlever omladdning vid ny version) ----------
