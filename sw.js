@@ -1,27 +1,27 @@
-// Nightcap version 39: fungerar offline. Versionen och de två listorna skrivs hit av tools/register.js.
+// Nightcap version 40: fungerar offline. Versionen och de två listorna skrivs hit av tools/register.js.
 //
 // Appens filer ligger i en cache per version (APP). Frågepaketen ligger i en egen cache som överlever nya versioner (se bibliotek.js).
 // Varje fil har ett fingeravtryck. Därför går det att veta exakt vilka filer som är nya: resten tas från den gamla versionen, och det som
 // redan har hämtats ligger kvar om hämtningen avbryts. Telefonen byter version först när allt är på plats, så gamla och nya filer blandas aldrig.
-const VERSION='39';
-const APP='nightcap-v39-23f15b53';
+const VERSION='40';
+const APP='nightcap-v40-fce383a2';
 const PACKS='nightcap-paket';
 // [fil, fingeravtryck, byte]
 const FILES=[
 ["./","c925fc9c",1770],
-["version.js","f4e12983",167],
+["version.js","b09c8538",167],
 ["index.html","c925fc9c",1770],
 ["style.css","643b6fa3",72385],
 ["manifest.webmanifest","704ea3ee",582],
-["i18n.js","3d3f0c5c",39019],
+["i18n.js","f5eedccd",39192],
 ["packs/register.js","83760fbb",18847],
-["bibliotek.js","b57561b9",5777],
+["bibliotek.js","e76b210d",5904],
 ["engine.js","decf63e6",24676],
 ["stats.js","a6fe9f27",14287],
 ["katalog.js","dc676a65",2450],
 ["sfx.js","3987aa42",6527],
 ["krita.js","cc1ce164",7593],
-["app.js","1f034d3e",125847],
+["app.js","b9a5792d",126011],
 ["img/cat-art.webp","57665c8f",5814],
 ["img/cat-body.webp","685ed5c7",5740],
 ["img/cat-faith.webp","be130d8c",5962],
@@ -132,6 +132,7 @@ const hela=u=>new URL(u,location.href).href,vag=u=>new URL(u,location.href).path
 const avtryck=async data=>[...new Uint8Array(await crypto.subtle.digest('SHA-1',data))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,8);
 const stammer=async(r,h)=>await avtryck(await r.clone().arrayBuffer())===h;
 const sov=ms=>new Promise(ok=>setTimeout(ok,ms));
+const full=e=>!!e&&e.name==='QuotaExceededError';          // telefonen har inte plats för mer
 
 // Läser en hel fil från nätet. Kommer inget på 15 sekunder är nätet borta, även om telefonen inte har märkt det.
 async function las(u,cache){
@@ -155,14 +156,14 @@ async function hamta(c,u,h){
       const[hel,typ]=await las(u,n?'reload':'default');
       if(h&&await avtryck(hel)!==h)throw new Error('fel innehåll: '+u);
       return await c.put(u,new Response(hel,{headers:{'content-type':typ}}));
-    }catch(e){if(n>2)throw e}
+    }catch(e){if(n>2||full(e))throw e}
     await sov(n*1000);
   }
 }
 
-// Berättar för startsidan hur långt hämtningen har kommit
-async function beratta(p){
-  for(const k of await self.clients.matchAll({includeUncontrolled:true,type:'window'}))k.postMessage({nc:'hamtar',v:VERSION,p});
+// Berättar för startsidan hur långt hämtningen har kommit, eller att den inte får plats
+async function beratta(p,full){
+  for(const k of await self.clients.matchAll({includeUncontrolled:true,type:'window'}))k.postMessage({nc:'hamtar',v:VERSION,p,full});
 }
 
 async function installera(){
@@ -196,16 +197,16 @@ async function installera(){
 
   const procent=()=>allt?Math.floor(100*klart/allt):100;
   if(ko.length)beratta(procent());
-  // Fyra filer i taget. Går en fil inte att hämta tas de andra ändå, så att så mycket som möjligt är klart till nästa försök. Efter fyra fel är nätet borta.
+  // Fyra filer i taget. Går en fil inte att hämta tas de andra ändå, så att så mycket som möjligt är klart till nästa försök. Efter fyra fel är nätet borta, och är telefonen full är det ingen idé att fortsätta.
   await Promise.all([1,2,3,4].map(async()=>{
     while(ko.length&&fel<4){
       const[b,f]=ko.shift();
-      try{await f();klart+=b;beratta(procent())}catch(e){fel++;sist=e}
+      try{await f();klart+=b;beratta(procent())}catch(e){fel+=full(e)?4:1;if(!full(sist))sist=e}
     }
   }));
   if(fel)throw sist;
 }
-self.addEventListener('install',e=>e.waitUntil(installera().then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(installera().then(()=>self.skipWaiting(),async e=>{if(full(e))await beratta(0,true);throw e})));
 
 // ---------- Byte ----------
 async function stada(){

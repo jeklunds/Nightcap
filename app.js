@@ -263,7 +263,7 @@
   function verRow() {
     const u = S.upd, tp = themePack();
     // Samma nummer betyder att bara frågor är nya
-    if (u) return `<span class="hamt${u.wait ? ' vila' : ''}" style="--p:${u.p / 100}">${L()[u.wait ? 'updWait' : 'updGet'](u.v === window.NC_VERSION ? '' : u.v, pct(u.p / 100))}</span>`;
+    if (u) return `<span class="hamt${u.wait || u.full ? ' vila' : ''}" style="--p:${u.p / 100}">${L()[u.full ? 'updFull' : u.wait ? 'updWait' : 'updGet'](u.v === window.NC_VERSION ? '' : u.v, pct(u.p / 100))}</span>`;
     return L().verLine(window.NC_VERSION || '?', fmt(Lib.reg.reduce((a, p) => a + p.n, 0))) + (tp ? ` ${L().withPack(tx(tp.name))}` : '');
   }
 
@@ -1494,6 +1494,7 @@
       if (!w || w.nc) return; w.nc = true;
       w.addEventListener('statechange', () => {
         if (w.state !== 'redundant' || S.newVer) return;
+        if (S.upd && S.upd.full) return;         // telefonen är full: vi provar igen nästa gång appen öppnas
         if (S.upd) visa(Object.assign({}, S.upd, { wait: true }));
         clearTimeout(igen); igen = setTimeout(check, vila); vila = Math.min(vila * 2, 6e5);
       });
@@ -1502,7 +1503,7 @@
     window.addEventListener('online', check);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
     setInterval(check, 30 * 60 * 1000);
-    if (had) sw.addEventListener('message', e => { if (e.data && e.data.nc === 'hamtar') visa({ v: e.data.v, p: e.data.p }); });
+    if (had) sw.addEventListener('message', e => { if (e.data && e.data.nc === 'hamtar') visa({ v: e.data.v, p: e.data.p, full: e.data.full }); });
     sw.addEventListener('controllerchange', () => {
       if (!had) return;
       S.upd = null;

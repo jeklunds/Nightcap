@@ -5,6 +5,7 @@ window.I18N = {
     tagline: 'Sällskapsspelet där alla har fel ibland',
     verLine: (v, n) => `Version ${v} med ${n} frågor.`, updateAvail: 'Ny version finns', updateTap: 'Tryck för att uppdatera',
     updGet: (v, p) => `Hämtar ${v ? 'version ' + v : 'nya frågor'}, ${p}.`, updWait: (v, p) => `${v ? `Version ${v} är hämtad` : 'Nya frågor är hämtade'} till ${p}. Väntar på nät.`,
+    updFull: v => `${v ? 'Version ' + v : 'Nya frågor'} får inte plats. Telefonen är full.`,
     evening: 'Kvällsomgång', eveningSub: '4 rundor, ca 40 minuter',
     quick: 'Snabbspel', quickSub: '1 blandad runda, ca 10 minuter',
     clash: 'Culture Clash', clashSub: 'Frågor om varandras hemländer, ca 25 minuter',
@@ -158,9 +159,10 @@ window.I18N = {
     tagline: 'The party game where everyone is wrong sometimes',
     verLine: (v, n) => `Version ${v} with ${n} questions.`, updateAvail: 'New version available', updateTap: 'Tap to update',
     updGet: (v, p) => `Downloading ${v ? 'version ' + v : 'new questions'}, ${p}.`, updWait: (v, p) => `${v ? `Version ${v} is` : 'New questions are'} ${p} downloaded. Waiting for signal.`,
+    updFull: v => `No room for ${v ? 'version ' + v : 'new questions'}. The phone is full.`,
     evening: 'Game night', eveningSub: '4 rounds, about 40 minutes',
     quick: 'Quick game', quickSub: '1 mixed round, about 10 minutes',
-    clash: 'Culture Clash', clashSub: 'Questions about each other\u2019s home countries, about 25 minutes',
+    clash: 'Culture Clash', clashSub: 'Each other\u2019s home countries, about 25 minutes',
     clashRounds: ['Warm-up', 'Getting serious', 'The finale'],
     climb: {
       start: {

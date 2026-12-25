@@ -33,12 +33,12 @@ window.Lib = (() => {
       const r = await fetch(url(p));
       if (!r.ok) throw new Error(r.status);
       const copy = r.clone(), qs = (await r.json()).questions;
-      if (c && keep) {
+      if (c && keep) try {
         // Den nya versionen sparas innan den gamla tas bort
         await c.put(url(p), copy);
         for (const k of await c.keys()) if (plain(k.url) === plain(p.file) && k.url !== new URL(url(p), location.href).href) await c.delete(k);
         local.add(p.file);
-      }
+      } catch (e) {}                                    // telefonen är full: frågorna går att spela med nu, men inte utan nät
       return qs;
     } catch (e) {
       const old = c && await c.match(p.file, { ignoreSearch: true });
