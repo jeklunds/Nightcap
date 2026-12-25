@@ -7,8 +7,9 @@ module.exports = (root, nat = {}) => new Promise(ok => {
   const s = http.createServer(async (q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
     const f = path.join(root, p);
-    if (nat.logg) { const x = { p, sw: /\/sw\.js$/.test(q.headers.referer || ''), klar: false }; nat.logg.push(x); r.on('finish', () => { x.klar = r.statusCode === 200; }); }
-    if (nat.fore && await nat.fore(p, r, q)) return;
+    const bro = q.headers['x-bro'];                      // webkit.js läser startsidan för egen del, det är inte appen som frågar
+    if (nat.logg && !bro) { const x = { p, sw: /\/sw\.js$/.test(q.headers.referer || ''), klar: false }; nat.logg.push(x); r.on('finish', () => { x.klar = r.statusCode === 200; }); }
+    if (nat.fore && !bro && await nat.fore(p, r, q)) return;
     if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' });
     if (nat.byt && /\.(js|json|css|html)$/.test(f)) return r.end(nat.byt(p, fs.readFileSync(f, 'utf8')));

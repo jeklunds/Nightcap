@@ -1,8 +1,8 @@
 // Spelar appen som en människa och provar det som brukar gå sönder. Kör före varje ny version, det tar ungefär tre minuter.
 //   export NODE_PATH=$(npm root -g)
-//   node tools/skarmar/prov.js [mapp] [filter]       SEG=6 före raden: som på en långsam telefon
+//   node tools/skarmar/prov.js [mapp] [filter]       SEG=6 före raden: som på en långsam telefon. MOTOR=webkit: i Safaris motor, se webkit.js
 //   filter: spel, lätt till svårt, bakåt, länder, katalogen, egna frågor, rapporter, texter, tangentbordet, dubbeltryck, utan nät, ny version, uppdatering, stilla, krita, ljud eller en del av ett namn
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), crypto = require('crypto'), serve = require('./server'), { sw: skrivSw } = require('../register');
+const WEBKIT = process.env.MOTOR === 'webkit', { chromium } = require(WEBKIT ? './webkit' : 'playwright'), fs = require('fs'), path = require('path'), crypto = require('crypto'), serve = require('./server'), { sw: skrivSw } = require('../register');
 const root = path.resolve(process.argv[2] || '.'), filter = new RegExp(process.argv[3] || '.', 'i');
 const DAG = 864e5, NU = Date.now(), prov = [];
 const paus = ms => new Promise(ok => setTimeout(ok, ms)), dor = r => { r.destroy(); return true; };
@@ -352,7 +352,8 @@ prov.push(['ny version: mitt i ett spel', async ctx => {
 // ---- Uppdateringen: hämtar bara det som har ändrats, tappar inget när den avbryts och visar hur långt den har kommit ----
 const STOR = /^\/(i18n|engine|stats|katalog|sfx|krita|bibliotek)\.js$|^\/style\.css$|^\/packs\/bas\//;       // en stor uppdatering: åtta av appens filer och alla frågor i grundspelet
 const nyVersion = (p, V, ms = 10000) => p.waitForFunction(v => window.__app === v && window.NC_VERSION === String(v), V + 1, { timeout: ms }).then(() => true, () => false);
-const filer = l => [...new Set(l.map(x => x.p))].filter(f => f !== '/sw.js');
+// Safaris motor frågar efter startsidan en gång till när den laddas om, men väntar inte på svaret (se omladdningen nedan)
+const filer = l => [...new Set(l.map(x => x.p))].filter(f => f !== '/sw.js' && !(WEBKIT && f === '/index.html'));
 const online = p => p.evaluate(() => { window.dispatchEvent(new Event('online')); });
 // Släpper en ny version och öppnar appen igen. fore = hur nätet beter sig
 async function slapp(ctx, { andrat = STOR, fore = null, efter = null, fragor = false } = {}) {
@@ -378,6 +379,11 @@ prov.push(['uppdatering: bara nya frågor, samma nummer', async ctx => {
   for (const t0 = Date.now(); Date.now() - t0 < 10000; await paus(50)) { const [a, text] = await h(); if (a && a !== gammal) { ny = a; break; } if (text) sagt.add(text); }
   if (!ny) t.fel.push('fick inte de nya frågorna'); if (![...sagt].some(x => /nya frågor/.test(x)) || [...sagt].some(x => /Hämtar version/.test(x))) t.fel.push('säger fel: ' + [...sagt].join(' | '));
   const f = filer(ctx.nat.logg); if (f.length > 2) t.fel.push('hämtade ' + f.join(', ')); return t.slut([...sagt].pop());
+}]);
+// När allt är hämtat laddas startsidan om. Då får den inte fråga nätet, för är det segt blir skärmen svart så länge.
+prov.push(['uppdatering: omladdningen väntar inte på nätet', async ctx => {
+  const t = await slapp(ctx, { andrat: null, fore: (f, r, q) => f === '/index.html' && !/\/sw\.js$/.test(q.headers.referer || '') });
+  if (!await nyVersion(t.p, t.V)) t.fel.push('fick inte den nya versionen: ' + await t.version(t.p)); return t.slut('');
 }]);
 prov.push(['uppdatering: nätet hänger sig utan att svara', async ctx => {
   let n = 4; const t = await slapp(ctx, { fore: f => f !== '/sw.js' && n-- > 0 }), t0 = Date.now();
@@ -500,6 +506,8 @@ prov.push(['ljud: tyst när man scrollar, ett knack per tryck', async ({ url }) 
 // ---- Kör allt, tre i taget ----
 (async () => {
   br = await chromium.launch(); const ko = prov.filter(x => filter.test(x[0])), t0 = Date.now(); let bad = 0, n = ko.length;
+  // Att byta rörelseläge mitt i och att dra med fingret går bara att styra i Chrome
+  if (WEBKIT) for (let i = ko.length - 1; i >= 0; i--) if (/newCDPSession|emulateMedia/.test(ko[i][1])) { console.log('HOPPAR', ko.splice(i, 1)[0][0]); n--; }
   await Promise.all(Array.from({ length: 3 }, async () => {
     while (ko.length) {
       const [namn, f] = ko.shift(), nat = {}, srv = await serve(root, nat); let fel, info = '';

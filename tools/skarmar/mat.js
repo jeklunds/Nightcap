@@ -2,7 +2,7 @@
 // och om någon text klipps. Kör efter varje påfyllning av frågor. Hela spelet i fem storlekar tar ungefär tio sekunder.
 //   export NODE_PATH=$(npm root -g)
 //   node tools/skarmar/mat.js [mapp] [--w=360 --h=740 --lang=sv]
-const { chromium } = require('playwright'), path = require('path'), serve = require('./server');
+const { chromium } = require(process.env.MOTOR === 'webkit' ? './webkit' : 'playwright'), path = require('path'), serve = require('./server');
 const root = path.resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || '.');
 const opt = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('--')).map(a => a.slice(2).split('=')));
 const confs = opt.w ? [[+opt.w, +opt.h, opt.lang || 'sv']] : [[360, 740, 'sv'], [360, 740, 'en'], [360, 640, 'sv'], [412, 915, 'sv'], [390, 844, 'en']];

@@ -129,28 +129,32 @@ const PAKET=[
 
 // ---------- Hämtning ----------
 const hela=u=>new URL(u,location.href).href,vag=u=>new URL(u,location.href).pathname;
-const avtryck=async r=>[...new Uint8Array(await crypto.subtle.digest('SHA-1',await r.clone().arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,8);
+const avtryck=async data=>[...new Uint8Array(await crypto.subtle.digest('SHA-1',data))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,8);
+const stammer=async(r,h)=>await avtryck(await r.clone().arrayBuffer())===h;
 const sov=ms=>new Promise(ok=>setTimeout(ok,ms));
 
 // Läser en hel fil från nätet. Kommer inget på 15 sekunder är nätet borta, även om telefonen inte har märkt det.
 async function las(u,cache){
-  const stopp=new AbortController(),bitar=[];let vakt;
+  const stopp=new AbortController(),bitar=[];let vakt,n=0;
   const lever=()=>{clearTimeout(vakt);vakt=setTimeout(()=>stopp.abort(),15e3)};
   lever();
   try{
     const r=await fetch(new Request(u,{cache,signal:stopp.signal}));
     if(!r.ok)throw new Error(r.status+' '+u);
-    for(const l=r.body.getReader();;lever()){const{done,value}=await l.read();if(done)break;bitar.push(value)}
-    return new Response(new Blob(bitar),{headers:{'content-type':r.headers.get('content-type')||''}});
+    for(const l=r.body.getReader();;lever()){const{done,value}=await l.read();if(done)break;bitar.push(value);n+=value.length}
+    // Bitarna sätts ihop för hand. En Blob vore kortare, men den går inte att läsa i sw.js i Safari.
+    const hel=new Uint8Array(n);n=0;
+    for(const b of bitar){hel.set(b,n);n+=b.length}
+    return[hel,r.headers.get('content-type')||''];
   }finally{clearTimeout(vakt)}
 }
 // Hämtar en fil och sparar den, men bara om den har rätt fingeravtryck (h): strax efter ett släpp kan servern lämna ut den gamla filen.
 async function hamta(c,u,h){
   for(let n=0;;n++){
     try{
-      const r=await las(u,n?'reload':'default');
-      if(h&&await avtryck(r)!==h)throw new Error('fel innehåll: '+u);
-      return await c.put(u,r);
+      const[hel,typ]=await las(u,n?'reload':'default');
+      if(h&&await avtryck(hel)!==h)throw new Error('fel innehåll: '+u);
+      return await c.put(u,new Response(hel,{headers:{'content-type':typ}}));
     }catch(e){if(n>2)throw e}
     await sov(n*1000);
   }
@@ -172,7 +176,7 @@ async function installera(){
     const har=await app.match(f);
     for(const g of gamla){
       const r=await g.match(f);
-      if(r&&await avtryck(r)===h){if(!har)await app.put(f,r);return}
+      if(r&&await stammer(r,h)){if(!har)await app.put(f,r);return}
     }
     behovs(b,har,()=>hamta(app,f,h));
   }));
@@ -228,7 +232,7 @@ self.addEventListener('fetch',e=>{
     if(own)return own;
     // Filen saknas på telefonen. Hör den till versionen sparas den igen.
     const r=await fetch(e.request),x=FILES.find(f=>hela(f[0])===e.request.url.split('?')[0]);
-    if(r.ok&&x&&await avtryck(r)===x[1])await c.put(x[0],r.clone()).catch(()=>{});
+    if(r.ok&&x&&await stammer(r,x[1]))await c.put(x[0],r.clone()).catch(()=>{});
     return r;
   })());
 });

@@ -4,7 +4,7 @@
 //   node tools/skarmar/bilder.js . /tmp/bilder [filter] [--w=360 --h=740 --lang=sv --dpr=2 --nofull]
 // Med --film=0,200,400 blir det en bild per tidpunkt (ms) av rörelserna på spelets skärmar, till exempel:
 //   node tools/skarmar/bilder.js . /tmp/film '^(23b|50|51|60|70)' --film=100,300,500,700,900,1200
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), serve = require('./server');
+const { chromium } = require(process.env.MOTOR === 'webkit' ? './webkit' : 'playwright'), fs = require('fs'), path = require('path'), serve = require('./server');
 const [root, out, ...rest] = process.argv.slice(2);
 const opt = Object.fromEntries(rest.filter(a => a.startsWith('--')).map(a => a.slice(2).split('=')));
 const filter = rest.find(a => !a.startsWith('--')) || '';
