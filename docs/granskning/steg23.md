@@ -5,7 +5,7 @@ Alla 1 521 frågor som bara hade lästs en gång är nu lästa en andra gång, o
 ## Sammanfattning
 
 - **1 831 frågor** lästa mot sina källor: fråga, svar, ledtrådar och fun fact.
-- **Inget rätt svar var fel.** 25 frågor är ändå rättade: 5 har fått en ändrad fråga, ett felsvar, en ledtråd eller en siffra, och 20 bara en ny fun fact.
+- **Inget rätt svar var fel.** 25 frågor är ändå rättade: 5 har fått en ändrad fråga, ett felsvar, en ledtråd eller det som visas i en ordna-fråga, och 20 bara en ny fun fact.
 - **Jämförelsen:** Store norske leksikon och danska Lex har en artikel om samma sak för 1 810 av spelets 3 939 frågor. 585 årtal och mått gick att hitta där också. 149 låg nära men stämde inte helt, och de är lästa för hand. Tre behövde rättas: kaniner i elitklassen hoppar 50 centimeter och inte 45, Tetris gjordes ”i mitten av 1980-talet” eftersom källorna är oense om året, och Gustav Vasa flydde vintern 1520–1521. Resten beror på avrundning, olika mätsätt eller att den ena siffran är äldre.
 - **Stickprov:** 40 slumpade frågor är kontrollerade mot en annan källa än sin egen. Alla 40 svaren höll. En fun fact hade fel årtal (sommartid i Nya Zeeland kom 1927, inte 1928) och är rättad.
 - Rättade frågor räknas fortfarande som sedda.
