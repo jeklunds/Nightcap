@@ -20,6 +20,10 @@ const hel = s => ` ${s.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 // Klockslag (20.15), maratonsträckan (42,195 km) och artikelnummer (199 398 500 A) är undantag. Bara små bokstäver räknas som amerikanska, för Pearl Harbor heter så.
 const SV_TAL = /\d[ \u00a0]\d{3}(?!\d| \d| [A-Z]\b)|\d,\d{1,2}(?!\d)/, EN_TAL = /\d(?<!42),\d{3}(?!\d)|(?<![\d.])\d+\.\d(?!\d)/;
 const USA = /\b(percent|colou?r(?<!our)(s|ed|ful)?|favorites?|center(s|ed)?|gray|(kilo|centi|milli)meters?|meters|liters?|travel(er|ers|ed|ing)|airplanes?|theaters?|flavors?|honors?|neighbor(s|hood|hoods)?|humor|labor|harbors?|rumors?|behavior|armor|jewelry|plow(s|ed)?|aluminum|pajamas|mustaches?|roosters?|cell phones?|cozy|molds?|skeptical|defense|offense|canceled|labeled|modeled|(organ|real|recogn|fertil|apolog|memor|special|civil|colon|popular)iz(e|es|ed|ing))\b/;
+// Svenska småord i den engelska texten betyder att något inte är översatt. Sångtitlar och uttryck som ska stå på svenska är undantag.
+const SV_ORD = /(?<!\p{L})(en|ett|och|på|av|inte|är|för|som|det|att|från|eller)(?!\p{L})/iu, PA_SVENSKA = /Fångad av en stormvind|tack för senast/g;
+// Citat står inom “dubbla” citattecken på engelska, som ”så här” på svenska. Enkla blandas ihop med apostrofer.
+const ENKLA = /(?<![\p{L}\p{N}’'])[‘'](?=[\p{L}\p{N}])[^‘’']*(?:(?<=\p{L})[’'](?=\p{L})[^‘’']*)*[’'](?!\p{L})|‘/u;
 for (const p of files) {
   if (!p.id || !KINDS.includes(p.kind)) bad(p, 'paketet saknar id eller har okänd kind');
   if (p.kind === 'land') {
@@ -48,6 +52,8 @@ for (const p of files) {
       if (USA.test(en(x))) f(`amerikansk engelska ("${USA.exec(en(x))[0]}")`);
       if (SV_TAL.test(en(x))) f(`svenska siffror i den engelska texten ("${en(x)}")`);
       if (EN_TAL.test(sv(x))) f(`engelska siffror i den svenska texten ("${sv(x)}")`);
+      if (SV_ORD.test(en(x).replace(PA_SVENSKA, ''))) f(`svenska ord i den engelska texten ("${en(x)}")`);
+      for (const t of [sv(x), en(x)]) if (ENKLA.test(t)) f(`enkla citattecken, ska vara dubbla ("${t}")`);
     }
     if (q.type !== 'order' && !/\?["”)]?$|\)$|:$/.test(sv(q.q))) hint(p, `slutar inte med frågetecken: ${t}`);
     if (q.type === 'order' && [sv, en].some(L => /\.$/.test(L(q.q)))) f('ordna-frågan ska inte sluta med punkt');
