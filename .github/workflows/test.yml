@@ -17,4 +17,5 @@ jobs:
       - run: node tools/test-innehall.js
       - run: node tools/test-rattvisa.js
       - run: node tools/test-taggar.js
+      - run: node tools/test-katalog.js
       - run: node tools/test-statistik.js

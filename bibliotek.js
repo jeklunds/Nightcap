@@ -23,7 +23,8 @@ window.Lib = (() => {
     return local = new Set(reg.filter(p => have.has(plain(p.file))).map(p => p.file));
   }
 
-  async function get(p) {
+  // keep = false: läs bara, spara inget på telefonen
+  async function get(p, keep = true) {
     if (files) return files[p.file].questions;
     const c = await open();
     const hit = c && await c.match(url(p));
@@ -32,7 +33,7 @@ window.Lib = (() => {
       const r = await fetch(url(p));
       if (!r.ok) throw new Error(r.status);
       const copy = r.clone(), qs = (await r.json()).questions;
-      if (c) {
+      if (c && keep) {
         // Den nya versionen sparas innan den gamla tas bort
         await c.put(url(p), copy);
         for (const k of await c.keys()) if (plain(k.url) === plain(p.file) && k.url !== new URL(url(p), location.href).href) await c.delete(k);
@@ -85,11 +86,19 @@ window.Lib = (() => {
   }
 
   // Paketen som spelet ser dem: filer med samma id slås ihop (grundspelet är en fil per kategori)
-  function packs() {
+  function packs(from = mem) {
     const m = new Map();
-    for (const p of reg) if (mem[p.file]) { const x = m.get(p.id); if (x) x.questions = x.questions.concat(mem[p.file]); else m.set(p.id, Object.assign({}, p, { questions: mem[p.file] })); }
+    for (const p of reg) if (from[p.file]) { const x = m.get(p.id); if (x) x.questions = x.questions.concat(from[p.file]); else m.set(p.id, Object.assign({}, p, { questions: from[p.file] })); }
     return [...m.values()];
   }
+  // Alla paket till katalogen, även de som är avstängda. Det som inte redan är inläst läses utan att sparas på telefonen
+  // och utan att räknas som inläst, så att det inte påverkar vilka länder som är på.
+  const peeked = {};
+  async function all() {
+    const bad = [];
+    await Promise.all(reg.map(async p => { if (!mem[p.file] && !peeked[p.file]) try { peeked[p.file] = await get(p, false); } catch (e) { bad.push(p); } }));
+    return { packs: packs(Object.assign({}, peeked, mem)), bad };
+  }
   const by = kind => reg.filter(p => p.kind === kind);
-  return { reg, by, scan, need, drop, packs, show, art: p => p.plak && shown[p.culture] ? shown[p.culture].urls : null, has: p => local.has(p.file), ready: p => !!mem[p.file], bundled: !!files };
+  return { reg, by, scan, need, drop, packs, all, show, art: p => p.plak && shown[p.culture] ? shown[p.culture].urls : null, has: p => local.has(p.file), ready: p => !!mem[p.file], bundled: !!files };
 })();

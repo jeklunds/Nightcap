@@ -54,6 +54,45 @@ for (const mode of ['evening', 'quick', 'clash']) {
   check('clash: jämnt mellan de andras länder', worst <= 1, `(som mest ${worst} i skillnad)`);
 }
 
+// Blockerade och extra länder i Culture Clash
+{
+  const clash = (players, extra, seen = []) => dealt(E.newGame({ mode: 'clash', players: players.map(([culture, block], i) => ({ name: 'S' + i, culture, block })), extra, types, map: FULL, seen }), FULL);
+  const cults = x => [...new Set(x.qs.map(q => q.cult))].sort().join();
+  // Spela många gånger och samla vad som inte stämmer. want = länderna varje spelare ska få, "" = vad som helst utom förbjudna
+  const run = (name, players, extra, want, no = []) => {
+    const bad = new Set();
+    for (let k = 0; k < 40; k++) {
+      const D = clash(players, extra);
+      if (!same(D, x => x.d) || !same(D, x => x.t)) bad.add('olika svårt');
+      if (D[0].qs.length !== 3 * Math.max(2, Math.round(9 / players.length))) bad.add('korta rundor');
+      D.forEach((x, i) => { if (want[i] && cults(x) !== want[i]) bad.add(`spelare ${i} fick ${cults(x)}`); if (x.qs.some(q => (no[i] || []).includes(q.cult))) bad.add(`spelare ${i} fick ett blockerat land`); });
+    }
+    check('clash: ' + name, !bad.size, [...bad].slice(0, 3).join(', '));
+  };
+  run('blockerat land hoppar över den personen, de andra får det', [['fi', ['se']], ['se'], ['au']], [], ['au', 'au,fi', 'fi,se']);
+  run('två kan blockera samma land', [['fi', ['se']], ['au', ['se']], ['se']], [], ['au', 'fi', 'au,fi']);
+  run('extra land: alla får frågor om det fast ingen bor där', [['fi'], ['se']], ['us'], ['se,us', 'fi,us']);
+  run('extra land som en har blockerat går bara till de andra', [['fi', ['us']], ['se']], ['us'], ['se', 'fi,us']);
+  run('extra land som är någons hemland ger inte den personen frågor om det', [['fi'], ['se']], ['fi'], ['se', 'fi']);
+  run('ensam spelare med extra länder får bara dem', [['fi']], ['us', 'jp'], ['jp,us']);
+  run('utan hemland får man de extra länderna', [[null], [null]], ['nz'], ['nz', 'nz']);
+  run('har man blockerat allt de andra har får man andra länder, aldrig de blockerade', [['fi', ['se']], ['se']], [], ['', 'fi'], [['fi', 'se'], ['se']]);
+  // Jämnt mellan hemland och extra länder
+  let worst = 0;
+  for (let k = 0; k < 40; k++) for (const x of clash([['fi'], ['se']], ['us', 'it'])) { const c = {}; x.qs.forEach(q => { c[q.cult] = (c[q.cult] || 0) + 1; }); const v = Object.values(c); worst = Math.max(worst, v.length < 3 ? 99 : Math.max(...v) - Math.min(...v)); }
+  check('clash: jämnt mellan de andras länder och de extra', worst <= 1, `(som mest ${worst} i skillnad)`);
+  // Tar frågorna i landet slut fylls det på med andra länder, men aldrig med blockerade
+  const few = Object.fromEntries(Object.values(FULL).filter(q => q.cult && (q.cult !== 'fi' || Math.random() < .05)).map(q => [q.id, q])); let own = 0;
+  for (let k = 0; k < 40; k++) { const g = E.newGame({ mode: 'clash', players: [{ name: 'A', culture: 'se', block: ['de', 'gb'] }, { name: 'B', culture: 'fi' }], types, map: few, seen: [] }); if (dealt(g, few)[0].qs.some(q => ['se', 'de', 'gb'].includes(q.cult))) own++; }
+  check('clash: när ett land tar slut kommer ändå aldrig blockerade länder', own === 0);
+  // Samma uträkning visas på skärmen
+  const f = E.landsFor([{ culture: 'fi', block: ['se'] }, { culture: 'se' }], ['us', 'se'], ['fi', 'se', 'us', 'jp']), o = E.landsFor([{ culture: 'fi', block: ['se'] }, { culture: 'se' }], [], ['fi', 'se', 'us', 'jp']);
+  check('landsFor säger vilka länder var och en får', f[0].lands.join() === 'us' && f[1].lands.join() === 'fi,us' && !f[0].open && o[0].open && o[0].lands.join() === 'us,jp');
+  check('landsFor: allt blockerat ger inga länder', E.landsFor([{ culture: 'fi', block: ['se'] }], [], ['fi', 'se'])[0].lands.length === 0);
+  const g = E.newGame({ mode: 'clash', players: [{ name: 'A', culture: 'fi', block: ['se'] }, { name: 'B' }], extra: ['us'], types, map: FULL, seen: [] });
+  check('spelet minns blockerade och extra länder', g.players[0].block.join() === 'se' && g.players[1].block.length === 0 && g.extra.join() === 'us');
+}
+
 // Osedda först: spela tills frågorna tar slut. En fråga får inte komma igen förrän nästan alla av samma typ är sedda
 // (de allra sista kan krocka med ämnesreglerna, som går före).
 {

@@ -675,3 +675,31 @@ button.hs-row:active,.dr:active{background:rgba(184,149,95,.08)}
 .sheet #cultList .on{background:rgba(184,149,95,.16);box-shadow:inset 0 0 0 1.5px var(--brass);border-radius:6px}
 .citem .tx small.fixed{color:var(--verd)}
 .rowsonly+.card{border-top:0;padding-top:8px}
+
+/* Culture Clash: raden under namnet säger vilka länder personen inte får */
+.noq{margin:-9px 0 -4px 26px;min-height:40px;padding:4px 0;font-size:15.5px;line-height:1.3;color:var(--dim)}
+.noq u,.more,.lnk u{text-decoration-color:var(--hair);text-underline-offset:4px}.noq u{color:var(--brass-hi);white-space:nowrap}
+.sheet .calm .opt{animation:none}
+.sheet #cultList .no-q .cn{color:var(--faint)}.sheet #cultList .no-q small{color:var(--oxb)}.sheet #cultList .no-q .cf{filter:grayscale(1);opacity:.45}
+.sheet #cultList .no-q:disabled small{color:var(--faint)}
+.sheet #cultList .opt:disabled{pointer-events:none}
+#landSum{padding:10px 4px 0;color:var(--ink)}
+
+/* Frågekatalogen: en lång lista att läsa, med hårlinjer som resten av spelet. Rätt svar i ärg. */
+.rows.kat{margin-top:-4px}.rows.kat .mrow:disabled .val{color:var(--faint)}
+.sheet #cultList.kat{max-height:min(66vh,560px)}.sheet #cultList.kat .ic{width:36px;height:36px}.sheet #cultList.kat .nomed{width:30px;height:30px}
+.sheet #cultList .none .cn{color:var(--faint)}
+#katList .chl{min-height:44px;margin:0}
+.kqs{border-top:1px solid var(--hair)}
+.kq{display:grid;gap:7px;padding:16px 0 18px;border-bottom:1px solid var(--hair);-webkit-user-select:text;user-select:text}
+.kh{display:flex;align-items:center;gap:9px;font-size:15.5px;line-height:1.2;color:var(--dim)}.kh>span:nth-last-child(2){flex:1}
+.kh .ic{width:28px;height:28px;flex:none}.cf.mini{width:28px}
+.kq h3{font-size:21px;line-height:1.24;color:var(--ink);text-wrap:pretty}
+.ka{font-weight:700;font-size:19px;line-height:1.3;color:var(--verd)}
+.kw{font-size:16px;line-height:1.35;color:var(--dim)}.kw b{font-weight:500}
+.kf{font-size:17px;line-height:1.42;text-wrap:pretty}
+.kc,.ko{margin:0;padding:0;list-style:none;font-size:17px;line-height:1.35}
+.kc li{display:flex;gap:10px;padding:2px 0}.kc b{flex:none;width:28px;font-weight:500;color:var(--brass)}
+.ko{counter-reset:ko;color:var(--verd)}.ko li{display:flex;gap:10px;padding:2px 0;counter-increment:ko}.ko li::before{content:counter(ko);flex:none;width:14px;font:400 16px/1.45 var(--title);color:var(--brass)}
+.ko span{flex:1;font-weight:700}.ko em{font-style:normal;color:var(--dim);text-align:right;max-width:46%}
+.dock.up{display:none}.down.long .dock.up{display:block}
