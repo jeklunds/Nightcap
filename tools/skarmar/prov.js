@@ -1,6 +1,6 @@
 // Spelar appen som en människa och provar det som brukar gå sönder. Kör före varje ny version, det tar drygt en minut.
 //   export NODE_PATH=$(npm root -g)
-//   node tools/skarmar/prov.js [mapp] [filter]       filter: spel, bakåt, dubbeltryck, utan nät, ny version, stilla, krita eller en del av ett namn
+//   node tools/skarmar/prov.js [mapp] [filter]       filter: spel, bakåt, dubbeltryck, utan nät, ny version, stilla, krita, ljud eller en del av ett namn
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), serve = require('./server');
 const root = path.resolve(process.argv[2] || '.'), filter = new RegExp(process.argv[3] || '.', 'i');
 const DAG = 864e5, NU = Date.now(), prov = [];
@@ -253,6 +253,26 @@ for (const lang of ['sv', 'en']) prov.push(['krita: symbolerna och logon, ' + la
   await p.emulateMedia({ reducedMotion: 'reduce' }); await p.goto(url); await p.waitForSelector('.ljus'); if (/ljus/.test(await ror())) fel.push('ljuset går trots avstängd rörelse');
   await p.tryck('stats'); if (/krita/.test(await ror())) fel.push('kritan ritas trots avstängd rörelse');
   await cx.close(); return [fel, HORN.length + ' symboler'];
+}]);
+
+// ---- Knackljudet hör till ett riktigt tryck: aldrig när man scrollar, en gång när man trycker ----
+prov.push(['ljud: tyst när man scrollar, ett knack per tryck', async ({ url }) => {
+  const { p, fel, cx } = await telefon(url, { store: STAT }), cdp = await cx.newCDPSession(p);
+  await p.evaluate(() => { window.__ljud = []; for (const k of ['tap', 'buzz']) { const f = Sfx[k]; Sfx[k] = (...a) => { window.__ljud.push(k); return f(...a); }; } });
+  const ljud = () => p.evaluate(() => window.__ljud.splice(0).join()), finger = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  // Lägg fingret på en knapp eller rad och dra uppåt, som när man bläddrar
+  const dra = async (namn, sel) => {
+    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(100); await ljud();
+    const r = await p.evaluate(sel => { const e = [...document.querySelectorAll(sel)].map(e => e.getBoundingClientRect()).find(r => r.top > 250 && r.bottom < innerHeight); return e && [e.left + e.width / 2, e.top + e.height / 2]; }, sel);
+    if (!r) return fel.push(namn + ': hittar inget att lägga fingret på');
+    await finger('touchStart', ...r); for (let k = 1; k <= 10; k++) { await finger('touchMove', r[0], r[1] - k * 20); await p.waitForTimeout(16); } await finger('touchEnd'); await p.waitForTimeout(300);
+    if (await p.evaluate(() => scrollY) < 50) fel.push(namn + ': sidan scrollade inte'); const l = await ljud(); if (l) fel.push(`${namn}: ${l} när man scrollar`);
+  };
+  const tryck = async (namn, l) => { await p.waitForTimeout(600); await ljud(); const b = await l.boundingBox(); await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await p.waitForTimeout(200); const x = await ljud(); if (x !== 'tap,buzz') fel.push(`${namn}: "${x}" när man trycker`); };
+  await tryck('knapp', p.knapp('go', 'settings')); await dra('inställningar', '#app button'); await dra('strömbrytare', '#app .toggle');
+  const sw = p.locator('#app .toggle:has([data-act=qtype])').first(); await sw.scrollIntoViewIfNeeded(); await tryck('strömbrytare', sw);
+  await p.evaluate(() => { scrollTo(0, 0); history.back(); }); await p.waitForSelector('.logo'); await p.tryck('katalog'); await p.waitForSelector('#katList'); await dra('katalogen', '#app button');
+  await cx.close(); return [fel, ''];
 }]);
 
 // ---- Kör allt, tre i taget ----

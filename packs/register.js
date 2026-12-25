@@ -1,8 +1,8 @@
 // Skapas av tools/register.js. Ändra inte för hand.
-self.NC_REGISTER={h:'e285de5c',landCats:["food","hist","lang","sport","trad","people","life","faith"],packs:[
+self.NC_REGISTER={h:'6580ad36',landCats:["food","hist","lang","sport","trad","people","life","faith"],packs:[
 {"file":"packs/bas/geo.json","kind":"bas","id":"base","cat":"geo","std":true,"langs":["sv","en"],"n":119,"d":[21,58,40],"types":{"classic":62,"order":24,"number":28,"clues":5},"kb":62,"h":"736bb1f9"},
 {"file":"packs/bas/hist.json","kind":"bas","id":"base","cat":"hist","std":true,"langs":["sv","en"],"n":122,"d":[30,49,43],"types":{"classic":84,"order":16,"number":13,"clues":9},"kb":68,"h":"f730bef1"},
-{"file":"packs/bas/sci.json","kind":"bas","id":"base","cat":"sci","std":true,"langs":["sv","en"],"n":113,"d":[27,44,42],"types":{"classic":75,"order":12,"number":18,"clues":8},"kb":60,"h":"826f88fc"},
+{"file":"packs/bas/sci.json","kind":"bas","id":"base","cat":"sci","std":true,"langs":["sv","en"],"n":113,"d":[28,43,42],"types":{"classic":75,"order":12,"number":18,"clues":8},"kb":60,"h":"001b4bd8"},
 {"file":"packs/bas/nat.json","kind":"bas","id":"base","cat":"nat","std":true,"langs":["sv","en"],"n":94,"d":[21,44,29],"types":{"classic":61,"order":14,"number":14,"clues":5},"kb":51,"h":"efa60e52"},
 {"file":"packs/bas/body.json","kind":"bas","id":"base","cat":"body","std":true,"langs":["sv","en"],"n":111,"d":[26,44,41],"types":{"classic":77,"number":18,"clues":10,"order":6},"kb":61,"h":"74a99f7e"},
 {"file":"packs/bas/food.json","kind":"bas","id":"base","cat":"food","std":true,"langs":["sv","en"],"n":117,"d":[34,45,38],"types":{"classic":90,"number":9,"order":10,"clues":8},"kb":62,"h":"5d0cfe25"},
