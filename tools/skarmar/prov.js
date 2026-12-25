@@ -106,7 +106,7 @@ for (const [namn, setup, lang] of [['kvällsomgång, sex långa namn', { mode: '
         for (const [e, b] of l) if (b.top < 60 || b.bottom > innerHeight + 1 || b.left < 0 || b.right > innerWidth + 1) return 'utanför skärmen: ' + t(e);
         for (const [e, b] of l) for (const [f, c] of l) if (e !== f && !e.contains(f) && !f.contains(e) && b.top < c.top && b.bottom > c.top + 1 && b.left < c.right && c.left < b.right) return `${t(e)} ligger på ${t(f)}`;
         const vem = document.querySelector('.who'), txt = vem && vem.firstChild;   // namnet delas aldrig mitt i ett ord
-        for (const m of vem ? txt.data.matchAll(/[^\s-]+/g) : []) { const o = document.createRange(); o.setStart(txt, m.index); o.setEnd(txt, m.index + m[0].length); if (new Set([...o.getClientRects()].map(b => Math.round(b.top))).size > 1) return `${m[0]} delas på två rader`; }
+        for (const m of vem ? txt.data.matchAll(/[^\s-]+/g) : []) { const o = document.createRange(); o.setStart(txt, m.index); o.setEnd(txt, m.index + m[0].length); if (new Set([...o.getClientRects()].filter(b => b.width > 1).map(b => Math.round(b.top))).size > 1) return `${m[0]} delas på två rader`; }   // Safari räknar med en tom ruta där raden bröts
         return document.documentElement.scrollHeight > innerHeight + 1 ? 'måste skrollas' : '';
       }, rd.type !== 'clues');
       if (f) fel.push(`runda ${r + 1}, fråga ${i + 1}: ${f}`);

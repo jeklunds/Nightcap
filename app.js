@@ -190,9 +190,15 @@
     shrink(el, wide, 28); if (wide(el)) el.style.overflowWrap = 'anywhere';
     app.classList.toggle('trangt', tall()); shrink(el, tall, 28);
   }
+  // Svaren: hela ord. När ett långt ord inte får plats blir alla svaren lite mindre, och allra sist avstavas det.
+  function fitWords() {
+    const el = document.querySelector('.opts'); if (!el) return;
+    el.classList.remove('smal', 'delas');
+    for (const c of ['smal', 'delas']) if ([el, ...el.children].some(wide)) el.classList.add(c);
+  }
   function fitBoard() {
     app.classList.remove('long', 'trangt', ...TIGHT);
-    fitName();
+    fitName(); fitWords();
     if (document.querySelector('.brow')) app.classList.toggle('trangt', tall());   // ställningen på små skärmar: texten går före mynten
     const dom = document.querySelector('.verdict h2');
     if (dom) { dom.style.fontSize = ''; TIGHT.some(c => { if (tall()) app.classList.add(c); else return true; }); shrink(dom, wide, 30); }   // "Wrong!" får inte gå in över landets plakett
@@ -608,10 +614,13 @@
     const extra = qp && qp.quips && qp.quips[last.correct ? 'right' : 'wrong'];
     const lines = (last.correct ? RIGHT_LINES[settings.lang] : WRONG_LINES[settings.lang]).concat(extra ? extra[settings.lang] || [] : []);
     const quip = lines[last.quip % lines.length];
-    const mark = k => k ? '<span class="m" aria-hidden="true">&#10003;</span>' : '<span class="m" aria-hidden="true">&#10005;</span>';
+    const mark = k => k ? '&#10003;' : '&#10005;', two = q.type === 'clues';   // två och två: tecknet står i myntet, så att svaret får hela bredden
     let review = '';
     if ((q.type === 'classic' || q.type === 'clues') && v.opts) {
-      review = `<div class="opts locked${q.type === 'clues' ? ' two' : ''}">${v.opts.map((o, k) => `<div class="opt ${o.ok ? 'ok' : k === v.chosen ? 'no' : 'dim'}"><span class="k">${'ABCD'[k]}</span><span class="t">${tx(o.x)}</span>${o.v ? `<span class="v">${tx(o.v)}</span>` : o.ok ? mark(1) : k === v.chosen ? mark(0) : ''}</div>`).join('')}</div>`;
+      review = `<div class="opts locked${two ? ' two' : ''}">${v.opts.map((o, k) => {
+        const m = o.ok || k === v.chosen ? mark(o.ok) : '';
+        return `<div class="opt ${o.ok ? 'ok' : m ? 'no' : 'dim'}"><span class="k">${two && m || 'ABCD'[k]}</span><span class="t">${tx(o.x)}</span>${o.v ? `<span class="v">${tx(o.v)}</span>` : m && !two ? `<span class="m" aria-hidden="true">${m}</span>` : ''}</div>`;
+      }).join('')}</div>`;
     } else if (q.type === 'order' && v.picked) {
       review = `<div class="opts locked">${q.items.map((it, k) => `<div class="opt ${v.picked[k] === k ? 'ok' : 'off'}"><span class="k">${k + 1}</span><span class="t">${tx(it.x)}${v.picked[k] === k ? '' : `<small>${L().youPut(v.picked.indexOf(k) + 1)}</small>`}</span>${it.v ? `<span class="v">${tx(it.v)}</span>` : ''}</div>`).join('')}</div>`;
     } else if (q.type === 'number') {
