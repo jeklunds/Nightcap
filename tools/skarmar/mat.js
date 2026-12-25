@@ -39,6 +39,7 @@ const confs = opt.w ? [[+opt.w, +opt.h, opt.lang || 'sv']] : [[360, 740, 'sv'], 
         g.view.chosen = 0; if (q.type === 'order') g.view.picked = q.items.map((_, k) => q.items.length - 1 - k);
         g.phase = 'result'; g.last = { player: 0, correct: false, pts: 0, quip: 1, fx: 1 };
         render(); const o3 = over(); if (o3 > 1) out.rbad.push([o3, key, id]);
+        g.last = { player: 0, correct: true, pts: 3, quip: 1, fx: 1 }; render(); const o4 = over(); if (o4 > 1 && o3 <= 1) out.rbad.push([o4, key + '+rätt', id]);
         const w2 = wideEl(); if (w2.length) out.wide.push(['svar', id, ...w2]);
       }
       return out;

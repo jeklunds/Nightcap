@@ -214,6 +214,23 @@ prov.push(['ny version: mitt i ett spel', async ctx => {
   await cx.close(); return [fel, 'spelet fortsatte, sedan ny version'];
 }]);
 
+// ---- Regeln som aldrig får brytas: frågan och svaren står stilla, från första bilden ----
+for (const [namn, setup] of [['kvällsomgång', TVA], ['Culture Clash', CC]]) prov.push(['stilla: frågan och svaren, ' + namn, async ({ url }) => {
+  const { p, fel, cx } = await telefon(url, { setup }); let n = 0;
+  await p.evaluate(() => {
+    window.__ror = []; const lage = () => [...document.querySelectorAll('.q,.opt,.opt .t')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width].map(v => Math.round(v * 2) / 2).join(); }).join(' ');
+    let fas = '', forst = ''; const kolla = () => {
+      const g = JSON.parse(localStorage.getItem('qor.game') || 'null'), nu = g && g.phase === 'question' ? [g.r, g.i, (g.view || {}).revealed, (g.view || {}).shown].join() : '', l = nu && !document.querySelector('.modal') ? lage() : '';
+      if (nu && l) { if (nu !== fas) { fas = nu; forst = l; } else if (l !== forst) window.__ror.push(nu); }
+      requestAnimationFrame(kolla);
+    }; requestAnimationFrame(kolla);
+  });
+  await p.starta(setup.mode);
+  while (n < 12) { const s = await steg(p); if (s.slut) break; if (await p.locator('.fr').count()) { await p.waitForTimeout(350); n++; } }
+  const ror = await p.evaluate(() => [...new Set(window.__ror)]); if (ror.length) fel.push('rörde sig i fråga ' + ror.join(' | '));
+  await cx.close(); return [fel, `${n} frågeskärmar`];
+}]);
+
 // ---- Kör allt, tre i taget ----
 (async () => {
   br = await chromium.launch(); const ko = prov.filter(x => filter.test(x[0])), t0 = Date.now(); let bad = 0, n = ko.length;

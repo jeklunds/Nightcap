@@ -157,11 +157,14 @@
   // Ett steg i rörelsen: tidpunkt, vinkel, sidled %, höjdled %, storlek, synlighet. Bara de två första måste anges.
   const step = ([offset, deg, x = 0, y = 0, size = 1, seen]) => Object.assign(
     { offset, transform: `translate(${x}%,${y}%) rotate(${deg}deg) scale(${size})`, easing: 'ease-in-out' }, seen == null ? {} : { opacity: seen });
-  function moveFigure(right) {
+  // Vid fel stannar figuren i sin ledsna pose (nu: hoppa direkt dit, när skärmen bara ritas om)
+  function moveFigure(right, nu) {
     const el = document.querySelector('.plak'), g = S.game, p = el && landOf(Engine.currentQ(g, bank(g)).cult);
     if (!p || still() || !el.animate) return;
     const [ms, ...steps] = p.plak[right ? 'ratt' : 'fel'];
-    el.querySelector('.kropp').animate(steps.map(step), { duration: ms, delay: 250 });
+    if (!right) { steps.pop(); steps.push([1, ...steps[steps.length - 1].slice(1)]); }
+    const a = el.querySelector('.kropp').animate(steps.map(step), { duration: ms, delay: 250, fill: right ? 'none' : 'forwards' });
+    if (nu) return a.finish();
     if (right) el.querySelector('.glans').animate([{ backgroundPosition: '160% 0' }, { backgroundPosition: '-60% 0' }], { duration: 1100, delay: 350, easing: 'ease-in-out' });
   }
   // Tavlan fyller skärmen: så stor text som ryms utan att skrolla, utan att ett enda ord klipps. Blir det trångt
@@ -174,7 +177,8 @@
   const spill = el => { const t = el.querySelector('.txt') || el.lastElementChild; return t.getBoundingClientRect().bottom > el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).borderBottomWidth) + 1; };
   const lines = q => { const c = getComputedStyle(q); return Math.round((q.clientHeight - 2 * parseFloat(c.paddingTop)) / parseFloat(c.lineHeight)); };
   function fitBoard() {
-    app.classList.remove('long', ...TIGHT);
+    app.classList.remove('long', 'trangt', ...TIGHT);
+    if (document.querySelector('.over,.brow')) app.classList.toggle('trangt', tall());   // långa namn på små skärmar: texten går före
     if (document.querySelector('.verdict')) TIGHT.some(c => { if (tall()) app.classList.add(c); else return true; });
     const el = document.querySelector('.fr');
     if (el) {
@@ -467,13 +471,20 @@
     <button class="btn" data-act="adv">${L().letsGo}</button>`;
   };
 
+  // Telefonen med nattmössan går från den som nyss svarade till den som är på tur. På första frågan kommer den in från sidan.
+  const token = (p, cls) => `<span class="token ${cls}" style="--pc:${p.color}">${esc([...p.name][0] || '?').toUpperCase()}</span>`;
+  const handover = (g, small) => {
+    const n = g.players.length, to = Engine.turn(g), last = g.i ? g.i - 1 + g.r : g.r ? g.rounds[g.r - 1].qs.length - 1 + g.r - 1 : -1;
+    const from = last < 0 || last % n === to ? null : g.players[last % n];
+    return `<div class="over${small ? ' small' : ''}" aria-hidden="true">${from ? token(from, 'fran') : ''}${token(g.players[to], 'till')}<i class="tel"><i class="fx-telefon"></i><i class="fx-mossa"></i></i></div>`;
+  };
   phases.pass = g => {
     const p = g.players[Engine.turn(g)];
     const cq = g.mode === 'clash' ? Engine.currentQ(g, bank(g)) : null;
     const pk = cq && landOf(cq.cult);
     const art = pk && plaque(g, cq);
-    const top = pk ? `${art ? plak(art, 'visa') : cultIcon(pk.culture, 'medal')}<p class="about">${L().passAbout(tx(pk.adj))}</p>` : `<span class="token" style="--pc:${p.color}" aria-hidden="true">${esc([...p.name][0] || '?').toUpperCase()}</span>`;
-    return `${hud(g)}<div class="pass">${top}<p class="to">${L().passTo}</p><div class="who">${esc(p.name)}</div><i class="bar" style="--pc:${p.color}"></i></div>
+    const top = pk ? `${art ? plak(art, 'visa') : cultIcon(pk.culture, 'medal')}<p class="about">${L().passAbout(tx(pk.adj))}</p>` : '';
+    return `${hud(g)}<div class="pass">${top}${handover(g, !!pk)}<p class="to">${L().passTo}</p><div class="who">${esc(p.name)}</div></div>
     <button class="btn" data-act="adv">${L().ready}</button>`;
   };
 
@@ -533,6 +544,13 @@
     return `${hud(g)}${qHead(g, q)}${body}`;
   };
 
+  // Mässingstecknen runt medaljongen eller plaketten. De ligger alltid bakom all text (z-index i style.css).
+  const COIN = { at: 420, gap: 150 };
+  const RAYS = [-78, -42, -6, 30, 66, 102, 138, 174, 210, 246];
+  const ray = (a, k) => `<i class="fx-streck" style="--a:${a}deg;--sx:${Math.sin(a * Math.PI / 180).toFixed(2)};--sy:${(-Math.cos(a * Math.PI / 180)).toFixed(2)};--k:${k % 3}"></i>`;
+  const marks = ok => ok ? `<i class="fx-ring"></i>${RAYS.map(ray).join('')}<i class="fx-stjarna s1"></i><i class="fx-glimt s2"></i><i class="fx-stjarna s3"></i>` : '<i class="fx-spik"></i>';
+  // En hög med liggande mynt, ett per poäng. d = när det första landar, gap = tiden mellan mynten (ms)
+  const coins = (n, d, gap) => `<span class="coins" style="--n:${n}" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="fx-mynt" style="--k:${k};--x:${[0, 1.4, -1, .6, -1.6, 1][k % 6]}px;animation-delay:${Math.round(d + k * gap)}ms"></i>`).join('')}</span>`;
   phases.result = g => {
     const q = Engine.currentQ(g, bank(g)) || {};
     const v = g.view || {};
@@ -556,7 +574,7 @@
     const lastRound = g.r + 1 >= g.rounds.length;
     return `${hud(g)}
       <p class="qmini">${tx(q.q)}</p>
-      <div class="verdict ${last.correct ? 'ok' : 'no'}"><div><h2>${last.correct ? L().correct : L().wrong}</h2><i class="rule"></i><p class="pts">${last.correct ? `<b>${L().ptsTo(last.pts, esc(p.name)).replace(/^(\+\d+ \S+)/, '$1</b>')}` : L().noPts(esc(p.name))}</p></div>${art ? plak(art, 'mini') : catIcon(MEDALS.has(q.pack) ? q.pack : q.c, 'stamp')}</div>
+      <div class="verdict ${last.correct ? 'ok' : 'no'}"><div><h2>${last.correct ? L().correct : L().wrong}</h2><i class="rule fx-${last.correct ? 'under' : 'underfel'}">${last.correct ? coins(last.pts, COIN.at, COIN.gap) : ''}</i><p class="pts">${last.correct ? L().ptsTo(last.pts, esc(p.name)).replace(/^\+(\d+) (\S+)/, '<b>+<span id="plus">$1</span> $2</b>') : L().noPts(esc(p.name))}</p></div><div class="sign${art ? ' land' : ''}"><div class="marks" aria-hidden="true">${marks(last.correct)}</div>${art ? plak(art, 'mini') : catIcon(MEDALS.has(q.pack) ? q.pack : q.c, 'stamp') || medal('cat-misc', 'stamp')}</div></div>
       <p class="quip">${esc(quip)}</p>
       <div class="reveal">${review}</div>
       ${q.fun ? `<p class="fun">${tx(q.fun)}</p>` : ''}
@@ -564,6 +582,7 @@
       ${dock(`<button class="btn" data-act="adv">${lastInRound ? (lastRound ? L().results : L().standings) : L().nextQ}</button>`)}`;
   };
 
+  const BOARD = { at: 350, dur: 700, swap: 1350 };
   // Delad placering vid lika poäng (1, 1, 3 ...)
   const rankIn = st => p => 1 + st.filter(o => o.score > p.score).length;
   const ptsOf = n => `${fmt(n)} ${n === 1 ? L().point : L().points}`;
@@ -572,7 +591,9 @@
   phases.roundEnd = g => {
     const st = Engine.standings(g), max = Math.max(1, st[0].score), rank = rankIn(st);
     const tie = st.length > 1 && st[0].score === st[1].score, next = g.r + 1;
-    const row = p => { const plus = p.roundScores[g.r] || 0; return `<div class="brow"><i class="fill" data-w="${p.score / max * 100}"></i><span class="rk">${rank(p)}</span><span class="dot" style="--pc:${p.color}"></span><span class="nm">${esc(p.name)}</span><span class="plus">+${plus}</span><span class="sc" data-count="${p.score}" data-from="${Math.max(0, p.score - plus)}">${p.score}</span></div>`; };
+    // Raderna börjar i ordningen före rundan. Mynten landar, siffrorna tickar, och sedan byter raderna plats (se shuffleRows).
+    const was = p => p.score - (p.roundScores[g.r] || 0), old = [...st].sort((a, b) => was(b) - was(a)), oldRank = p => 1 + st.filter(o => was(o) > was(p)).length;
+    const row = p => { const plus = p.roundScores[g.r] || 0; return `<div class="brow" data-from="${old.indexOf(p)}"><i class="fill" data-w="${p.score / max * 100}" style="width:${was(p) / max * 100}%"></i><span class="rk" data-was="${g.r ? oldRank(p) : ''}">${rank(p)}</span><span class="dot" style="--pc:${p.color}"></span><span class="nm">${esc(p.name)}</span><span class="plus">+${plus}</span>${coins(plus, BOARD.at, Math.min(110, BOARD.dur / Math.max(1, plus)))}<span class="sc" data-count="${p.score}" data-from="${Math.max(0, p.score - plus)}">${p.score}</span></div>`; };
     return `<div class="top"><p class="rn">${L().standings} ${L().afterRound} ${g.r + 1}</p>${menuBtn()}</div><div class="intro lead"><h2>${st.length === 1 ? ptsOf(st[0].score) : tie ? L().tie : L().leadBy(esc(st[0].name), st[0].score - st[1].score)}</h2></div>
       <div class="board${st.length < 4 ? ' few' : st.length > 5 ? ' many' : ''}">${st.map(row).join('')}</div>
       ${g.rounds[next] ? `<div class="upnext">${roundMedal(g, next)}<p>${L().upNext}<b>${roundName(g, next)}</b></p></div>` : ''}
@@ -590,13 +611,16 @@
     const rank = rankIn(st);
     const on = r => st.filter(p => Math.min(rank(p), 3) === r && rank(p) <= 3);
     const pods = [...on(2), ...on(1), ...on(3)], rest = pods.length > 3 ? st : st.filter(p => !pods.includes(p));
-    const pall = solo ? '' : `<div class="pall">${pods.map((p, k) => { const r = rank(p); return `<div class="pod r${r}" style="--d:${(r === 1 ? .7 : r === 2 ? .38 : .08) + k * .03}s"><div class="plab"><span class="pnm">${esc(p.name)}</span>${pods.length > 3 ? '' : `<span class="ptt">${esc(aw.titles[p.idx])}</span>`}</div><div class="blk"><b class="num">${r}</b><span class="psc">${ptsOf(p.score)}</span></div></div>`; }).join('')}</div>`;
+    // Vinnarens sejdel på översta steget. Delar man segern skålar man parvis, med handtagen utåt.
+    const mug = (k, n) => `<div class="mug${n > 1 ? k % 2 ? ' skal h' : k + 1 < n ? ' skal v' : '' : ''}" aria-hidden="true"><div class="marks">${RAYS.map(ray).join('')}<i class="fx-stjarna s1"></i><i class="fx-glimt s2"></i><i class="fx-stjarna s3"></i></div><div class="lyft"><i class="fx-sejdel"></i><i class="fx-skum"></i>${[0, 1, 2, 3].map(j => `<i class="fx-droppe d${j}"></i>`).join('')}</div></div>`;
+    let nr = 0; const ettor = on(1).length;
+    const pall = solo ? '' : `<div class="pall">${pods.map((p, k) => { const r = rank(p); return `<div class="pod r${r}" style="--d:${(r === 1 ? .7 : r === 2 ? .38 : .08) + k * .03}s"><div class="plab"><span class="pnm">${esc(p.name)}</span>${pods.length > 3 ? '' : `<span class="ptt">${esc(aw.titles[p.idx])}</span>`}</div>${r === 1 ? mug(nr++, ettor) : ''}<div class="blk"><b class="num">${r}</b><span class="psc">${ptsOf(p.score)}</span></div></div>`; }).join('')}</div>`;
     const cell = (lab, v, sub) => `<div class="rec"><p class="lab">${lab}</p><b>${v}</b><span>${sub}</span></div>`;
     const nq = me.st.right + me.st.wrong || 1, d3 = me.st.d3;
     const facts = solo ? `<div class="recs">${cell(L().st.acc, pct(me.st.right / nq), L().ofN(me.st.right, nq))}${cell(L().st.streak, me.st.best, L().st.streakSub)}${cell(L().st.ppq, dec(me.score / nq), L().st.ppqSub)}${d3 ? cell(L().st.hard, d3[0], L().st.hardSub(d3[1])) : ''}</div>` : '';
     return `<div class="top"><p class="rn">${solo ? L().yourScore : top.length > 1 ? L().sharedWin : L().winner}</p>${menuBtn()}</div>
       <div class="final-head"><h2>${solo ? ptsOf(me.score) : esc(joinNames(top.map(p => p.name)))}</h2>${solo ? `<p class="ttl2">${esc(aw.titles[me.idx])}</p>` : ''}</div>
-      ${pall}${facts}
+      ${pall}${facts}${solo ? `<div class="ensam">${mug(0, 1)}</div>` : ''}
       ${rest.length && !solo ? `<div class="plist fin">${rest.map((p, k) => `<div class="pr" style="animation-delay:${1.5 + k * .08}s"><b class="rk">${rank(p)}</b><span class="who"><span class="n">${esc(p.name)}</span><small>${esc(aw.titles[p.idx])}</small></span><span class="pp">${ptsOf(p.score)}</span></div>`).join('')}</div>` : ''}
       ${tonight(g)}
       ${aw.list.length && !solo ? `<p class="sect">${L().awards}</p><div class="titlelist">${aw.list.map((a, k) => { const p = g.players[a.who]; const cult = a.key.startsWith('cult:') ? a.key.slice(5) : null; return `<div class="tl" style="animation-delay:${1.8 + k * .1}s">${cult ? cultIcon(cult, 'badge') : medal(AWARD[a.key], 'badge')}<span class="t">${esc(a.title)}<small>${esc(p.name)}</small>${cult ? `<em class="why">${L().awardWhyCult(awardN(p, a.key), cultName(cult))}</em>` : L().awardWhy[a.key] ? `<em class="why">${L().awardWhy[a.key](awardN(p, a.key))}</em>` : ''}</span></div>`; }).join('')}</div>` : ''}
@@ -868,18 +892,24 @@
     app.innerHTML = (screens[S.screen] || screens.home)() + modalHtml();
     // En enda inmarsch per ny skärm, inte vid varje liten ändring
     app.classList.remove('enter');
+    app.classList.toggle('fraga', S.screen === 'game' && !!g && g.phase === 'question');   // här får inget röra sig, bara tonas in
     if (fresh && !still()) { void app.offsetWidth; app.classList.add('enter'); }
     fitPlates(); fitBoard();
     if (fresh) window.scrollTo(0, 0);
     lastKey = key;
     // Stapelanimationer
-    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.fill[data-w]').forEach(el => { el.style.width = el.dataset.w + '%'; })));
+    const fills = document.querySelectorAll('.fill[data-w]');
+    if (fresh) requestAnimationFrame(() => requestAnimationFrame(() => fills.forEach(el => { el.style.width = el.dataset.w + '%'; })));
+    else fills.forEach(el => { el.style.transition = 'none'; el.style.width = el.dataset.w + '%'; });
+    if (fresh) shuffleRows();
     // Räkna upp siffror
     if (fresh) document.querySelectorAll('[data-count]').forEach((c, i) => countUp(c, +c.dataset.count, !!c.dataset.yr, +(c.dataset.from || 0), i ? 0 : 1));
     // Konfetti och vibration
     if (S.screen === 'game' && g) {
-      if (g.phase === 'result' && g.last && !g.last.fx) { g.last.fx = 1; if (g.last.correct) confetti(14); moveFigure(g.last.correct); }
-      if (g.phase === 'final' && !g.fx) { g.fx = 1; setTimeout(() => confetti(46), 900); }
+      if (g.phase === 'result' && g.last) {
+        if (!g.last.fx) { g.last.fx = 1; moveFigure(g.last.correct); if (g.last.correct) tickPts(g.last.pts); } else if (!g.last.correct) moveFigure(false, true);
+      }
+      if (g.phase === 'final' && !g.fx) { g.fx = 1; [1250, 1800].forEach(t => setTimeout(() => { if (S.game === g) confetti(34); }, t)); }
       if (g.phase === 'final') dropPeg();
     }
     sync();
@@ -896,6 +926,27 @@
       g.peg = 1; bd.classList.add('drop'); setTimeout(() => { if (bd.isConnected) Sfx.tap(1); }, 560);
     }, { threshold: .9 });
     io.observe(bd);
+  }
+
+  // Poängen på svarssidan: ett steg för varje mynt som landar
+  function tickPts(n) {
+    const el = document.getElementById('plus'); if (!el || still()) return;
+    el.textContent = 0; Sfx.coins(n, COIN.at + 180, COIN.gap);
+    for (let k = 1; k <= n; k++) setTimeout(() => { el.textContent = k; }, COIN.at + 180 + (k - 1) * COIN.gap);
+  }
+
+  // Ställningen: raderna ligger först som före rundan och glider till sin nya plats när mynten har landat
+  function shuffleRows() {
+    const rows = [...document.querySelectorAll('.brow')]; if (still() || !rows.length || !rows[0].animate) return;
+    const top = rows.map(r => r.offsetTop), dur = 520;
+    rows.forEach((r, i) => {
+      const rk = r.querySelector('.rk'), now = rk.textContent, d = top[+r.dataset.from] - top[i];
+      if (!rk.dataset.was) return;                         // första rundan: alla började på noll, så ingen har bytt plats
+      rk.textContent = rk.dataset.was; setTimeout(() => { rk.textContent = now; }, BOARD.swap + dur / 2);
+      if (!d) return;
+      const upp = d > 0; if (upp) r.classList.add('upp');   // den som går om ligger överst
+      r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: dur, delay: BOARD.swap, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'backwards' }).onfinish = () => r.classList.remove('upp');
+    });
   }
 
   // Siffror räknas upp som ett mekaniskt räkneverk, med små klick
