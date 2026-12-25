@@ -267,7 +267,7 @@ window.Engine = (() => {
         // Räcker inte ledtrådarna till alla blir det en vanlig fråga i stället
         const got = (d === CLUE && lap(cx, { d: 3, last, oks, types: ['clues'], step: 0 }))
           || lap(cx, Object.assign({ d: d === CLUE ? opt.spare : d, last, oks }, opt, { any: opt.any && laps.length < 3 }));
-        if (!got) break;
+        if (!got) continue;                            // slut på vanliga frågor: ledtrådarna sist i rundan kan finnas kvar
         last = got[0].type;
         laps.push(got);
       }

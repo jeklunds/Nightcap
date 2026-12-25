@@ -193,6 +193,12 @@ for (const mode of ['evening', 'quick', 'clash']) {
   const g = E.newGame({ mode: 'evening', players: table(2), types, map: E.pool(tiny, { custom: true }), seen: [] });
   check('bara fem egna frågor: det går ändå att spela', g.rounds.length === 1 && g.rounds[0].qs.length === 4);
 }
+// Få egna frågor av olika sort: tar de vanliga slut kommer ledtrådarna ändå med
+{
+  const mine = [{ type: 'classic', d: 2, q: 'F1', a: 'a', w: ['b', 'c', 'd'] }, { type: 'classic', d: 1, q: 'F2', a: 'a', w: ['b', 'c', 'd'] }, { type: 'classic', d: 3, q: 'F3', a: 'a', w: ['b', 'c', 'd'] }, { type: 'clues', d: 3, q: 'F4', a: 'a', w: ['b', 'c', 'd'], clues: ['x', 'y', 'z'] }];
+  const map = E.pool([{ id: 'custom', questions: mine }], { custom: true }), g = E.newGame({ mode: 'quick', players: table(1), types, map, seen: [] });
+  check('få egna frågor: även ledtrådarna kommer med', g.used.length === 4, `(${g.used.length} av 4)`);
+}
 // Frågeversioner: en rättad fråga är samma fråga
 {
   const old = { type: 'classic', q: ['Gammal', 'Old'], a: 'x', w: ['y', 'z', 'å'], d: 1 }, id = E.qid('base', old);

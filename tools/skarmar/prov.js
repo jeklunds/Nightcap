@@ -1,7 +1,7 @@
 // Spelar appen som en människa och provar det som brukar gå sönder. Kör före varje ny version, det tar drygt en minut.
 //   export NODE_PATH=$(npm root -g)
 //   node tools/skarmar/prov.js [mapp] [filter]       SEG=6 före raden: som på en långsam telefon
-//   filter: spel, lätt till svårt, bakåt, dubbeltryck, utan nät, ny version, stilla, krita, ljud eller en del av ett namn
+//   filter: spel, lätt till svårt, bakåt, länder, katalogen, egna frågor, rapporter, texter, tangentbordet, dubbeltryck, utan nät, ny version, stilla, krita, ljud eller en del av ett namn
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), serve = require('./server');
 const root = path.resolve(process.argv[2] || '.'), filter = new RegExp(process.argv[3] || '.', 'i');
 const DAG = 864e5, NU = Date.now(), prov = [];
@@ -163,6 +163,18 @@ for (const [namn, setup, tryck, vill] of [
   await cx.close(); return [fel, vill.length + ' steg'];
 }]);
 
+// Stänger man menyn två gånger med en och en halv sekund emellan ska "Avsluta spelet?" inte dyka upp av sig själv.
+// Webbläsaren svarar här lite långsamt på hoppet i historiken, som på en trött telefon.
+prov.push(['bakåt: menyn stängd två gånger i rad', async ({ url }) => {
+  const { p, fel, cx } = await telefon(url, { setup: TVA }); await p.starta('evening'); await p.waitForTimeout(1700);
+  const fick = await p.evaluate(async () => {
+    const G = history.go.bind(history), vanta = ms => new Promise(ok => setTimeout(ok, ms)), t = (a, y) => document.querySelector(`#app [data-act=${a}]`).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: 50, clientY: y }));
+    history.go = k => setTimeout(() => G(k), 120); t('menu', 10); await vanta(100); t('modalClose', 200); await vanta(1330); t('menu', 400); await vanta(100); t('modalClose', 600); await vanta(700);
+    const m = document.querySelector('.modal h2'); return m ? m.textContent : 'inget';
+  });
+  if (fick !== 'inget') fel.push('rutan "' + fick + '" kom upp av sig själv'); await cx.close(); return [fel, ''];
+}]);
+
 // ---- Blockerade länder följer med rätt person, och frågekatalogen ----
 prov.push(['länder: blockeringen följer personen', async ({ url }) => {
   const { p, fel, cx } = await telefon(url, { setup: { mode: 'clash', names: ['Astrid', 'Bo', 'Cilla'], cults: ['de', 'fi', 'se'] }, store: STAT }), rader = () => p.locator('.noq').allTextContents();
@@ -205,6 +217,58 @@ for (const lang of ['sv', 'en']) prov.push(['katalogen: filter och sökning, ' +
   await p.fill('#katFind', 'xyzzy'); if (await p.locator('.kq').count()) fel.push('nonsens gav träffar'); await p.tryck('katClear'); if (await antal() !== totalt) fel.push('rensa filter gav ' + await antal());
   if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fel.push('bredare än skärmen');
   await cx.close(); return [fel, `${totalt} frågor`];
+}]);
+
+// ---- Egna frågor och rapporter ----
+for (const [lang, skrivet, rad] of [['sv', '1 000,5', 'Gissa siffran, 1 p'], ['en', '1,000.5', 'Guess the number, 1 pt']]) prov.push(['egna frågor: skriva, spara och ändra, ' + lang, async ({ url }) => {
+  const { p, fel, cx } = await telefon(url, { lang }), egna = () => p.evaluate(() => JSON.parse(localStorage.getItem('qor.custom') || '[]'));
+  await p.tryck('go', 'custom'); await p.tryck('editNew'); await p.tryck('editType', 'number'); await p.fill('#ed_q', 'Hur många "steg" är det till sjön?'); await p.fill('#ed_num', skrivet); await p.fill('#ed_tol', '900'); await p.tryck('editSave');
+  const q = (await egna())[0] || {}; if (q.a !== 1000.5 || q.tol !== 900) fel.push(`skrev ${skrivet}, sparades som ${q.a}, marginal ${q.tol}`);
+  const sub = await p.locator('.citem small').first().textContent(); if (sub !== rad) fel.push(`listan säger "${sub}"`);
+  await p.tryck('editOpen', '0'); await p.tryck('editSave'); if (JSON.stringify((await egna())[0]) !== JSON.stringify(q)) fel.push('ändrades fast inget ändrades: ' + JSON.stringify(await egna()));
+  await cx.close(); return [fel, ''];
+}]);
+prov.push(['rapporter: en rapporterad fråga vilar tills man ångrar sig', async ({ url }) => {
+  const las = c => JSON.parse(fs.readFileSync(path.join(root, `packs/bas/${c}.json`), 'utf8')), cats = Object.fromEntries(fs.readdirSync(path.join(root, 'packs/bas')).map(f => [f.slice(0, -5), f === 'faith.json']));
+  const { p, fel, cx } = await telefon(url, { setup: { mode: 'quick', names: ['Astrid'] }, store: { settings: { lang: 'sv', sound: false, cats, packs: { base: true, oceanic: false, custom: false }, types: { classic: true, order: false, number: false, clues: false } } } });
+  const { Engine } = require(path.join(root, 'tools/paket')), alla = Object.keys(Engine.pool([{ id: 'base', questions: las('faith').questions }], { base: true }));
+  await p.starta('quick'); let k = 0; while (await fas(p) !== 'result' && k++ < 50) await steg(p, 'result');
+  const g = await p.spel(), id = g.rounds[0].qs[g.i]; await p.tryck('repOpen'); await p.tryck('repWhy', 'wrong'); await p.fill('#repBox', 'Prov'); await p.tryck('repSave');
+  // Alla andra frågor räknas nu som sedda. Den rapporterade skulle alltså komma först av alla, om den inte vilade.
+  const spela = async () => { await p.evaluate(s => { localStorage.setItem('qor.seen', JSON.stringify(s)); localStorage.setItem('qor.game', 'null'); }, alla.filter(x => x !== id)); await p.reload(); await p.waitForSelector('.menu'); await p.starta('quick'); return !!(await p.spel()).bank[id]; };
+  if (!alla.includes(id)) fel.push('hittar inte frågan: ' + id); for (let n = 0; n < 3; n++) if (await spela()) fel.push('den rapporterade frågan kom tillbaka');
+  await p.tryck('quit'); await p.tryck('quitYes'); await p.tryck('go', 'settings'); await p.tryck('reportsOpen'); if (await p.locator('.citem').count() !== 1) fel.push('rapporten syns inte i listan');
+  await p.tryck('repDel', '0'); if (!await spela()) fel.push('frågan kom inte tillbaka fast rapporten togs bort');
+  await cx.close(); return [fel, ''];
+}]);
+
+prov.push(['rapporter: en rättad fråga står som rättad utan att man startat ett spel', async ({ url }) => {
+  const { Engine } = require(path.join(root, 'tools/paket')), nz = JSON.parse(fs.readFileSync(path.join(root, 'packs/land/nz.json'), 'utf8')).questions, r = id => ({ id, r: 'wrong', c: '', t: 1, q: 'Fråga', a: 'Svar' });
+  const { p, fel, cx } = await telefon(url, { store: { reports: [r(nz.find(q => q.was).was[0]), r(Engine.qid('culture-nz', nz.find(q => !q.was)))] } });
+  await p.tryck('go', 'settings'); await p.tryck('reportsOpen'); await p.waitForTimeout(500);
+  const fick = (await p.locator('.citem small:last-child').allTextContents()).join(' | '), vill = 'Vilar tills den är rättad | Rättad och tillbaka i spelet'; if (fick !== vill) fel.push('listan säger: ' + fick);
+  await cx.close(); return [fel, ''];
+}]);
+
+// Alla sidor utanför spelet, på båda språken: riktiga citattecken, inget halvfärdigt i texten och inget bredare än skärmen
+for (const lang of ['sv', 'en']) prov.push(['texter: sidorna utanför spelet, ' + lang, async ({ url }) => {
+  const { p, fel, cx } = await telefon(url, { lang, store: STAT }), G = to => ['go', to], hem = async () => { await p.reload(); await p.waitForSelector('.menu'); };
+  for (const vag of [[['setup', 'evening']], [['setup', 'quick']], [['setup', 'clash']], [['stats'], ['tab', 'duels'], ['tab', 'records']], [['stats'], ['player', 'astrid']], [['katalog'], ['katOpen', 'type']], [G('custom'), ['editNew']], [G('settings'), ['lands']], [G('settings'), ['reportsOpen']], [G('settings'), ['catsOpen', 'clash']]]) {
+    await hem(); for (const t of vag) {
+      await p.tryck(...t); await p.waitForTimeout(150);
+      const f = await p.evaluate(() => { const t = document.getElementById('app').innerText; return [/.{0,20}"/.exec(t), /.{0,20}(undefined|NaN|\[object|null)/.exec(t), document.documentElement.scrollWidth > innerWidth && ['bredare än skärmen']].filter(Boolean).map(x => x[0]); });
+      if (f.length) fel.push(`${t.join(' ')}: ${f.join(', ')}`);
+    }
+  }
+  await cx.close(); return [fel, ''];
+}]);
+prov.push(['tangentbordet: Enter i sista namnet startar spelet, även för lag', async ({ url }) => {
+  for (const setup of [TVA, { mode: 'evening', team: true, names: ['', ''], teams: ['Ettan', 'Tvåan'] }]) {
+    const { p, fel, cx } = await telefon(url, { setup }), falt = setup.team ? '#team' : '#pl'; await p.tryck('setup', 'evening'); await p.focus(falt + 0); await p.keyboard.press('Enter');
+    if (await p.evaluate(() => document.activeElement.dataset.i) !== '1') fel.push('hoppade inte till nästa namn'); await p.focus(falt + 1); await p.keyboard.press('Enter'); await p.waitForTimeout(1200);
+    if (!await p.locator('.hud').count()) fel.push((setup.team ? 'lagen' : 'spelarna') + ' kom aldrig in i spelet'); await cx.close(); if (fel.length) return [fel, ''];
+  }
+  return [[], ''];
 }]);
 
 // ---- Ett dubbeltryck är ett tryck ----
