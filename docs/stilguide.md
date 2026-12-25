@@ -82,7 +82,7 @@ Frågan är skärmens största text och tavlan fyller all plats som blir över.
 
 - **Plattan överst (`.cband`) handlar om den som svarar**: flagga, namn och hemland. Den ser likadan ut hela spelet.
 - **Tavlan handlar om landet i frågan.** Blanda aldrig ihop dem.
-- Figuren på plaketten rör sig bara som svar på ett svar: på svarsskärmen, en gång.
+- Figuren på plaketten rör sig bara som svar på ett svar: på svarsskärmen, en gång. Vid fel stannar den i den ledsna posen.
 
 - **Raden under namnet (`.noq`)** säger vilka länder personen inte får, och öppnar arket där man blockerar fler. Ett blockerat land är grått med ordet "blockerat" i oxblod, ett valt extra land har mässingskant.
 - Under listan i arket står i klartext vilka länder personen får frågor om. Texten räknas ut av samma regel som spelet använder.
@@ -120,12 +120,24 @@ Ett andra tryck på samma ställe inom en halv sekund räknas inte. Annars hamna
 
 Rörelse svarar på något spelaren gör. Inget studsar eller pulserar av sig självt.
 
-- Knapptryck: plattan trycks ned 2 px, fjädrar tillbaka (`--spring`).
-- Val av svar: raden lyser upp kort (340 ms) innan svaret visas.
-- Rätt: stämpeln "Rätt!" landar, ärglinjen växer, poängen räknas upp, mässingsflagor faller.
-- Fel: stämpeln skakar en gång, rätt svar lyser ärg.
-- Rundans medaljong vänder sig in, pallens block växer upp ett i taget, vinnaren får flagor efter en kort paus.
-- `prefers-reduced-motion` stänger av allt.
+**Frågan och svarsknapparna står alltid helt stilla.** De tonas in på sin plats och flyttar sig aldrig. `prov.js stilla` mäter det bild för bild. Allt annat följer tre regler:
+
+- Det händer runt om frågan, i samband med ett svar, ett byte eller en poäng, och tar ungefär en sekund. Bara kvällens slut får ta drygt två.
+- Det ligger bakom text, aldrig framför. Flagorna faller bakom hela sidan.
+- Det spelas en gång per skärm (`.enter` i `style.css`), inte igen när en ruta stängs. `prefers-reduced-motion` stänger av allt och visar slutläget direkt.
+
+| Ögonblick | Vad som händer |
+|---|---|
+| Knapptryck | Plattan trycks ned 2 px och fjädrar tillbaka (`--spring`) |
+| Val av svar | Raden lyser upp kort (340 ms) innan svaret visas |
+| Rätt | Medaljongen vänder sig in och ringas in med ett drag, strecken slår ut, tre stjärnor tänds. Penselstrecket under domen går uppåt och ett mynt landar per poäng, medan siffran tickar. |
+| Fel | Domen skakar till en gång. Medaljongen lossnar och blir hängande snett på sin spik. Penselstrecket sjunker ihop. |
+| Rätt och fel i Culture Clash | Samma sak med landets plakett: den tar ett skutt eller blir hängande, och figuren gör sin rörelse. Vid fel stannar figuren i sin ledsna pose. |
+| Lämna över | Telefonen med nattmössan går från den som svarade till den som är på tur. Mössan släpar efter och sätter sig på sned. |
+| Ställningen | Raderna ligger som före rundan. Mynten staplas, ett per poäng, siffrorna tickar, och sedan byter raderna plats. Rubriken med ledaren kommer sist. |
+| Kvällens slut | Pallens block växer upp, sejdeln ställs på översta steget, skummet stiger och det blir skål. Vid delad seger klirrar sejdlarna mot varandra. |
+
+Sakerna (stjärnor, ring, streck, mynt, spik, telefon, mössa, sejdel, skum) ritas med `tools/tecken`, med samma penseldrag som ländernas figurer. Titta på rörelserna bild för bild med `node tools/skarmar/bilder.js . /tmp/film '^(23b|50|51|63|70)' --film=100,300,500,700,900,1200`.
 
 ## Ljud och vibration
 
@@ -133,7 +145,7 @@ Rörelse svarar på något spelaren gör. Inget studsar eller pulserar av sig sj
 
 - Tryck: kort träknack (huvudknapp lite djupare).
 - Rätt: två mässingsklockor. Fel: dovt knack och en sjunkande ton.
-- Ny runda: klocka. Lämna över: två knack. Poäng: klick per steg, myntklang för ställningen, klockarpeggio och myntregn vid vinst.
+- Ny runda: klocka. Lämna över: två knack. Poäng: en myntklang per mynt på svaret, klick per steg och myntklang i ställningen. Vinst: sejdeln ställs ned, klockarpeggio och myntregn.
 - Vibration (Android) följer samma ljudknapp.
 
 ## Bilder

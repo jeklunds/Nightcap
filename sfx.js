@@ -91,12 +91,15 @@ window.Sfx = (() => {
     pass() { knock(0, .55, 980); knock(.17, .48, 1060); },
     // Räkneverk: ett litet mekaniskt klick per siffra
     tick() { noise(0, .012, .22, 'highpass', jit(3200, .1), 1.5); },
+    // Poäng: ett mynt i högen per poäng (tiderna i ms, samma som i app.js)
+    coins(n, at, gap) { for (let i = 0; i < n; i++) { const t = (at + i * gap) / 1000; bell(jit(2300 + i * 260, .03), t, .06, .4); noise(t, .02, .12, 'highpass', 4000); } },
     // Räkneverket stannar
     settle() { knock(0, .3, 1800); partial(2637, .01, .35, .05); },
     // Ställning: mynt som läggs i en hög
     board() { for (let i = 0; i < 6; i++) { const t = i * .085 + Math.random() * .02; bell(jit(2400, .12), t, .05, .35); noise(t, .02, .12, 'highpass', 4000); } bell(1046.5, .6, .12, 1.4); },
     // Kvällens vinnare: klockspel uppåt och en skur av mynt
     win() {
+      knock(1.3, .6, 760); bell(1960, 1.66, .1, .7);   // sejdeln ställs på pallen, sedan skål
       [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(f, .15 + i * .14, .15, 1.8));
       bell(1568, .85, .12, 2.4); bell(2093, .85, .1, 2.4);
       for (let i = 0; i < 14; i++) { const t = 1 + i * .06 + Math.random() * .04; bell(jit(2800, .2), t, .035, .3); }

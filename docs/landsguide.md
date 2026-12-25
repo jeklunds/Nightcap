@@ -128,7 +128,7 @@ Tre värden hör till landet: **leden** som figuren vrids kring, **skyltens fär
 | `luft` | utrymmet under frågan |
 | `text` | textens färg på fältet |
 | `figur` | vad figuren är, på svenska och engelska, för skärmläsare |
-| `ratt`, `fel` | rörelsen: tid i millisekunder, sedan steg: `[tidpunkt 0–1, vinkel i grader, sidled %, höjdled %, storlek, synlighet 0–1]`. Bara de två första måste anges. Skriv synlighet i alla steg eller inget. |
+| `ratt`, `fel` | rörelsen: tid i millisekunder, sedan steg: `[tidpunkt 0–1, vinkel i grader, sidled %, höjdled %, storlek, synlighet 0–1]`. Bara de två första måste anges. Skriv synlighet i alla steg eller inget. Appen hoppar över sista steget i `fel`: figuren stannar i den näst sista posen så länge svaret visas |
 | `vila` | får utelämnas. Hur synlig `kropp` är i vila: 0 för sken som bara ska tändas vid rätt svar |
 
 3. Kör `node tools/register.js`. Den stoppar om en bild saknas, om ett fält är tomt eller om bilderna väger över 150 kB.

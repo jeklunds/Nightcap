@@ -2,6 +2,8 @@
 // varje sida är och om den skrollar.
 //   export NODE_PATH=$(npm root -g)
 //   node tools/skarmar/bilder.js . /tmp/bilder [filter] [--w=360 --h=740 --lang=sv --dpr=2 --nofull]
+// Med --film=0,200,400 blir det en bild per tidpunkt (ms) av rörelserna på spelets skärmar, till exempel:
+//   node tools/skarmar/bilder.js . /tmp/film '^(23b|50|51|60|70)' --film=100,300,500,700,900,1200
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), serve = require('./server');
 const [root, out, ...rest] = process.argv.slice(2);
 const opt = Object.fromEntries(rest.filter(a => a.startsWith('--')).map(a => a.slice(2).split('=')));
@@ -43,7 +45,7 @@ const PL = [{ n: 'Astrid', t: 5, cu: 'fi' }, { n: 'Bo', t: 4, cu: 'se' }, { n: '
   const srv = await serve(path.resolve(root)), br = await chromium.launch();
   const errs = [];
   async function open(ls = {}, o = {}) {
-    const cx = await br.newContext({ viewport: { width: o.w || W, height: o.h || H }, deviceScaleFactor: DPR, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'sv-SE', reducedMotion: 'reduce' });
+    const cx = await br.newContext({ viewport: { width: o.w || W, height: o.h || H }, deviceScaleFactor: DPR, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'sv-SE', reducedMotion: opt.film ? 'no-preference' : 'reduce' });
     await cx.addInitScript(({ ls, LANG }) => {
       let s = 12345; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
       if (!sessionStorage.getItem('seed')) {
@@ -84,7 +86,7 @@ const PL = [{ n: 'Astrid', t: 5, cu: 'fi' }, { n: 'Bo', t: 4, cu: 'se' }, { n: '
         if (q.type === 'order') g.view.picked = ok ? q.items.map((_, k) => k) : q.items.map((_, k) => k).reverse();
         g.last = { correct: ok, pts: ok ? Engine.worth(q, g.view) : 0, player: Engine.turn(g), quip: spec.quip || 3 };
       }
-      localStorage.setItem('qor.game', JSON.stringify(g));
+      localStorage.setItem('qor.game', JSON.stringify(g)); sessionStorage.setItem('film', JSON.stringify(g));
     }, spec);
     await p.reload(); await p.waitForSelector('[data-act=resume]'); await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(300);
@@ -118,6 +120,8 @@ const PL = [{ n: 'Astrid', t: 5, cu: 'fi' }, { n: 'Bo', t: 4, cu: 'se' }, { n: '
   S['21-runda-blandat'] = () => game({ mode: 'quick', players: two(), phase: 'roundIntro', rounds: [{ type: 'mixed', qs: [{ type: 'classic' }, { type: 'clues' }] }] });
   S['22-runda-clash'] = () => game({ mode: 'clash', players: cl(), phase: 'roundIntro', rounds: [{ type: 'mixed', qs: [{ pack: 'culture-fi', type: 'classic' }, { pack: 'culture-se', type: 'clues' }] }] });
   S['23-skicka'] = () => game({ players: two(), phase: 'pass', rounds: [{ type: 'classic', qs: [{ type: 'classic' }, { type: 'classic' }, { type: 'classic' }] }] });
+  S['23b-skicka-vidare'] = () => game({ players: two(), phase: 'pass', i: 1, rounds: [{ type: 'classic', qs: [{ type: 'classic' }, { type: 'classic' }, { type: 'classic' }] }] });
+  S['24b-skicka-vidare-clash'] = () => game({ mode: 'clash', players: cl('se', 'fi'), phase: 'pass', i: 1, rounds: [{ type: 'mixed', qs: [{ pack: 'culture-fi', type: 'classic' }, { pack: 'culture-se', type: 'clues' }] }] });
   S['24-skicka-clash'] = () => game({ mode: 'clash', players: cl(), phase: 'pass', rounds: [{ type: 'mixed', qs: [{ pack: 'culture-fi', type: 'classic' }, { pack: 'culture-se', type: 'clues' }] }] });
   S['25-skicka-clash-utan'] = () => game({ mode: 'clash', players: cl('se', 'it'), phase: 'pass', rounds: [{ type: 'mixed', qs: [{ pack: 'culture-it', type: 'classic' }, { pack: 'culture-se', type: 'clues' }] }] });
   // ---- Frågor ----
@@ -155,6 +159,7 @@ const PL = [{ n: 'Astrid', t: 5, cu: 'fi' }, { n: 'Bo', t: 4, cu: 'se' }, { n: '
   S['60-stallning-2'] = () => game({ players: rs(['Astrid', 'Bo']), phase: 'roundEnd', r: 1, i: 2, rounds: R(4) });
   S['61-stallning-6'] = () => game({ players: rs(six), phase: 'roundEnd', r: 1, i: 2, rounds: R(4) });
   S['62-stallning-lika'] = () => game({ players: [{ name: 'Bo', score: 11, rs: [5, 6] }, { name: 'Astrid', score: 11, rs: [4, 7] }], phase: 'roundEnd', r: 1, i: 2, rounds: R(4) });
+  S['63-stallning-byte'] = () => game({ players: [['Bo', 13, [8, 5]], ['Astrid', 15, [6, 9]], ['Mikko', 14, [3, 11]], ['Farmor Ingrid', 9, [7, 2]]].map(([name, score, rs]) => ({ name, score, rs })), phase: 'roundEnd', r: 1, i: 2, rounds: R(4) });
   const st = (r, w, b, t) => ({ right: r, wrong: w, best: b, hard: Math.floor(r / 4), byType: { classic: t[0], order: t[1], number: t[2], clues: t[3] } });
   const fin = (players, x = {}, ls = LS) => async () => { const p = await game(Object.assign({ players, phase: 'result', r: 3, i: 1, rounds: R(4) }, x), ls); await p.tapAct('adv'); await p.waitForTimeout(400); return p; };
   S['70-slut-2'] = fin([{ name: 'Bo', score: 18, rs: [5, 4, 6, 3], st: st(9, 7, 4, [4, 2, 1, 2]) }, { name: 'Astrid', score: 23, rs: [6, 6, 5, 6], st: st(12, 4, 6, [5, 1, 3, 3]) }]);
@@ -197,6 +202,16 @@ const PL = [{ n: 'Astrid', t: 5, cu: 'fi' }, { n: 'Bo', t: 4, cu: 'se' }, { n: '
       const n = jobs.shift();
       try {
         const p = await S[n]();
+        if (opt.film) {
+          // Börja om skärmen från det sparade läget, stanna alla rörelser direkt och ställ dem på varje tidpunkt
+          await p.evaluate(() => localStorage.setItem('qor.game', sessionStorage.getItem('film'))); await p.reload(); await p.waitForSelector('[data-act=resume]'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
+          await p.evaluate(async slut => {
+            const upp = async s => { while (!document.querySelector(s)) await new Promise(requestAnimationFrame); }; document.querySelector('[data-act=resume]').click(); await upp('.hud,.board');
+            if (slut) { document.querySelector('[data-act=adv]').click(); await upp('.final-head'); } window.R = document.getAnimations(); R.forEach(a => a.pause());
+          }, n.includes('slut'));
+          for (const t of opt.film.split(',')) { await p.evaluate(t => R.forEach(a => { a.currentTime = t; }), +t); await p.screenshot({ path: path.join(out, `${n}@${t.padStart(4, '0')}.png`) }); }
+          await p.context().close(); continue;
+        }
         await p.waitForTimeout(150);
         const m = await p.evaluate(() => ({ sh: document.documentElement.scrollHeight, sw: document.documentElement.scrollWidth, ih: innerHeight, iw: innerWidth }));
         info[n] = m;
