@@ -140,6 +140,12 @@ main.enter.fraga>*,.enter.fraga :is(.fr,.opt){animation:tona .3s ease-out both}
 .lang button.on{color:var(--brass-hi)}
 .lang button.on::after{content:"";position:absolute;left:9px;right:9px;bottom:8px;height:1.5px;background:var(--brass)}
 
+/* Kritsymbolen i hörnet: ritas upp en gång när sidan öppnas och ligger sedan stilla */
+.krita{flex:none;width:46px;height:46px;opacity:.8;pointer-events:none}
+.krita path{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
+.krita.rita path{stroke-dasharray:1.02 2;animation:krita var(--ms) linear calc(var(--at) + var(--t)) both}
+@keyframes krita{from{stroke-dashoffset:1.03}to{stroke-dashoffset:0}}
+
 /* ---------- Spelets huvud ---------- */
 .hud{display:flex;align-items:center;gap:10px;min-height:46px}
 .hud-r{flex:1;text-align:center;font-size:15.5px;color:var(--dim)}
@@ -150,9 +156,14 @@ main.enter.fraga>*,.enter.fraga :is(.fr,.opt){animation:tona .3s ease-out both}
 
 /* ---------- Hem ---------- */
 /* Allt på startsidan ryms på 360 x 740, även med ett sparat spel. Luften mellan logon och knappen tar upp resten. */
-.logo{display:flex;flex-direction:column;align-items:center;text-align:center;margin-block:auto}
+.logo{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;margin-block:auto}
 .logo h1{width:min(100%,340px);line-height:0;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6));animation:logo .9s var(--ease) both}
 .logo h1 img{display:block;width:100%;height:auto}
+/* Varmt ljus som glider över bokstäverna en gång. Masken är logon själv, så ljuset faller bara på mässing och trä. */
+.ljus{position:absolute;top:0;width:min(100%,340px);aspect-ratio:1000/387;overflow:hidden;pointer-events:none;mix-blend-mode:color-dodge;-webkit-mask:url(img/logo-nightcap.webp) center/100% 100% no-repeat;mask:url(img/logo-nightcap.webp) center/100% 100% no-repeat}
+.ljus i{position:absolute;inset:-20% auto -20% 0;width:58%;opacity:0;background:linear-gradient(104deg,transparent 12%,rgba(128,104,70,.55) 38%,rgb(134,112,80) 50%,rgba(128,104,70,.55) 62%,transparent 88%)}
+.ljus.rita i{animation:ljus 1.5s cubic-bezier(.45,.05,.4,1) calc(.75s + var(--t)) both}
+@keyframes ljus{from{opacity:1;transform:translateX(-105%)}99%{opacity:1}to{opacity:0;transform:translateX(178%)}}
 @keyframes logo{from{opacity:0;transform:translateY(-6px) scale(.97)}}
 .logo .tag{margin-top:10px;font-style:italic;font-size:19px;line-height:1.3;color:var(--dim);max-width:22ch;text-wrap:balance}
 .menu{display:flex;flex-direction:column}

@@ -1,4 +1,4 @@
-// Nightcap version 30: fungerar offline. Numret skrivs hit av tools/register.js, för alla webbläsare märker en ändrad sw.js, men äldre iPhones märker inte en ändrad version.js.
+// Nightcap version 31: fungerar offline. Numret skrivs hit av tools/register.js, för alla webbläsare märker en ändrad sw.js, men äldre iPhones märker inte en ändrad version.js.
 // Appens filer ligger i en cache per version. Frågepaketen ligger i en egen cache som överlever nya versioner (se bibliotek.js).
 importScripts('version.js', 'packs/register.js');
 const VERSION='nightcap-v'+self.NC_VERSION+'-'+self.NC_REGISTER.h;
@@ -16,6 +16,7 @@ const FILES=[
  "stats.js",
  "katalog.js",
  "sfx.js",
+ "krita.js",
  "app.js",
  "img/cat-art.webp",
  "img/cat-body.webp",
@@ -49,6 +50,13 @@ const FILES=[
  "img/fx-telefon.webp",
  "img/fx-under.webp",
  "img/fx-underfel.webp",
+ "img/krita-bok.webp",
+ "img/krita-glob.webp",
+ "img/krita-klocka.webp",
+ "img/krita-kugge.webp",
+ "img/krita-mane.webp",
+ "img/krita-penna.webp",
+ "img/krita-stapel.webp",
  "img/logo-nightcap.webp",
  "img/tex-brass.webp",
  "img/tex-slate.webp",

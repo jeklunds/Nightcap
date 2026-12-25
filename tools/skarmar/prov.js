@@ -1,6 +1,6 @@
 // Spelar appen som en människa och provar det som brukar gå sönder. Kör före varje ny version, det tar drygt en minut.
 //   export NODE_PATH=$(npm root -g)
-//   node tools/skarmar/prov.js [mapp] [filter]       filter: spel, bakåt, dubbeltryck, utan nät, ny version eller en del av ett namn
+//   node tools/skarmar/prov.js [mapp] [filter]       filter: spel, bakåt, dubbeltryck, utan nät, ny version, stilla, krita eller en del av ett namn
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), serve = require('./server');
 const root = path.resolve(process.argv[2] || '.'), filter = new RegExp(process.argv[3] || '.', 'i');
 const DAG = 864e5, NU = Date.now(), prov = [];
@@ -229,6 +229,30 @@ for (const [namn, setup] of [['kvällsomgång', TVA], ['Culture Clash', CC]]) pr
   while (n < 12) { const s = await steg(p); if (s.slut) break; if (await p.locator('.fr').count()) { await p.waitForTimeout(350); n++; } }
   const ror = await p.evaluate(() => [...new Set(window.__ror)]); if (ror.length) fel.push('rörde sig i fråga ' + ror.join(' | '));
   await cx.close(); return [fel, `${n} frågeskärmar`];
+}]);
+
+// ---- Kritsymbolen i hörnet och ljuset över logon: rätt symbol, i vägen för inget, en gång och sedan stilla ----
+const HORN = [['klocka', ['setup', 'quick']], ['mane', ['setup', 'evening']], ['glob', ['setup', 'clash']], ['stapel', ['stats']], ['bok', ['katalog']], ['penna', ['go', 'custom']], ['kugge', ['go', 'settings']]];
+for (const lang of ['sv', 'en']) prov.push(['krita: symbolerna och logon, ' + lang, async ({ url }) => {
+  const { p, fel, cx } = await telefon(url, { store: STAT, lang });
+  const ror = () => p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').map(a => a.animationName || a.transitionProperty).join());
+  if (await p.locator('.krita').count()) fel.push('symbol på startsidan'); if (!/ljus/.test(await ror())) fel.push('inget ljus över logon');
+  await p.waitForTimeout(2500); if (await ror()) fel.push('startsidan rör sig fortfarande: ' + await ror());
+  for (const [namn, tryck] of HORN) {
+    await p.tryck(...tryck); if (!/krita/.test(await ror())) fel.push(namn + ' ritas inte upp'); await p.waitForTimeout(1700);
+    const f = await p.evaluate(async namn => {
+      const s = document.querySelectorAll('.top .krita'), b = s.length && s[0].querySelector('image').getAttribute('href'); if (s.length !== 1 || !b.includes('krita-' + namn + '.webp')) return 'fel symbol: ' + b;
+      const i = new Image(); i.src = b; await i.decode().catch(() => 0); if (!i.naturalWidth) return 'bilden saknas';
+      const h = document.querySelector('.ttl h2'), t = document.createRange(), k = s[0].getBoundingClientRect(); t.selectNodeContents(document.querySelector('.ttl'));
+      return h.clientHeight > 40 ? 'rubriken bryts' : [...t.getClientRects()].some(r => r.right > k.left) ? 'ligger över text' : k.right > innerWidth - 10 || k.width < 45 ? 'får inte plats' : '';
+    }, namn); if (f) fel.push(`${namn}: ${f}`); if (await ror()) fel.push(`${namn} rör sig fortfarande: ${await ror()}`);
+    if (namn === 'stapel') { await p.tryck('tab', 'duels'); if (/krita/.test(await ror())) fel.push('symbolen ritas om när man byter flik'); }
+    await p.evaluate(() => history.back()); await p.waitForSelector('.logo');
+  }
+  await p.starta('quick'); if (await p.locator('.krita').count()) fel.push('symbol i spelet');
+  await p.emulateMedia({ reducedMotion: 'reduce' }); await p.goto(url); await p.waitForSelector('.ljus'); if (/ljus/.test(await ror())) fel.push('ljuset går trots avstängd rörelse');
+  await p.tryck('stats'); if (/krita/.test(await ror())) fel.push('kritan ritas trots avstängd rörelse');
+  await cx.close(); return [fel, HORN.length + ' symboler'];
 }]);
 
 // ---- Kör allt, tre i taget ----

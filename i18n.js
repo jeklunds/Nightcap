@@ -192,7 +192,7 @@ window.I18N = {
     seenReset: 'Done! Every question feels new again.',
     themeFrom: 'Look from pack',
     // The question catalogue
-    katalog: 'Catalogue', katalogT: 'Question catalogue', katSub: 'Every question, answers included', katFind: 'Search questions and answers',
+    katalog: 'Catalogue', katalogT: 'Catalogue', katSub: 'Every question, answers included', katFind: 'Search questions and answers',
     katRow: { src: 'Country or pack', cat: 'Category', type: 'Question type' }, katAll: 'All', katLands: 'All countries',
     katN: n => `${n} questions`, katOne: '1 question', katNone: 'No questions match. Change one of the choices or clear the filter.', katClear: 'Clear filter', katMore: n => `Show ${n} more`, katUp: 'Back to the filters',
     katWrong: l => `Wrong answers: ${l}`, katBad: l => `Couldn\u2019t download ${l}. Go online and open the catalogue again.`,

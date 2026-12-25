@@ -215,6 +215,14 @@
   // Huvudknappen längst ned. På sidor som är längre än skärmen ligger den kvar i underkant medan man skrollar.
   const dock = html => `<div class="dock">${html}</div>`;
 
+  // Kritsymbolen i hörnet. Bilden ligger bakom en mask som följer strecken, så att den ritas upp när sidan öppnas (se draw).
+  const KRITA_MS = 900;
+  function krita(n) {
+    const l = window.NC_KRITA[n], sum = l.reduce((a, s) => a + s[1], 0); let at = 220;
+    const paths = l.map(([d, len, w]) => { const ms = Math.max(70, Math.round(len / sum * KRITA_MS)), p = `<path d="${d}" pathLength="1" stroke-width="${w}" style="--ms:${ms}ms;--at:${at}ms"/>`; at += ms + 40; return p; }).join('');
+    return `<svg class="krita" viewBox="0 0 100 100" aria-hidden="true"><mask id="kritmask" maskUnits="userSpaceOnUse" x="-5" y="-5" width="110" height="110">${paths}</mask><image href="img/krita-${n}.webp" width="100" height="100" mask="url(#kritmask)"/></svg>`;
+  }
+
   // ---------- Skärmar ----------
   const screens = {};
 
@@ -222,7 +230,7 @@
     const tp = themePack();
     const saved = store.get('game', null);
     return `<div class="top"><span class="sp"></span>${muteBtn()}${langSw()}</div>
-    <div class="logo"><h1><img src="img/logo-nightcap.webp" alt="Nightcap" width="1000" height="387"></h1><p class="tag">${L().tagline}</p></div>
+    <div class="logo"><h1><img src="img/logo-nightcap.webp" alt="Nightcap" width="1000" height="387"></h1><i class="ljus" aria-hidden="true"><i></i></i><p class="tag">${L().tagline}</p></div>
     <nav class="menu">
       <button class="btn" data-act="setup" data-arg="evening"><span class="stack">${L().evening}<small>${L().eveningSub}</small></span></button>
       <div class="rows">
@@ -251,7 +259,7 @@
     const list = s.team
       ? s.teams.map((n, i) => `<div class="prow"><span class="dot" style="--pc:${Engine.COLORS[i]}"></span><input type="text" id="team${i}" data-inp="team" data-i="${i}" value="${esc(n)}" placeholder="${i ? L().teamB : L().teamA}" maxlength="18" autocomplete="off">${cultSel(i, 1)}</div>${blockLine('t' + i)}`).join('')
       : s.names.map((n, i) => `<div class="prow"><span class="dot" style="--pc:${Engine.COLORS[i]}"></span><input type="text" id="pl${i}" data-inp="name" data-i="${i}" value="${esc(n)}" placeholder="${L().namePh} ${i + 1}" maxlength="18" autocomplete="off">${cultSel(i)}${s.names.length > 1 ? `<button class="ring sm" data-act="rmPlayer" data-arg="${i}" aria-label="${L().del}">${ICO.x}</button>` : ''}</div>${blockLine('p' + i)}`).join('');
-    return `<div class="top">${backBtn()}<div class="ttl"><h2>${L().who}</h2><p>${modeName(s.mode)}</p></div></div>
+    return `<div class="top">${backBtn()}<div class="ttl"><h2>${L().who}</h2><p>${modeName(s.mode)}</p></div>${krita(clash ? 'glob' : s.mode === 'quick' ? 'klocka' : 'mane')}</div>
     <div class="seg" role="group"><button data-act="team" data-arg="0" class="${s.team ? '' : 'on'}" aria-pressed="${!s.team}">${L().players}</button><button data-act="team" data-arg="1" class="${s.team ? 'on' : ''}" aria-pressed="${!!s.team}">${L().teams}</button></div>
     <div class="plist">${list}
       ${!s.team && s.names.length < 6 ? `<button class="addrow" data-act="addPlayer">+ ${L().addPlayer}</button>` : ''}
@@ -334,7 +342,7 @@
     const byType = Object.fromEntries(Engine.TYPES.map(t => [t, filesFor('evening').reduce((a, p) => a + (p.types[t] || 0), settings.packs.custom ? own.questions.filter(q => q.type === t).length : 0)]));
     const themed = extras.filter(p => p.tone && settings.packs[p.id]);
     const on = cultures().filter(landOn), reps = reports();
-    return `<div class="top">${backBtn()}<div class="ttl"><h2>${L().settings}</h2></div></div>
+    return `<div class="top">${backBtn()}<div class="ttl"><h2>${L().settings}</h2></div>${krita('kugge')}</div>
     <div class="card"><p class="lbl">${L().lang}</p>${langSw()}<label class="toggle" style="margin-top:6px"><span class="txt">${L().soundVib}</span><input type="checkbox" data-act="sound" ${settings.sound ? 'checked' : ''}></label></div>
     <div class="card"><p class="lbl">${L().packs}</p>
       ${list.map(p => `<label class="toggle"><span class="txt">${tx(p.name)}${p.tone ? `<i class="tonedot" style="--t:${p.tone}"></i>` : ''}<small>${tx(p.desc)} ${fmt(p.n)} ${L().qcount}.</small></span><input type="checkbox" data-act="pack" data-arg="${p.id}" ${settings.packs[p.id] ? 'checked' : ''}></label>`).join('')}
@@ -403,7 +411,7 @@
       ${l.length ? `<div class="kqs">${l.slice(0, k.n).map(katItem).join('')}</div>${katMore(k.n, l.length)}` : `<p class="note">${L().katNone}</p>`}`;
   }
   screens.katalog = () => {
-    const k = S.kat, head = `<div class="top">${popBtn()}<div class="ttl"><h2>${L().katalogT}</h2><p>${L().katSub}</p></div></div>`;
+    const k = S.kat, head = `<div class="top">${popBtn()}<div class="ttl"><h2>${L().katalogT}</h2><p>${L().katSub}</p></div>${krita('bok')}</div>`;
     if (!KAT) return `${head}<p class="note" role="status">${L().fetching}</p>`;
     return `${head}
     <input type="text" id="katFind" data-inp="kat" value="${esc(k.find)}" placeholder="${L().katFind}" aria-label="${L().katFind}" autocomplete="off" enterkeyhint="search">
@@ -683,7 +691,7 @@
       <p class="err" role="alert">${esc(S.err)}</p>
       ${dock(`<div class="row"><button class="btn ghost" data-act="editCancel">${L().cancel}</button><button class="btn" data-act="editSave">${L().save}</button></div>`)}`;
     }
-    return `<div class="top">${backBtn()}<div class="ttl"><h2>${L().custom}</h2></div></div>
+    return `<div class="top">${backBtn()}<div class="ttl"><h2>${L().custom}</h2></div>${krita('penna')}</div>
     <p class="intro-p">${L().customIntro}</p>
     <div class="clist">${list.length ? list.map((q, i) => `<div class="citem"><span class="tx">${esc(sv(q.q))}<small>${L().types[q.type] || q.type}, ${q.type === 'clues' ? '1–3' : q.d} ${L().pts}</small></span><button class="btn ghost" data-act="editOpen" data-arg="${i}">${L().edit}</button><button class="ring sm" data-act="editDel" data-arg="${i}" aria-label="${L().del}">${ICO.x}</button></div>`).join('') : `<p class="center intro-p" style="padding:18px 0">${L().noCustom}</p>`}</div>
     <div class="stackbtns"><button class="btn ghost" data-act="exportQ" ${list.length ? '' : 'disabled'}>${L().exportBtn}</button><button class="btn ghost" data-act="importToggle">${L().importBtn}</button></div>
@@ -795,7 +803,7 @@
 
   screens.stats = () => {
     const h = hist();
-    const head = `<div class="top">${popBtn()}<div class="ttl"><h2>${L().stats}</h2></div></div>`;
+    const head = `<div class="top">${popBtn()}<div class="ttl"><h2>${L().stats}</h2></div>${krita('stapel')}</div>`;
     if (!h.length) return head + `<div class="intro">${medal('cat-trophy', 'hs-empty')}<p>${L().statsEmpty}</p></div>${dock(`<button class="btn" data-act="setup" data-arg="evening">${L().evening}</button>`)}`;
     const tabs = { list: tabList, duels: tabDuels, records: tabRecords };
     return head + `<div class="seg" role="group">${Object.keys(tabs).map(t => `<button data-act="tab" data-arg="${t}" class="${S.tab === t ? 'on' : ''}" aria-pressed="${S.tab === t}">${L().tabs[t]}</button>`).join('')}</div>${(tabs[S.tab] || tabList)(h)}`;
@@ -879,7 +887,13 @@
     : S.modal === 'quit' ? dialog(L().quit, 'quitYes', L().quitYes, L().quitNo) : '';
 
   // ---------- Rita ----------
-  let lastKey = '';
+  let lastKey = '', opened = 0, drawn = '';
+  // Kritan ritas upp och ljuset går över logon en gång när sidan öppnas, inte när man byter flik på den. Ritas sidan om under tiden fortsätter de där de var.
+  function draw() {
+    if (S.screen !== drawn) { drawn = S.screen; opened = performance.now(); }
+    const t = performance.now() - opened;
+    if (!still() && t < 2600) document.querySelectorAll('.krita,.ljus').forEach(el => { el.style.setProperty('--t', -Math.round(t) + 'ms'); el.classList.add('rita'); });
+  }
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   function render() {
     applyTheme();
@@ -894,6 +908,7 @@
     app.classList.remove('enter');
     app.classList.toggle('fraga', S.screen === 'game' && !!g && g.phase === 'question');   // här får inget röra sig, bara tonas in
     if (fresh && !still()) { void app.offsetWidth; app.classList.add('enter'); }
+    draw();
     fitPlates(); fitBoard();
     if (fresh) window.scrollTo(0, 0);
     lastKey = key;

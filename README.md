@@ -72,6 +72,7 @@ The repository includes an empty `.nojekyll` file so that GitHub Pages serves th
 | `tools/skarmar/` | Browser tests, run with Playwright. `prov.js` plays the app like a person: whole games in every mode, the Back button, double taps, no network and a new release over a bad network. Run it before every release. `mat.js` puts every question on screen and measures that nothing scrolls or gets cut off; `bilder.js` photographs every screen. Run both after changes to the look, and `mat.js` after adding questions. |
 | `tools/medaljonger/` | Draws the brass medallions (`img/cat-*`, `typ-*`, `tit-*`). See `docs/bildstil.md`. |
 | `tools/tecken/` | Draws the small things that move: stars, coins, the phone with the nightcap and the winner's tankard (`img/fx-*`). When and how they move is described in `docs/stilguide.md`. |
+| `tools/krita/` | Draws the chalk symbol in the corner of each page: the pictures (`img/krita-*`) and `krita.js`, the strokes that the app uses to draw them in. |
 | `tools/landstema/` | Drawing tools for the country plaques that frame the questions. The finished pictures are in `img/land/`. Read `docs/landsguide.md` before making a country. |
 | `img/` | Logo, textures, medallions and country plaques (see `img/README.md`). A missing medallion is simply left out. |
 

@@ -15,6 +15,8 @@ Läs den här sidan innan du ändrar `style.css` eller markup i `app.js`.
 
 I Culture Clash får frågan stå på landets plakett i **handmålad emalj** (`.plak`) i stället för på skiffer. Reglerna finns i `docs/landsguide.md`. Länder utan plakett har kvar skiffertavlan (`.slate.land`) med samma komposition: namnskylten sitter i ramen och flaggan står där figuren annars står.
 
+Krita (`.krita`) är inget eget material på bordet utan en anteckning direkt på träet: en symbol i hörnet, se nedan.
+
 Inget annat material. Inga glaspaneler, inga gradientkort, inga skuggor bara för att.
 
 ## Palett
@@ -67,6 +69,15 @@ Två knappar bredvid varandra ligger i `.row` och får aldrig radbrytas. Behöve
 - Svarsskärmen visar alltid frågan överst (`.qmini`) så att man ser vad man svarade på.
 - Språk och ljud ligger i menyn (⋮) under spelet, inte i HUD:en.
 - Kategorier visas som ett rutnät av medaljonger, länder som två spalter med flaggor. Inga långa listor av små brickor.
+
+## Kritsymbolen i hörnet
+
+Varje del av appen har en egen symbol i krita, uppe till höger i toppraden: måne (Kvällsomgång), klocka (Snabbspel), glob (Culture Clash), staplar (Statistik), bok (Katalog), penna (Egna frågor) och kugge (Inställningar). Joel valde krita för att det redan finns många mässingsmedaljonger.
+
+- Startsidan har ingen symbol, där räcker logon. I spelet finns ingen heller, där är frågan ensam.
+- 46 px, aldrig större: då skulle toppraden växa och allt under flytta sig. Rita med få streck, för små detaljer blir kladd.
+- Rubriken bredvid ska rymmas på en rad på 360 px, på svenska och engelska. Det är ungefär 210 px.
+- Symbolerna ritas med `python3 tools/krita/rita.py`, som gör både bilderna och banorna i `krita.js`.
 
 ## Tavlan
 
@@ -122,12 +133,14 @@ Rörelse svarar på något spelaren gör. Inget studsar eller pulserar av sig sj
 
 **Frågan och svarsknapparna står alltid helt stilla.** De tonas in på sin plats och flyttar sig aldrig. `prov.js stilla` mäter det bild för bild. Allt annat följer tre regler:
 
-- Det händer runt om frågan, i samband med ett svar, ett byte eller en poäng, och tar ungefär en sekund. Bara kvällens slut får ta drygt två.
+- Det händer runt om frågan, i samband med ett svar, ett byte eller en poäng, och tar ungefär en sekund. Bara startsidans ljus och kvällens slut får ta drygt två.
 - Det ligger bakom text, aldrig framför. Flagorna faller bakom hela sidan.
 - Det spelas en gång per skärm (`.enter` i `style.css`), inte igen när en ruta stängs. `prefers-reduced-motion` stänger av allt och visar slutläget direkt.
 
 | Ögonblick | Vad som händer |
 |---|---|
+| Startsidan öppnas | Ett varmt lampsken glider över logons bokstäver från vänster till höger och slocknar. |
+| En sida öppnas | Kritsymbolen i hörnet ritas upp streck för streck. |
 | Knapptryck | Plattan trycks ned 2 px och fjädrar tillbaka (`--spring`) |
 | Val av svar | Raden lyser upp kort (340 ms) innan svaret visas |
 | Rätt | Medaljongen vänder sig in och ringas in med ett drag, strecken slår ut, tre stjärnor tänds. Penselstrecket under domen går uppåt och ett mynt landar per poäng, medan siffran tickar. |
