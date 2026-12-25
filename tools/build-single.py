@@ -15,6 +15,7 @@ pics={p.replace(root+'/',''):uri(p.replace(root+'/','')) for p in sorted(glob.gl
 app=rd('app.js')
 n0=app.count('img/')
 reps=[("src=\"img/${n}.webp\"","src=\"${__A(`img/${n}.webp`)}\""),
+ ("href=\"img/krita-${n}.webp\"","href=\"${__A(`img/krita-${n}.webp`)}\""),
  ("src=\"img/logo-nightcap.webp\"","src=\"${__A('img/logo-nightcap.webp')}\"")]
 for a,b in reps:
     assert a in app,a
