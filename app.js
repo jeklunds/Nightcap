@@ -1365,10 +1365,12 @@
 
   // Ingen långtrycksmeny utom i inmatningsfält
   document.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea,select')) e.preventDefault(); });
-  // Känsla i varje tryck: ett mjukt träknack och en kort vibration redan när fingret landar
-  app.addEventListener('pointerdown', e => {
-    const b = e.target.closest('button,.toggle,.cultbtn');
-    if (!b || b.disabled || e.button > 0) return;
+  // Känsla i varje tryck: ett mjukt träknack och en kort vibration. På click och inte pointerdown, för först då vet
+  // man att det blev ett tryck och inte början på en scroll. En strömbrytare ger två click (raden och rutan), rutan räknas.
+  // Ligger före lyssnaren som utför trycket, så att knacket kommer först och knappen finns kvar.
+  app.addEventListener('click', e => {
+    const b = e.target.closest('button,.toggle');
+    if (!b || (b.matches('.toggle') && e.target.tagName !== 'INPUT')) return;
     if (b.closest('.opts.locked')) return;
     Sfx.tap(b.classList.contains('btn') && !b.classList.contains('ghost') ? 1 : 0); Sfx.buzz(8);
   });

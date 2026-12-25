@@ -156,7 +156,7 @@ Sakerna (stjärnor, ring, streck, mynt, spik, telefon, mössa, sejdel, skum) rit
 
 `sfx.js` bygger ljuden i kod (Web Audio), inga filer. Fysiska ljud, ingen musik:
 
-- Tryck: kort träknack (huvudknapp lite djupare).
+- Tryck: kort träknack (huvudknapp lite djupare). Hörs när trycket är gjort (`click`), aldrig när fingret bara landar, annars knackar det när man scrollar.
 - Rätt: två mässingsklockor. Fel: dovt knack och en sjunkande ton.
 - Ny runda: klocka. Lämna över: två knack. Poäng: en myntklang per mynt på svaret, klick per steg och myntklang i ställningen. Vinst: sejdeln ställs ned, klockarpeggio och myntregn.
 - Vibration (Android) följer samma ljudknapp.
