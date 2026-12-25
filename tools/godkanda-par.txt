@@ -1,2 +1,28 @@
 # Frågepar som testet tycker är lika men som är granskade och får vara kvar.
 # En rad per par: id | id | varför
+
+# Liknande frågor
+base:classic:f8lggx | base:classic:1f65jb8 | sommar-OS och vinter-OS har olika svar
+base:classic:1f65jb8 | base:classic:1bpl4kc | ett land och en person
+base:order:147upou | base:order:fl4jkl | olika konsoler i de båda frågorna
+base:order:dksrg2 | culture-gb:order:1pcwci4 | första hiten och när banden bildades, och de möts aldrig i samma spel
+base:order:8hxpf8 | culture-us:order:pre3y2 | olika artister utom två, och de möts aldrig i samma spel
+culture-gb:order:qb1afg | culture-gb:order:17ci2t8 | bara samma förnamn
+
+# Avslöjar inget, orden är lika av en slump
+base:classic:qmg5i6 | base:classic:156ykza | is på vatten och vattnet i Loch Ness
+base:order:1rg48mp | base:classic:15poqqd | sju vinster och sju fångar
+base:clues:10co29j | base:classic:1u40miw | ledtråden nämner Merkurius men inte att den är minst
+base:classic:nyf29g | base:clues:10co29j | neutronstjärnan jämförs med solen i en fun fact
+base:order:19q2pwr | base:classic:shzgm6 | planeternas ordning säger inte att solen är en stjärna
+base:clues:1egiksz | base:clues:1dswq4g | jättestor sköldpadda och jättepanda
+base:clues:1dswq4g | base:classic:9v9ic | jättepanda och jättesengångare
+base:classic:9w3rr5 | base:clues:2fqapn | kolibrins hjärtslag nämns bara i en fun fact
+base:number:ohdybm | base:number:8sgd7u | sex meter tarm och sex liter luft
+base:clues:1key9a3 | base:clues:fpg1zx | chipsen är saltade, det säger inget om saltet
+base:classic:ubee3o | base:classic:4jw270 | Einsteins hjärna och Bachs promenad
+base:order:zgdpi7 | base:classic:1r5wpg0 | loppets längd och löparens skor
+base:classic:1dug171 | base:classic:1qvbkvl | släktskap och antal talare
+base:order:ukdrq2 | base:classic:10jw8o7 | Ragnarök och Sfinxens gåta
+base:classic:q9zn70 | oceanic:classic:1hfcod4 | vänster hjärnhalva och vänstertrafik
+culture-it:order:zjtzhe | culture-gb:classic:ui5cr7 | röd Campari och röda telefonkiosker

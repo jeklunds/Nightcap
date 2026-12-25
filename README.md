@@ -114,8 +114,9 @@ A text is a plain string or a pair `["Svenska", "English"]`. Each question has a
 - Categories in a country: `food`, `hist`, `lang`, `sport`, `trad`, `people`, `life` and `faith`.
 - A `clues` question has `clues`, three pairs of texts from hard to easy, plus `a` and three wrong answers `w`. `d` is always 3. The first clue should be possible to reason from, and the last should give it away to most people.
 - The id of a question is worked out from its text and answers. If you correct a question, put its old id in `was: ["pack:type:hash"]`. It then still counts as seen, and reports on the old version show as fixed.
-- The engine never puts two questions with the same tag in one round and allows at most two per game. The rule is soft: if the pool runs out, it gives way. Reuse an existing tag when a question is about the same thing.
-- **No copy-paste questions between countries.** "What is the highest mountain in X?" may exist once in total, not once per country. The content test stops questions that are phrased alike. Pairs that are fine anyway go in `tools/godkanda-par.txt` with a reason.
+- The engine never puts two questions with the same tag in one round and allows at most two per game. It also prefers a topic that has not come up earlier in the same game. The rules are soft: if the pool runs out, they give way. Reuse an existing tag when a question is about the same thing. A question can have several tags in a list.
+- **A question must not give away the answer to another one.** If its text, answers or fun fact do, give the two a shared tag. They then never end up in the same round. The content test finds most of these pairs.
+- **No copy-paste questions between countries.** "What is the highest mountain in X?" may exist once in total, not once per country. The content test stops questions that are phrased alike, the same question in other words, and two timelines that share two or more things. Pairs that are fine anyway go in `tools/godkanda-par.txt` with a reason.
 
 ### Points
 
@@ -134,9 +135,9 @@ The limits are in `maxPts` in `engine.js`. The goal per pack is about 35/40/25 p
 
 ```sh
 node tools/register.js        # update the register after any change in packs/
-node tools/test-innehall.js   # content: duplicates, fun facts, points, mix, similar questions
+node tools/test-innehall.js   # content: duplicates, fun facts, points, mix, similar questions, give-aways
 node tools/test-rattvisa.js   # fairness: points and types per player, unseen first, small pools
-node tools/test-taggar.js     # topic tags
+node tools/test-taggar.js     # topic tags: how often a topic comes back
 node tools/test-statistik.js  # statistics
 node tools/test-katalog.js    # the catalogue: every question is there, filters and search
 ```

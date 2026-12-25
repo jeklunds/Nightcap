@@ -105,11 +105,12 @@ window.Engine = (() => {
   // - inte samma ämnestagg två gånger i en runda, och högst två gånger per spel (tag: 'chili' eller en lista)
   // - Culture Clash: den kultur som spelaren fått minst av
   // - osedda frågor först, därefter de som sågs för längst sedan
+  // - ett ämne som inte har varit uppe tidigare i samma spel (kostar mindre än att byta svårighet, så mixen påverkas inte)
   // - den kategori som spelaren, och sedan hela bordet, har fått minst av
   // Reglerna är mjuka: de släpper när det inte finns något annat att välja.
   const tagsOf = q => q.tag == null ? [] : Array.isArray(q.tag) ? q.tag : [q.tag];
   const GAME_MAX = 2;
-  const COST = { roundTag: 1e5, gameTag: 5e3, cult: 300, seen: 10 };
+  const COST = { roundTag: 1e5, gameTag: 5e3, cult: 300, seen: 10, again: 2 };
   const MIX = { 1: .35, 2: .4, 3: .25 };
   const catOf = q => q.c || q.pack;
 
@@ -125,11 +126,14 @@ window.Engine = (() => {
   }
 
   function cost(q, cx, pi) {
-    let c = 0;
+    let c = 0, again = 0;
     for (const t of tagsOf(q)) {
+      const k = cx.tags.game[t] || 0;
       if (cx.tags.round[t]) c += COST.roundTag * cx.tags.round[t];
-      if ((cx.tags.game[t] || 0) >= GAME_MAX) c += COST.gameTag * (cx.tags.game[t] - GAME_MAX + 1);
+      if (k >= GAME_MAX) c += COST.gameTag * (k - GAME_MAX + 1);
+      if (k) again = COST.again;
     }
+    c += again;
     const me = cx.per[pi];
     if (q.cult) c += COST.cult * (me.cult[q.cult] || 0);
     if (cx.seen.has(q.id)) c += COST.seen * (1 + cx.seen.get(q.id));

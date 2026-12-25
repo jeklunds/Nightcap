@@ -1,4 +1,4 @@
-// Nightcap version 36: fungerar offline. Numret skrivs hit av tools/register.js, för alla webbläsare märker en ändrad sw.js, men äldre iPhones märker inte en ändrad version.js.
+// Nightcap version 37: fungerar offline. Numret skrivs hit av tools/register.js, för alla webbläsare märker en ändrad sw.js, men äldre iPhones märker inte en ändrad version.js.
 // Appens filer ligger i en cache per version. Frågepaketen ligger i en egen cache som överlever nya versioner (se bibliotek.js).
 importScripts('version.js', 'packs/register.js');
 const VERSION='nightcap-v'+self.NC_VERSION+'-'+self.NC_REGISTER.h;
