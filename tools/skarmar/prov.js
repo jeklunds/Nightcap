@@ -5,6 +5,8 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
 const root = path.resolve(process.argv[2] || '.'), filter = new RegExp(process.argv[3] || '.', 'i');
 const DAG = 864e5, NU = Date.now(), prov = [];
 const paus = ms => new Promise(ok => setTimeout(ok, ms)), dor = r => { r.destroy(); return true; };
+// Ritas sidan om just när vi mäter en knapp finns det inget mått. Då mäter vi igen, men syns den inte på en sekund är det ett fel.
+const matt = async (l, namn) => { for (let i = 0; i < 40; i++) { const b = await l.boundingBox({ timeout: 5000 }); if (b) return b; await paus(25); } throw Error('knappen syns inte: ' + namn); };
 
 // ---- Sparad statistik, så att alla sidor har något att visa ----
 const H = Array.from({ length: 6 }, (_, i) => ({ t: NU - (6 - i) * DAG, d: new Date(NU - (6 - i) * DAG).toISOString().slice(0, 10), mode: 'evening', team: 0, p: [{ n: 'Astrid', s: 20 + i, r: 9, w: 5, b: 4 }, { n: 'Bo', s: 18 + (i % 3) * 3, r: 8, w: 6, b: 3 }, { n: 'Cilla', s: 12, r: 7, w: 7, b: 2 }] }));
@@ -28,7 +30,7 @@ async function telefon(url, { setup = TVA, store = {}, lang = 'sv', sw = 'block'
     // Tryck på en knapp. Två tryck på samma ställe inom en halv sekund räknas som dubbeltryck, så varannan gång trycker vi en bit åt sidan.
     p.knapp = (act, arg) => p.locator(`[data-act="${act}"]${arg === undefined ? '' : `[data-arg="${arg}"]`}`).first();
     p.tryck = async (act, arg) => {
-      const l = p.knapp(act, arg), b = await l.boundingBox({ timeout: 5000 }), x = b.width * (b.width < 80 ? .5 : (p.sida = !p.sida) ? .25 : .75), y = b.height / 2, f = p.forra;
+      const l = p.knapp(act, arg), b = await matt(l, act), x = b.width * (b.width < 80 ? .5 : (p.sida = !p.sida) ? .25 : .75), y = b.height / 2, f = p.forra;
       if (f && Math.hypot(b.x + x - f.x, b.y + y - f.y) < 60) await paus(Math.max(0, f.t + 600 - Date.now()));   // annan knapp på samma ställe: vänta ut dubbeltrycket
       await l.click({ timeout: 5000, position: { x, y } }); p.forra = { x: b.x + x, y: b.y + y, t: Date.now() }; await p.waitForTimeout(50);
     };
