@@ -70,6 +70,13 @@ Två knappar bredvid varandra ligger i `.row` och får aldrig radbrytas. Behöve
 - Språk och ljud ligger i menyn (⋮) under spelet, inte i HUD:en.
 - Kategorier visas som ett rutnät av medaljonger, länder som två spalter med flaggor. Inga långa listor av små brickor.
 
+## Raden längst ned på startsidan
+
+Där står versionen och antalet frågor. Medan en ny version hämtas står det i stället hur långt den har kommit, och hårlinjen under raden (`.hamt`) fylls med mässing. Väntar den på nät blir mässingen mörkare.
+
+- Texten får bara vara en rad på 360 px, på svenska och engelska. Startsidan är förankrad i underkanten, så en rad till skulle flytta alla knappar medan någon är på väg att trycka.
+- Inget av det här syns i ett spel.
+
 ## Kritsymbolen i hörnet
 
 Varje del av appen har en egen symbol i krita, uppe till höger i toppraden: måne (Kvällsomgång), klocka (Snabbspel), glob (Culture Clash), staplar (Statistik), bok (Katalog), penna (Egna frågor) och kugge (Inställningar). Joel valde krita för att det redan finns många mässingsmedaljonger.

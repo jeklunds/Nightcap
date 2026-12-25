@@ -26,7 +26,7 @@ De tolv första kategorimedaljongerna kommer från Gemini. Alla nya ritas med `t
 
 1. Lägg till motivet i `tools/medaljonger/motiv.js`: SVG på 100 × 100, där vitt är högst och svart är botten. Tjocka former, få linjer. Det ska gå att se vad det är i 28 px.
 2. `node tools/medaljonger/rita.js <namn> && python3 tools/medaljonger/pressa.py <namn>` skriver `img/<namn>.webp`.
-3. Lägg till filen i `FILES` i `sw.js`, annars saknas den utan nät.
+3. Lägg till raden `["img/<namn>.webp"],` i `FILES` i `sw.js` och kör `node tools/register.js`, som fyller i resten. Annars saknas bilden utan nät.
 
 Namnen: `cat-` är kategorier och paket, `typ-` rundor och poäng, `tit-` utmärkelser och titlar. Ett motiv per sak: samma bild får inte betyda två saker.
 

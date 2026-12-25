@@ -184,6 +184,11 @@ main.enter.fraga>*,.enter.fraga :is(.fr,.opt){animation:tona .3s ease-out both}
 .links button{min-height:46px;padding:0 4px;font-size:17px;color:var(--dim);transition:color .15s}
 .links button:active{color:var(--ink)}
 .ver{text-align:center;color:var(--faint);font-size:14px;line-height:1.35;text-wrap:balance}
+/* En ny version hämtas: hårlinjen under raden fylls med mässing. Linjen ligger utanför flödet, så inget på sidan flyttar sig. */
+.hamt{position:relative;display:block;color:var(--dim)}
+.hamt::before,.hamt::after{content:'';position:absolute;left:50%;bottom:-9px;width:200px;height:2px;margin-left:-100px;background:var(--hair)}
+.hamt::after{background:var(--brass);transform-origin:left;transform:scaleX(var(--p));transition:transform .4s var(--ease)}
+.hamt.vila::after{background:var(--brass-lo)}
 
 /* ---------- Formulär och listor ---------- */
 .card{display:grid;gap:4px;padding:18px 0 6px;border-top:1px solid var(--hair)}

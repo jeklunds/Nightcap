@@ -82,9 +82,11 @@ The repository includes an empty `.nojekyll` file so that GitHub Pages serves th
 
 The phone always runs one complete version of the app, never a mix of old and new files.
 
-- At start, `sw.js` waits at most 1.5 seconds in total for the network. If the network has the same version, the files are loaded from there. If the network is slow, or has a newer version, the app starts from the copy on the phone.
-- A newer version is downloaded in full in the background. On the start page the app then reloads by itself. In the middle of a game nothing happens until you are back on the start page, where a row says that a new version is ready.
-- `sw.js` tells versions apart by the number in `version.js`, so a change in `app.js`, `style.css` or any other app file needs a new number. Then run `node tools/register.js`, which copies the number into the first line of `sw.js`: every browser notices a changed `sw.js`, but older iPhones do not notice a changed `version.js`. Changes in `packs/` need no new number.
+- The app starts straight from the copy on the phone and never waits for the network. At the same time `sw.js` asks the server whether there is a new version.
+- `sw.js` holds a list of every app file and every question pack, each with a fingerprint. A new version downloads only the files that have changed and copies the rest from the old version. Every file is saved as soon as it arrives, so a download that is interrupted carries on where it stopped. A file with the wrong fingerprint is never saved, so an old file from the server cannot slip in right after a release.
+- The start page shows how far the download has come, and says when it is waiting for a connection. When everything is in place the start page reloads by itself. In the middle of a game nothing happens until you are back on the start page, where a row says that a new version is ready.
+- After a change in `app.js`, `style.css` or any other app file: raise the number in `version.js`, then run `node tools/register.js`, which writes the number and the fingerprints into `sw.js`. If only questions have changed, leave the number alone but still run the tool.
+- **If you forget the tool, no phone gets the update.** The fingerprints do not match, so every phone keeps the old version. The test on GitHub warns about it.
 
 ## Question packs
 
