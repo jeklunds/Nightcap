@@ -1,9 +1,9 @@
 // USA: Frihetsgudinnan i ärggrönt på mörkrött fält. Marinblå kant med ett rödvitrandigt band, hamburgare i hörnen.
 // Undvik sigillet med örn och sköld (skyddat i lag), röda stjärnor, och exakt 13 ränder eller 50 stjärnor (det finns en fråga om ränderna).
-const ARG=['#2a6a5f','#84c2ad','#e4f8ea'],STEN=['#7d5636','#c79f70','#f0d5a8'],GULD=['#a85f12','#f0b23a','#fff0b4'],MORK='#123c37',UT='rgba(14,48,44,.85)',KONT='rgba(20,70,62,.055)';
+const ARG=['#2a6a5f','#84c2ad','#e4f8ea'],STEN=['#7d5636','#c79f70','#f0d5a8'],GULD=['#c9781a','#ffc648','#fff6c8'],MORK='#123c37',UT='rgba(14,48,44,.85)',KONT='rgba(20,70,62,.055)';
 const veck=(x,p,w=1.9,f='rgba(26,86,76,.85)')=>linje(x,kurva(p),w,w*.55,f),dager=(x,p,w=1.7)=>linje(x,kurva(p),w,w*.6,'rgba(240,255,246,.9)');
 /* ---------- armen med facklan: rör sig kring axeln ---------- */
-const kropp=()=>{const x=duk(300,236,6);
+const kropp=()=>{const x=duk(300,236,6);const sk=x.createRadialGradient(139.5,18,4,139.5,18,19);sk.addColorStop(0,'rgba(255,196,84,.46)');sk.addColorStop(1,'rgba(255,196,84,0)');x.fillStyle=sk;x.fillRect(110,0,60,50);
  // facklans skaft, skål och krans
  malad(x,[[136.6,70,1],[143.6,70,1],[144.6,38,1],[134.4,38,1]],()=>[Math.PI/2,10,3],a=>.9-(a-135)/12,ARG,{kont:KONT,ut:UT,w:1.2});
  malad(x,[[133,41],[139.6,43],[146,41],[151.6,31,1],[127.4,31,1]],()=>[G()*.05,9,3],(a,b)=>.95-(a-128)/28,ARG,{kont:KONT,ut:UT,w:1.2});
@@ -61,7 +61,7 @@ const ben=()=>{const x=duk(300,236,6);fr=29;
 /* ---------- kanten: ett band i flaggans ränder på flaggans blå ---------- */
 const BOTTEN='#1b2a5a',FLAGGA=[['#c42a36',1],['#fbf5e6',1],['#c42a36',1],['#fbf5e6',1],['#c42a36',1]];
 /* ---------- hörnen: hamburgare ---------- */
-const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#3a1606';fr=12;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);x.translate(15,15);x.scale(.9,.9);x.translate(-15,-15.2);
+const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#3a1606';fr=12;x.translate(15,15);x.scale(.9,.9);x.translate(-15,-15.2);
  const form=(P,f,w=.7)=>{mjuk(x,P);x.fillStyle=f;x.fill();x.lineWidth=w;x.strokeStyle=M;x.stroke()};
  form([[4.6,21.4,1],[25.4,21.4,1],[24.6,24.6],[21.6,26.2],[8.4,26.2],[5.4,24.6]],'#e39a3c');linje(x,[[6.4,24.6],[15,25.2],[23.6,24.6]],1,1,'#b96a1e');
  form([[4,18.4],[15,17.8],[26,18.4],[26,21],[15,22.2],[4,21]],'#7a3a17');

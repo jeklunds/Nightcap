@@ -7,8 +7,8 @@ const { root, load, LAND_CATS } = require('./paket');
 const sum = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 8);
 const count = (l, f) => l.reduce((a, q) => { const k = f(q); a[k] = (a[k] || 0) + 1; return a; }, {});
 
-// Landets plakett: värdena står i paketfilen ("plak") och bilderna i img/land/<kod>/. Fingeravtrycket gäller alla fem bilderna.
-const PLAK = ['ram', 'kant', 'falt', 'ben', 'kropp'], MAX_KB = 150;
+// Landets plakett: värdena står i paketfilen ("plak") och bilderna i img/land/<kod>/. Fingeravtrycket gäller alla fyra bilderna.
+const PLAK = ['ram', 'falt', 'ben', 'kropp'], MAX_KB = 150;
 function plak(p) {
   const bufs = PLAK.map(n => {
     const f = path.join(root, 'img/land', p.culture, n + '.webp');

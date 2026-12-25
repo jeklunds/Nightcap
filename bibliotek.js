@@ -56,7 +56,7 @@ window.Lib = (() => {
       const r = await fetch(u); if (!r.ok) throw new Error(u);
       await c.put(u, r);
     }));
-    // Alla fem är på plats, så de gamla kan bort
+    // Alla är på plats, så de gamla kan bort
     for (const k of await c.keys()) if (inArt(p, k.url) && !abs.has(k.url)) await c.delete(k);
   }
   const inArt = (p, u) => plain(u).startsWith(plain('img/land/' + p.culture + '/'));

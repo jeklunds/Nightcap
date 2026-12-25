@@ -59,7 +59,7 @@ const ben=()=>{const x=duk(300,236,6);fr=23;const rund=(m,k)=>(a,b)=>.86-Math.ab
 /* ---------- kanten: ett band i blått, vitt och rött som i Union Jack ---------- */
 const BOTTEN='#b01e2a',FLAGGA=[['#27449a',3],['#fbf5e6',1.6],['#c8202f',3.4],['#fbf5e6',1.6],['#27449a',3]];
 /* ---------- hörnen: en kopp te med ånga ---------- */
-const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12);x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);const M='#3d0810';x.translate(15,15);x.scale(.88,.88);x.translate(-14.2,-15);
+const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12);const M='#3d0810';x.translate(15,15);x.scale(.88,.88);x.translate(-14.2,-15);
  for(const a of[9.6,13.4,17.2])linje(x,kurva([[a,10.2],[a+1.1,8.7],[a+.1,7],[a-.9,5.4],[a+.3,3.4]],12),1.7,1,'#ffe9dc');
  x.lineWidth=3;x.strokeStyle=M;x.beginPath();x.ellipse(21.6,16,3.4,3,0,0,TAU);x.stroke();x.lineWidth=1.8;x.strokeStyle='#fffaf0';x.stroke();
  mjuk(x,[[3.6,23.2],[8,22],[14,21.6],[20,22],[24.4,23.2],[21,26],[14,26.6],[7,26]]);x.fillStyle='#fffaf0';x.fill();x.lineWidth=.6;x.strokeStyle=M;x.stroke();linje(x,kurva([[6,24],[14,25],[22,24]]),1,1,'#2d55a8');

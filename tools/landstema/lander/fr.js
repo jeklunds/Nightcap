@@ -1,6 +1,6 @@
 // Frankrike: Eiffeltornet i dagsljus. Ljusare blått fält än de andra blå länderna, blekt blågrå kant med ett band i blått, vitt och rött, croissant i hörnen.
 // Undvik tornets kvällsbelysning (skyddad, dagsbilden är fri), tuppen som i fotbollsförbundets märke och liljan. Fyrverkeriet står bredvid tornet, aldrig på det.
-const JARN=['#241309','#4a2c16','#7a4d28'],BJ='#cf9656',BL='#f6d79c',BM='#8d5a2b',UT='rgba(34,18,8,.9)',KONT='rgba(20,10,4,.12)',LOV=['#255a2a','#559a3a','#b4da66'];
+const JARN=['#241309','#4a2c16','#7a4d28'],BJ='#dca262',BL='#ffe2ac',BM='#9a6431',UT='rgba(34,18,8,.9)',KONT='rgba(20,10,4,.12)',LOV=['#255a2a','#559a3a','#b4da66'];
 const CX=178;                                             // tornets mittlinje
 /* ---------- tornet, gräset och träden står still ---------- */
 const ur=P=>y=>{const Q=ur.k.get(P)||ur.k.set(P,kurva(P,10)).get(P);let i=0;while(i<Q.length-2&&Q[i+1][0]<y)i++;const a=Q[i],b=Q[i+1];return a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(y-a[0])/(b[0]-a[0]||1)))};ur.k=new Map();
@@ -10,11 +10,13 @@ const steg=(a,b,n=12)=>[...Array(n+1)].map((_,i)=>a+(b-a)*i/n);
 const balk=(x,P,w,f=BJ,l=BL)=>{streck(x,P,w+1.1,UT);streck(x,P,w,f);streck(x,P.map(([a,b])=>[a-w*.2,b-w*.16]),w*.34,l)};
 const natverk=(x,L,H,ys,w,f)=>{for(let i=0;i<ys.length-1;i++){const[a,b]=[ys[i],ys[i+1]];streck(x,[[L(a),a],[H(b),b]],w,bl(f,BM,.25));streck(x,[[H(a),a],[L(b),b]],w,f);if(i)streck(x,[[L(a),a],[H(a),a]],w*1.1,f)}};
 const sida=(f,s,a,b)=>steg(a,b).map(y=>[CX+s*f(y),y]);
-const trad=(x,a,b,r,n=8)=>{x.fillStyle='#5d3a1c';x.fillRect(a-2.2,b+r*.6,4.4,r);const P=[];for(let i=0;i<n*4;i++){const g=(i/4+.15)*TAU/n,q=r*(.90+.17*Math.sin(Math.PI*(i%4)/4)**.8);P.push([a+Math.cos(g)*q,b+Math.sin(g)*q*.95,i%4?0:1])}
- malad(x,P,()=>[R()*TAU,5.4,3.6],(u,v)=>.60-(u-a)/r*.26-(v-b)/r*.42,LOV,{kont:'rgba(12,40,12,.12)',ut:'rgba(12,30,12,.9)',tat:[.3,.36]})};
+// träden: runda kronor av små löv, utan mässingstråd så att tornet är ensamt om den
+const trad=(x,a,b,r)=>{linje(x,[[a,236],[a,b+r],[a,b]],4.4,3,'#5d3a1c');const B=[];for(let i=0;i<8;i++){const g=i*TAU/8+.3;B.push([a+Math.cos(g)*r*.56,b+Math.sin(g)*r*.50,r*.50])}B.push([a,b,r*.6]);for(const[u,v,q]of B)prick(x,u,v,q+.8,'#173f22');
+ for(let i=0;i<r*13;i++){const[u,v,q]=B[i%B.length],g=R()*TAU,k=Math.sqrt(R())*q,p=u+Math.cos(g)*k,w=v+Math.sin(g)*k,t=Math.max(0,Math.min(1,.58-(p-a)/r*.30-(w-b)/r*.42+G()*.14));drag(x,p,w,R()*TAU,4.6,3.4,0,.8);x.fillStyle=t<.5?bl(LOV[0],LOV[1],t*2):bl(LOV[1],LOV[2],t*2-1);x.fill()}};
+const bak=()=>{const x=duk(300,236,6);fr=33;
+ trad(x,88,199,19);trad(x,115,211,13);trad(x,269,199,19);trad(x,242,211,13);
+ malad(x,[[56,235.6,1],[62,228.6],[84,224.4],[112,222.4],[146,221.4],[178,221],[210,221.4],[244,222.4],[272,224.4],[293,228.6],[298,235.6,1]],(a,b)=>[-Math.PI/2+(a-178)/420+G()*.35,6,2.6],(a,b)=>.9-(b-220)/24-(a-150)/520,LOV,{kont:'rgba(12,40,12,.10)',w:0});gras(x,58,296,235,()=>8,70,['#34702f','#c0de6c'],.4,2.6);return x};
 const ben=()=>{const x=duk(300,236,6);fr=33;
- trad(x,91,204,16);trad(x,114,212,11.5,7);trad(x,266,203,17);trad(x,242,212,11.5,7);
- malad(x,[[64,235.4,1],[69,228.6],[84,224.4],[112,222.4],[146,221.4],[178,221],[210,221.4],[244,222.4],[272,224.4],[287,228.6],[292,235.4,1]],(a,b)=>[-Math.PI/2+(a-178)/420+G()*.35,6,2.6],(a,b)=>.9-(b-220)/24-(a-150)/520,LOV,{kont:'rgba(12,40,12,.16)',ut:'rgba(12,30,12,.9)'});
  // underdelen: ben, valv och bjälklag i ett stycke
  const V=(a,b,n=20)=>[...Array(n+1)].map((_,i)=>{const g=Math.PI*i/n;return[CX+Math.cos(g)*a,231-Math.sin(g)*b]}),U=[...sida(BEN,-1,231,188),...sida(BEN,1,188,231),...V(35,27)].map((p,i,A)=>p);
  const fyll=(P,box)=>{x.save();x.beginPath();P.forEach((p,i)=>x[i?'lineTo':'moveTo'](...p));x.closePath();x.clip();x.fillStyle=JARN[1];x.fillRect(...box);maladyta(x,{guide:()=>[Math.PI/2+G()*.3,9,3],inne:()=>true,box,ton:(a,b)=>.5-(a-CX)/110,farger:JARN,kont:KONT});x.restore()};
@@ -50,7 +52,7 @@ const kropp=()=>{const x=duk(300,236,6);fr=5;
 /* ---------- kanten: ett band i blått, vitt och rött ---------- */
 const BOTTEN='#b9cbdc',FLAGGA=[['#2750a8',1],['#fffdf4',1],['#cf2b32',1]];
 /* ---------- hörnen: en croissant ---------- */
-const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#43200a';fr=16;x.fillStyle=BOTTEN;x.fillRect(0,0,T,T);x.translate(15.3,17.5);x.scale(.9,.9);x.rotate(-.12);
+const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#43200a';fr=16;x.translate(15.3,17.5);x.scale(.9,.9);x.rotate(-.12);
  // mittlinjen är en båge, bredast mitt på. Sju varv deg som buktar ut lite var
  const G7=[0,.13,.27,.415,.585,.73,.87,1],mitt=t=>{const g=Math.PI*(.90+1.20*t);return[Math.cos(g)*8.5,1.6+Math.sin(g)*8,g]},bred=t=>.7+5*Math.sin(Math.PI*t)**.9,punkt=(t,q)=>{const[u,v,g]=mitt(t),w=bred(t)*q;return[u+Math.cos(g)*w,v+Math.sin(g)*w]};
  const bukt=t=>{const i=Math.min(6,G7.findIndex((_,i)=>t<G7[i+1]));return 1+.13*Math.sin(Math.PI*(t-G7[i])/(G7[i+1]-G7[i]))},Y=[...Array(57)].map((_,i)=>punkt(i/56,bukt(Math.min(.9999,i/56)))),I=[...Array(25)].map((_,i)=>punkt(1-i/24,-.80)),hel=()=>{x.beginPath();[...Y,...I].forEach((p,i)=>x[i?'lineTo':'moveTo'](...p));x.closePath()};
@@ -60,4 +62,4 @@ const horn=()=>{const x=duk(T,T,12),m=duk(T,T,12),M='#43200a';fr=16;x.fillStyle=
   const t=a+(b-a)*.36;linje(x,kurva([punkt(t,.26),punkt(t,.58),punkt(t+.006,.90)],8),1.4,1.2,'#ffe9b8')}
  for(const t of G7.slice(1,-1)){const s=t<.5?1:-1;linje(x,kurva([punkt(t,1.3),punkt(t+s*.022,.5),punkt(t+s*.022,-.2),punkt(t,-1)]),1.35,1.1,M)}x.restore();
  return[x,m]};
-const LAND={kropp,ben,horn,band:FLAGGA,falt:'#24508c',val:'ljus uppratt'};
+const LAND={rund:.24,kropp,bak,ben,horn,band:FLAGGA,falt:'#24508c',val:'ljus uppratt'};
