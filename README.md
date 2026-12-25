@@ -65,13 +65,14 @@ The repository includes an empty `.nojekyll` file so that GitHub Pages serves th
 | `katalog.js` | The question catalogue: builds the list, filters, counts and searches. No screen code. |
 | `i18n.js` | Interface text in Swedish and English, plus the funny titles and wrong-answer lines. |
 | `sfx.js` | Sound and vibration. Wood knocks, brass bells and a counter tick, made with Web Audio. There are no audio files. |
-| `style.css` | The look, "Klubbrummet": dark walnut, brass with carved mahogany edges like the logo, and a slate board for the question. Rules in `docs/stilguide.md`. |
+| `style.css` | The look, "Klubbrummet": a home bar in dark walnut and brass, with a slate board for the question. The ordinary game is played at the bar, Culture Clash at the pool table next door. Rules in `docs/stilguide.md`. |
 | `sw.js`, `version.js` | Offline support and updates. Bump the number in `version.js` for every release and run `node tools/register.js`. See below. |
 | `packs/` | Question content. See below. |
 | `tools/` | Tests, the pack register and the single-file build. Not part of the app. |
 | `tools/skarmar/` | Browser tests, run with Playwright. `prov.js` plays the app like a person: whole games in every mode, the Back button, double taps, no network and a new release over a bad network. Run it before every release. `mat.js` puts every question on screen and measures that nothing scrolls or gets cut off; `bilder.js` photographs every screen. Run both after changes to the look, and `mat.js` after adding questions. |
 | `tools/medaljonger/` | Draws the brass medallions (`img/cat-*`, `typ-*`, `tit-*`). See `docs/bildstil.md`. |
 | `tools/tecken/` | Draws the small things that move: stars, coins, the phone with the nightcap and the winner's tankard (`img/fx-*`). When and how they move is described in `docs/stilguide.md`. |
+| `tools/rum/` | Draws the two rooms: the lamps, the leather bar, the pool table and the few things around them (`img/rum-*`). |
 | `tools/landstema/` | Drawing tools for the country plaques that frame the questions. The finished pictures are in `img/land/`. Read `docs/landsguide.md` before making a country. |
 | `img/` | Logo, textures, medallions and country plaques (see `img/README.md`). A missing medallion is simply left out. |
 

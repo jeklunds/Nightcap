@@ -160,6 +160,10 @@ const PL = [{ n: 'Astrid', t: 5, cu: 'fi' }, { n: 'Bo', t: 4, cu: 'se' }, { n: '
   S['61-stallning-6'] = () => game({ players: rs(six), phase: 'roundEnd', r: 1, i: 2, rounds: R(4) });
   S['62-stallning-lika'] = () => game({ players: [{ name: 'Bo', score: 11, rs: [5, 6] }, { name: 'Astrid', score: 11, rs: [4, 7] }], phase: 'roundEnd', r: 1, i: 2, rounds: R(4) });
   S['63-stallning-byte'] = () => game({ players: [['Bo', 13, [8, 5]], ['Astrid', 15, [6, 9]], ['Mikko', 14, [3, 11]], ['Farmor Ingrid', 9, [7, 2]]].map(([name, score, rs]) => ({ name, score, rs })), phase: 'roundEnd', r: 1, i: 2, rounds: R(4) });
+  // Rummet senare på kvällen: tre pilar i tavlan, klockan går mot midnatt
+  S['20b-runda-sen'] = () => game({ players: two(), phase: 'roundIntro', r: 3, rounds: R(4) });
+  S['22b-runda-clash-3'] = () => game({ mode: 'clash', players: cl(), phase: 'roundIntro', r: 2, rounds: Array.from({ length: 3 }, () => ({ type: 'mixed', qs: [{ pack: 'culture-fi', type: 'classic' }] })) });
+  S['64-stallning-clash'] = () => game({ mode: 'clash', players: rs(['Astrid', 'Bo']).map((p, i) => Object.assign(p, { culture: ['fi', 'se'][i] })), phase: 'roundEnd', r: 1, i: 1, rounds: Array.from({ length: 3 }, () => ({ type: 'mixed', qs: [{ pack: 'culture-fi', type: 'classic' }] })) });
   const st = (r, w, b, t) => ({ right: r, wrong: w, best: b, hard: Math.floor(r / 4), byType: { classic: t[0], order: t[1], number: t[2], clues: t[3] } });
   const fin = (players, x = {}, ls = LS) => async () => { const p = await game(Object.assign({ players, phase: 'result', r: 3, i: 1, rounds: R(4) }, x), ls); await p.tapAct('adv'); await p.waitForTimeout(400); return p; };
   S['70-slut-2'] = fin([{ name: 'Bo', score: 18, rs: [5, 4, 6, 3], st: st(9, 7, 4, [4, 2, 1, 2]) }, { name: 'Astrid', score: 23, rs: [6, 6, 5, 6], st: st(12, 4, 6, [5, 1, 3, 3]) }]);

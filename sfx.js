@@ -89,6 +89,10 @@ window.Sfx = (() => {
     round() { bell(784, 0, .16, 1.6); bell(1174.7, .16, .14, 1.9); },
     // Lämna över: knack knack på bordet
     pass() { knock(0, .55, 980); knock(.17, .48, 1060); },
+    // Rummen (tiderna är samma som i style.css): pilen sätter sig i tavlan, kulan rullar in och klackar till, glaset glider längs disken
+    dart() { noise(.56, .03, .4, 'bandpass', 420, 2); knock(.56, .34, 640); },
+    kula() { noise(.12, .8, .035, 'bandpass', 260, 1.2); knock(.9, .3, 2500); partial(2900, .9, .05, .05); },
+    glas() { noise(.1, .7, .03, 'bandpass', 900, .8); partial(3100, .84, .22, .035); partial(4650, .86, .16, .02); },
     // Räkneverk: ett litet mekaniskt klick per siffra
     tick() { noise(0, .012, .22, 'highpass', jit(3200, .1), 1.5); },
     // Poäng: ett mynt i högen per poäng (tiderna i ms, samma som i app.js)

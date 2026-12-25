@@ -231,6 +231,37 @@ for (const [namn, setup] of [['kvällsomgång', TVA], ['Culture Clash', CC]]) pr
   await cx.close(); return [fel, `${n} frågeskärmar`];
 }]);
 
+// ---- Det som står i rummet får aldrig hamna på text, knappar eller plaketter, inte heller medan det glider in ----
+for (const [namn, setup, lang, w, h] of [['kvällsomgång', { mode: 'evening', names: SEX }, 'sv', 360, 740], ['Culture Clash', CC, 'en', 360, 740], ['kvällsomgång, liten telefon', TVA, 'en', 320, 640], ['Culture Clash, stor telefon', CC, 'sv', 430, 932]]) prov.push(['rummet: ' + namn, async ({ url }) => {
+  const { p, fel, cx } = await telefon(url, { setup, lang }), obs = new Set(); let n = 0, syns = 0;
+  await p.setViewportSize({ width: w, height: h });
+  const kolla = async var_ => { for (let k = 0; k < 4; k++) { const [f, m] = await p.evaluate(() => {
+    const ut = [], app = document.getElementById('app'), r = document.createRange(), t = document.createTreeWalker(app, NodeFilter.SHOW_TEXT), text = [];
+    if (app.querySelector('.modal')) return [[], 0];
+    while (t.nextNode()) if (t.currentNode.data.trim()) { r.selectNodeContents(t.currentNode); for (const b of r.getClientRects()) text.push([t.currentNode.data.trim().slice(0, 24), b]); }
+    for (const e of app.querySelectorAll('button:not(.dock .btn),.plak,input')) text.push([e.className, e.getBoundingClientRect()]);
+    const saker = [...app.querySelectorAll('.sak:not(.bort),.sak:not(.bort) i')].filter(s => s.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !s.matches('.kula>i'));
+    for (const s of saker) { const a = s.getBoundingClientRect(); for (const [x, b] of text) if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) ut.push(`${s.className} ligger på "${x}"`); }
+    if (document.documentElement.scrollWidth > innerWidth) ut.push('sidan går att skrolla i sidled');
+    return [ut, saker.length];
+  }); f.forEach(x => obs.add(`${var_}: ${x}`)); syns = Math.max(syns, m); n++; await p.waitForTimeout(70); } };
+  await kolla('start'); await p.tryck('setup', setup.mode); await kolla('val'); await p.tryck('start'); await p.waitForSelector('.hud');
+  for (let k = 0, s = {}, var_ = ''; k < 400 && !s.slut; k++) { const g = await p.spel(), nu = g ? g.phase : 'slut'; if (nu !== var_ && !['question', 'result'].includes(nu) && n < 130) await kolla(nu); var_ = nu; s = await steg(p); }
+  await kolla('slut'); if (!syns) obs.add('ingenting syntes i rummet');
+  await cx.close(); return [[...fel, ...obs], `${n} mätningar`];
+}]);
+
+// ---- Lampan på startsidan får inte försvinna för att något mäts mitt i en rörelse eller före typsnitten ----
+prov.push(['rummet: lampan hänger kvar på startsidan', async ({ url }) => {
+  const obs = new Set(); let n = 0;
+  for (; n < 6; n++) {
+    const { p, fel, cx } = await telefon(url, { lang: n % 2 ? 'en' : 'sv' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500);
+    if (!await p.locator('.sak.lampa:not(.bort)').count()) obs.add('lampan saknas'); if (n % 2 === 0 && !await p.locator('.sak.glas:not(.bort)').count()) obs.add('glaset saknas');
+    fel.forEach(x => obs.add(x)); await cx.close();
+  }
+  return [[...obs], `${n} starter`];
+}]);
+
 // ---- Kör allt, tre i taget ----
 (async () => {
   br = await chromium.launch(); const ko = prov.filter(x => filter.test(x[0])), t0 = Date.now(); let bad = 0, n = ko.length;

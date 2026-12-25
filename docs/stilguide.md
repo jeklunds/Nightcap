@@ -1,6 +1,6 @@
 # Stilguide: Klubbrummet
 
-Nightcap ska se ut som ett spel som står på ett bord i ett gammalt klubbrum: valnötsbord, en skiffertavla, mässing som är nött där man tar i den. Allt utgår från logotypen (`img/logo-nightcap.webp`): mässingsbokstäver med snidad mahognykant. Färgerna är samplade ur den.
+Nightcap ska kännas som en kväll i en hemmabar med folk man tycker om: valnöt på väggarna, en lampa som hänger lågt, en skiffertavla, mässing som är nött där man tar i den. Allt utgår från logotypen (`img/logo-nightcap.webp`): mässingsbokstäver med snidad mahognykant. Färgerna är samplade ur den.
 
 Läs den här sidan innan du ändrar `style.css` eller markup i `app.js`.
 
@@ -8,14 +8,36 @@ Läs den här sidan innan du ändrar `style.css` eller markup i `app.js`.
 
 | Material | Roll | Var |
 |---|---|---|
-| Valnöt (`#bg`, `--night`) | Bordet. Allt ligger på det. | Bakgrund |
+| Valnöt (`#bg`, `--night`) | Väggen, i båda rummen. Lampan bestämmer hur mycket man ser av den. | Bakgrund |
 | Skiffer i träram (`.slate`) | Frågan. Bara frågan står på tavlan. | Frågeskärmen |
 | Mässing (`.btn`, `.k`, medaljonger) | Det man trycker på eller det som betyder något: huvudknappen, mynt med bokstav, medaljonger för kategori, runda och utmärkelse, pall-topp | Överallt, sparsamt |
+| Skinn med mässingsnitar (`.rum-bar`) | Bardisken. Det man trycker på ligger här. | Vanliga spelet |
+| Grönt filt med pärlemorrutor i listen (`.rum-biljard`) | Biljardbordet. Samma roll som skinnet. | Culture Clash |
 | Mahogny (`--mah`, `--mah-dk`) | Kanter och ramar: kanten runt mässingsplattan, ramen runt tavlan och dialoger, pallens block | Ramar |
 
 I Culture Clash får frågan stå på landets plakett i **handmålad emalj** (`.plak`) i stället för på skiffer. Reglerna finns i `docs/landsguide.md`. Länder utan plakett har kvar skiffertavlan (`.slate.land`) med samma komposition: namnskylten sitter i ramen och flaggan står där figuren annars står.
 
 Inget annat material. Inga glaspaneler, inga gradientkort, inga skuggor bara för att.
+
+## Två rum
+
+Vanliga spelet, snabbspelet och solo är **baren**. Culture Clash är **biljardrummet** bredvid. Samma valnöt och mässing i båda, så att det känns som ett hus. Skillnaden är ljuset, disken och sakerna.
+
+| | Baren (`.rum-bar`) | Biljardrummet (`.rum-biljard`) |
+|---|---|---|
+| Lampan | Bärnstensglas, varmt sken långt ut på väggen | Grön skärm lågt över bordet, mörkt runt om |
+| Ytan längst ned | Skinn, list med mässingsnitar | Filt, list med pärlemorrutor |
+| Det som står där | Ett whiskyglas | En åtta, några bollar och en krita |
+| Det som hänger på väggen | En klocka som går mot midnatt under kvällen | En darttavla med en pil per runda |
+
+- **Samma komposition på varje skärm:** lampan överst, frågan på väggen, svaren och knappen på ytan längst ned. I spelet är lampan skylten där rundan står. På övriga sidor hänger den in från kanten.
+- **Det är en stämning, inte en möbelkatalog.** Högst en sak på väggen och en på disken. Inga hyllor, inga fler föremål. Vill du ha in något nytt, byt ut något.
+- **Inget i rummet får ligga på en text, en knapp, tavlan eller en plakett.** `stada()` i `app.js` mäter efter varje skärmbyte och tar bort det som inte får plats, så på små telefoner blir det färre saker. `prov.js rummet` kontrollerar det i fyra storlekar. Lägg nya saker i `inred()` med klassen `.sak`, då gäller regeln av sig själv.
+- **Rummet står kvar när skärmen byts.** Lampan, listen och ytan tonas aldrig om, bara det som ligger på dem.
+- Text på skinnet och filten använder samma tokens, men `--dim`, `--faint`, `--oxb` och `--verd` är ljusare där. Skriv aldrig in en egen färg.
+- Resepaketets färg (`body.tinted`) är ett svagt återsken långt ned på väggen, aldrig i lampans ljus. Annars ser baren olivgrön ut.
+
+Allt ritas med `node tools/rum/rita.js && python3 tools/rum/pressa.py` och blir `img/rum-*.webp`, ungefär 125 kB tillsammans.
 
 ## Palett
 
@@ -25,13 +47,13 @@ Inget annat material. Inga glaspaneler, inga gradientkort, inga skuggor bara fö
 | `--mah` / `--mah-dk` | `#613d29` / `#381e10` | Ramar, kanter |
 | `--brass` / `--brass-hi` / `--brass-lo` | `#b8955f` / `#dabf92` / `#7b5b3c` | Mässing, rubriker som ska lysa, aktiva val |
 | `--ink` | `#efe4d0` | Brödtext |
-| `--dim` / `--faint` | `#b09a80` / `#937a62` | Andra rangens text, bortvalda svar. Bägge klarar kontrastkravet 4,5:1 mot valnöten |
+| `--dim` / `--faint` | `#bfa98e` / `#937a62` | Andra rangens text, bortvalda svar. `--dim` klarar kontrastkravet 4,5:1 även där lampan lyser på valnöten |
 | `--chalk` | `#f0ebe0` | Text på tavlan |
 | `--verd` | `#7fae96` | Rätt (ärg) |
 | `--oxb` | `#c96b58` | Fel (oxblod) |
 | `--hair` | `rgba(184,149,95,.30)` | Hårlinjer mellan rader |
 
-Rätt är alltid ärg och fel alltid oxblod. Ärg används inte till något annat. Spelarfärgerna (`SPK` i `app.js`) är dova och ligger i samma värld. Paketfärger tonar bara bakgrunden lite (`body.tinted`).
+Rätt är alltid ärg och fel alltid oxblod. Ärg används inte till något annat. Spelarfärgerna (`SPK` i `app.js`) är dova och ligger i samma värld. Paketfärger tonar bara väggen lite, se Två rum.
 
 ## Typsnitt
 
@@ -59,7 +81,7 @@ Två knappar bredvid varandra ligger i `.row` och får aldrig radbrytas. Behöve
 
 ## Layout
 
-- En kolumn, max 520 px, 22 px kant (18 px under 370 px bredd).
+- En kolumn, högst 476 px bred, med minst 22 px kant (18 px under 370 px bredd). `main` är hela skärmens bredd, så att disken går ut till kanterna.
 - Huvudknappen sitter längst ned, där tummen är.
 - Varje fråga och varje svar ska synas utan att skrolla på 360 × 740, på svenska och engelska. `node tools/skarmar/mat.js` lägger upp alla frågor och mäter. Kör den efter varje påfyllning.
 - Är en sida ändå längre än skärmen (inställningar, länder, egna frågor) ligger huvudknappen kvar i underkant medan man skrollar: lägg den i `dock()`.
@@ -118,7 +140,7 @@ Ett andra tryck på samma ställe inom en halv sekund räknas inte. Annars hamna
 
 ## Rörelse
 
-Rörelse svarar på något spelaren gör. Inget studsar eller pulserar av sig självt.
+Rörelse svarar på något spelaren gör. Inget studsar eller pulserar av sig självt, med ett undantag: skenet närmast lampan andas långsamt (nio sekunder) på skärmar utan fråga. När en fråga eller ett svar visas står det stilla (`body.lugn`).
 
 **Frågan och svarsknapparna står alltid helt stilla.** De tonas in på sin plats och flyttar sig aldrig. `prov.js stilla` mäter det bild för bild. Allt annat följer tre regler:
 
@@ -135,6 +157,10 @@ Rörelse svarar på något spelaren gör. Inget studsar eller pulserar av sig sj
 | Rätt och fel i Culture Clash | Samma sak med landets plakett: den tar ett skutt eller blir hängande, och figuren gör sin rörelse. Vid fel stannar figuren i sin ledsna pose. |
 | Lämna över | Telefonen med nattmössan går från den som svarade till den som är på tur. Mössan släpar efter och sätter sig på sned. |
 | Ställningen | Raderna ligger som före rundan. Mynten staplas, ett per poäng, siffrorna tickar, och sedan byter raderna plats. Rubriken med ledaren kommer sist. |
+| Rätt och fel, i rummet | Lampan lyser upp vid rätt och blinkar till som en lös glödlampa vid fel. |
+| Lämna över, i rummet | Glaset glider längs disken tills det stannar. I Culture Clash rullar åttan över filten och knuffar till de andra bollarna. |
+| Ny runda | Klockans visare vrids fram. I Culture Clash sätter sig rundans pil i tavlan. |
+| Övriga sidor | Lampan i hörnet gungar till en gång när man kommer in. |
 | Kvällens slut | Pallens block växer upp, sejdeln ställs på översta steget, skummet stiger och det blir skål. Vid delad seger klirrar sejdlarna mot varandra. |
 
 Sakerna (stjärnor, ring, streck, mynt, spik, telefon, mössa, sejdel, skum) ritas med `tools/tecken`, med samma penseldrag som ländernas figurer. Titta på rörelserna bild för bild med `node tools/skarmar/bilder.js . /tmp/film '^(23b|50|51|63|70)' --film=100,300,500,700,900,1200`.
@@ -146,6 +172,7 @@ Sakerna (stjärnor, ring, streck, mynt, spik, telefon, mössa, sejdel, skum) rit
 - Tryck: kort träknack (huvudknapp lite djupare).
 - Rätt: två mässingsklockor. Fel: dovt knack och en sjunkande ton.
 - Ny runda: klocka. Lämna över: två knack. Poäng: en myntklang per mynt på svaret, klick per steg och myntklang i ställningen. Vinst: sejdeln ställs ned, klockarpeggio och myntregn.
+- Rummet: glaset som ställs ned, åttan mot de andra bollarna, pilen i tavlan. De hörs bara när saken syns.
 - Vibration (Android) följer samma ljudknapp.
 
 ## Bilder

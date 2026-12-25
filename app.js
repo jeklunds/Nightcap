@@ -79,7 +79,9 @@
     const r = document.documentElement.style;
     const t = p && p.tone;
     if (t) r.setProperty('--tone', t); else r.removeProperty('--tone');
-    document.body.className = p && p.culture ? 'cc' : p ? 'tinted' : '';
+    // Två rum i samma hus: vanliga spelet är baren, Culture Clash är biljardrummet
+    const rum = neutral() ? 'biljard' : 'bar', mitt = S.screen === 'game';
+    document.body.className = `rum-${rum} lampa-${mitt ? 'mitt' : S.screen === 'home' ? 'hem' : 'horn'}${t && !(p.culture) ? ' tinted' : ''}`;
     document.documentElement.lang = settings.lang;
   }
   // Culture Clash: varje fråga får sin kulturs färger (flaggan som tema)
@@ -191,11 +193,64 @@
     }
     // Är sidan längre än skärmen följer huvudknappen med längst ned
     app.classList.toggle('long', tall());
+    stada();
   }
   addEventListener('resize', fitBoard);
   // I katalogen finns en knapp upp till filtren när man har skrollat en bit
   addEventListener('scroll', () => app.classList.toggle('down', S.screen === 'katalog' && scrollY > 500), { passive: true });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit.id = ''; fitBoard(); });
+  // Mät om när typsnitten är på plats. ready kan vara klar innan de ens har börjat hämtas, därför även loadingdone.
+  if (document.fonts && document.fonts.ready) {
+    const om = () => { fit.id = ''; fitBoard(); };
+    document.fonts.ready.then(om); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', om);
+  }
+
+  // ---------- Rummet (docs/stilguide.md, "Två rum") ----------
+  // Lampan, det som hänger på väggen och det som står på disken är bara stämning. Det läggs in efter att skärmen är ritad,
+  // och stada() tar bort varje sak som inte får plats, så att ingenting någonsin hamnar på en text, en knapp eller en plakett.
+  const sak = (cls, html = '') => `<i class="sak ${cls}" aria-hidden="true">${html}</i>`;
+  const kvall = (g, r, i) => (r + (i || 0) / Math.max(1, Engine.round(g).qs.length)) / g.rounds.length;   // hur långt kvällen har gått, 0 till 1
+  function vagg(g) {
+    if (g.mode === 'clash') {
+      const n = Math.min(3, g.r + 1);
+      return sak('vagg tavla', Array.from({ length: n }, (_, k) => `<i class="pil p${k + 1}${g.phase === 'roundIntro' && k === n - 1 ? ' ny' : ''}"></i>`).join(''));
+    }
+    // Klockan går från åtta till midnatt under spelet
+    const till = kvall(g, g.r + (g.phase === 'roundEnd' ? 1 : 0), g.phase === 'pass' ? g.i : 0), fran = g.phase === 'roundIntro' ? kvall(g, Math.max(0, g.r - 1)) : g.phase === 'roundEnd' ? kvall(g, g.r) : till;
+    const v = f => `--h:${240 + 120 * f}deg;--m:${1440 * f}deg`;
+    return sak('vagg klocka', ['tim', 'min'].map(n => `<i class="visare ${n}" style="${v(till)};--h0:${240 + 120 * fran}deg;--m0:${1440 * fran}deg"></i>`).join(''));
+  }
+  const pa = () => document.body.classList.contains('rum-biljard') ? sak('still kulor', '<i class="grupp"></i><i class="kula"><i></i></i>') : sak('still glas');
+  function inred(fresh) {
+    const g = S.screen === 'game' ? S.game : null, el = s => app.querySelector(s), in_ = (s, h, var_ = 'beforeend') => { const e = el(s); if (e) e.insertAdjacentHTML(var_, h); return !!e; };
+    app.classList.toggle('glid', !!g && g.phase === 'pass');
+    document.body.classList.toggle('lugn', !!g && (g.phase === 'question' || g.phase === 'result'));
+    // Ljuset svarar på svaret: det blir varmare vid rätt och blinkar till vid fel
+    if (fresh) { document.body.classList.remove('ljusare', 'blink'); if (g && g.phase === 'result' && g.last && !still()) { void document.body.offsetWidth; document.body.classList.add(g.last.correct ? 'ljusare' : 'blink'); } }
+    if (!g) in_('.top', sak('lampa'), 'afterbegin');
+    if (g && (g.phase === 'question' || g.phase === 'result')) return;
+    if (g && ['roundIntro', 'pass'].includes(g.phase)) in_('.intro,.pass', vagg(g));
+    if (g && g.phase === 'roundEnd') in_('.upnext', vagg(g));
+    if (g && g.phase === 'final') return;
+    in_('.dock:not(.up)', pa()) || in_('.menu', pa()) || app.insertAdjacentHTML('beforeend', `<div class="golv">${pa()}</div>`);
+  }
+  function stada() {
+    const saker = [...app.querySelectorAll('.sak')]; if (!saker.length) return;
+    // Mät där allt hamnar till slut, inte mitt i en rörelse: spola fram, mät och spola tillbaka i samma ögonblick
+    for (const s of saker) s.classList.remove('bort');
+    const ror = (app.getAnimations ? app.getAnimations({ subtree: true }) : []).map(a => [a, a.currentTime, a.effect.getComputedTiming().endTime]).filter(([, t, e]) => t !== null && t < e && isFinite(e));
+    for (const [a, , e] of ror) a.currentTime = e;
+    const golv = app.querySelector('.golv'); if (golv) golv.classList.toggle('plats', golv.clientHeight >= 130);
+    const ytor = [], bort = [], w = document.createTreeWalker(app, NodeFilter.SHOW_TEXT), rg = document.createRange();
+    while (w.nextNode()) if (w.currentNode.data.trim() && !w.currentNode.parentNode.closest('.modal')) { rg.selectNodeContents(w.currentNode); ytor.push(...rg.getClientRects()); }
+    for (const e of app.querySelectorAll('img,svg,button,input,textarea,.plak,.cf,.over,.token,.mug,.brow,.toggle')) if (!e.closest('.modal,.sak')) ytor.push(e.getBoundingClientRect());
+    for (const s of saker) {
+      const a = s.getBoundingClientRect(), m = 5, vag = s.matches('.glid .still') ? 0 : a.left;   // det som glider in behöver hela vägen fri
+      const krock = ytor.some(b => b.width && b.left < a.right + m && b.right > vag - m && b.top < a.bottom - 2 && b.bottom > a.top - m);
+      if (krock || !a.width) bort.push(s);
+    }
+    for (const [a, t] of ror) a.currentTime = t;
+    for (const s of bort) s.classList.add('bort');
+  }
 
   const cultName = c => { const p = landOf(c); return p ? tx(p.name) : ''; };
 
@@ -468,7 +523,7 @@
     const cl = g.mode === 'clash', k = Math.min(g.r, 2);
     const last = t === 'mixed' && Engine.round(g).qs.some(id => (bank(g)[id] || {}).type === 'clues') ? ' ' + L().cluesLast : '';
     return `${hud(g)}<div class="intro">${roundMedal(g, g.r, 'rmed')}<h2>${roundName(g, g.r)}</h2><p>${cl ? L().clashRoundHelp[k] + (g.r === 0 ? ' ' + L().clashHelp + ((g.extra || []).length ? ' ' + L().clashExtra(names(g.extra)) : '') : '') : L().typeHelp[t]}${last}</p></div>
-    <button class="btn" data-act="adv">${L().letsGo}</button>`;
+    ${dock(`<button class="btn" data-act="adv">${L().letsGo}</button>`)}`;
   };
 
   // Telefonen med nattmössan går från den som nyss svarade till den som är på tur. På första frågan kommer den in från sidan.
@@ -485,7 +540,7 @@
     const art = pk && plaque(g, cq);
     const top = pk ? `${art ? plak(art, 'visa') : cultIcon(pk.culture, 'medal')}<p class="about">${L().passAbout(tx(pk.adj))}</p>` : '';
     return `${hud(g)}<div class="pass">${top}${handover(g, !!pk)}<p class="to">${L().passTo}</p><div class="who">${esc(p.name)}</div></div>
-    <button class="btn" data-act="adv">${L().ready}</button>`;
+    ${dock(`<button class="btn" data-act="adv">${L().ready}</button>`)}`;
   };
 
   // Ledtrådarna skrivs upp på tavlan en i taget. Siffran är vad ett rätt svar ger just där. Nästa ledtråd är en knapp på sin
@@ -594,7 +649,7 @@
     // Raderna börjar i ordningen före rundan. Mynten landar, siffrorna tickar, och sedan byter raderna plats (se shuffleRows).
     const was = p => p.score - (p.roundScores[g.r] || 0), old = [...st].sort((a, b) => was(b) - was(a)), oldRank = p => 1 + st.filter(o => was(o) > was(p)).length;
     const row = p => { const plus = p.roundScores[g.r] || 0; return `<div class="brow" data-from="${old.indexOf(p)}"><i class="fill" data-w="${p.score / max * 100}" style="width:${was(p) / max * 100}%"></i><span class="rk" data-was="${g.r ? oldRank(p) : ''}">${rank(p)}</span><span class="dot" style="--pc:${p.color}"></span><span class="nm">${esc(p.name)}</span><span class="plus">+${plus}</span>${coins(plus, BOARD.at, Math.min(110, BOARD.dur / Math.max(1, plus)))}<span class="sc" data-count="${p.score}" data-from="${Math.max(0, p.score - plus)}">${p.score}</span></div>`; };
-    return `<div class="top"><p class="rn">${L().standings} ${L().afterRound} ${g.r + 1}</p>${menuBtn()}</div><div class="intro lead"><h2>${st.length === 1 ? ptsOf(st[0].score) : tie ? L().tie : L().leadBy(esc(st[0].name), st[0].score - st[1].score)}</h2></div>
+    return `<div class="hud"><i class="ring-tom"></i><p class="hud-r">${L().standings} ${L().afterRound} ${g.r + 1}</p>${menuBtn()}</div><div class="intro lead"><h2>${st.length === 1 ? ptsOf(st[0].score) : tie ? L().tie : L().leadBy(esc(st[0].name), st[0].score - st[1].score)}</h2></div>
       <div class="board${st.length < 4 ? ' few' : st.length > 5 ? ' many' : ''}">${st.map(row).join('')}</div>
       ${g.rounds[next] ? `<div class="upnext">${roundMedal(g, next)}<p>${L().upNext}<b>${roundName(g, next)}</b></p></div>` : ''}
       ${dock(`<button class="btn" data-act="adv">${L().nextRound}</button>`)}`;
@@ -618,7 +673,7 @@
     const cell = (lab, v, sub) => `<div class="rec"><p class="lab">${lab}</p><b>${v}</b><span>${sub}</span></div>`;
     const nq = me.st.right + me.st.wrong || 1, d3 = me.st.d3;
     const facts = solo ? `<div class="recs">${cell(L().st.acc, pct(me.st.right / nq), L().ofN(me.st.right, nq))}${cell(L().st.streak, me.st.best, L().st.streakSub)}${cell(L().st.ppq, dec(me.score / nq), L().st.ppqSub)}${d3 ? cell(L().st.hard, d3[0], L().st.hardSub(d3[1])) : ''}</div>` : '';
-    return `<div class="top"><p class="rn">${solo ? L().yourScore : top.length > 1 ? L().sharedWin : L().winner}</p>${menuBtn()}</div>
+    return `<div class="hud"><i class="ring-tom"></i><p class="hud-r">${solo ? L().yourScore : top.length > 1 ? L().sharedWin : L().winner}</p>${menuBtn()}</div>
       <div class="final-head"><h2>${solo ? ptsOf(me.score) : esc(joinNames(top.map(p => p.name)))}</h2>${solo ? `<p class="ttl2">${esc(aw.titles[me.idx])}</p>` : ''}</div>
       ${pall}${facts}${solo ? `<div class="ensam">${mug(0, 1)}</div>` : ''}
       ${rest.length && !solo ? `<div class="plist fin">${rest.map((p, k) => `<div class="pr" style="animation-delay:${1.5 + k * .08}s"><b class="rk">${rank(p)}</b><span class="who"><span class="n">${esc(p.name)}</span><small>${esc(aw.titles[p.idx])}</small></span><span class="pp">${ptsOf(p.score)}</span></div>`).join('')}</div>` : ''}
@@ -893,8 +948,9 @@
     // En enda inmarsch per ny skärm, inte vid varje liten ändring
     app.classList.remove('enter');
     app.classList.toggle('fraga', S.screen === 'game' && !!g && g.phase === 'question');   // här får inget röra sig, bara tonas in
+    inred(fresh);
+    fitPlates(); fitBoard();   // mäts innan något rör sig
     if (fresh && !still()) { void app.offsetWidth; app.classList.add('enter'); }
-    fitPlates(); fitBoard();
     if (fresh) window.scrollTo(0, 0);
     lastKey = key;
     // Stapelanimationer
@@ -913,6 +969,13 @@
       if (g.phase === 'final') dropPeg();
     }
     sync();
+  }
+
+  // Saken som rör sig i rummet hörs bara om den syns
+  function rumsljud(g) {
+    const syns = s => !still() && !!app.querySelector(s);
+    if (g.phase === 'roundIntro' && syns('.tavla:not(.bort)')) Sfx.dart();
+    if (g.phase === 'pass') { if (syns('.still.kulor:not(.bort)')) Sfx.kula(); else if (syns('.still.glas:not(.bort)')) Sfx.glas(); }
   }
 
   // Kvällens pinne knackas ner i duellbrädet först när brädet syns på skärmen, och bara en gång per spel
@@ -1152,6 +1215,7 @@
       if (g.phase === 'result' && g.i + 1 >= Engine.round(g).qs.length && g.r + 1 >= g.rounds.length) { Engine.advance(g); Engine.advance(g); }
       else Engine.advance(g);
       ({ roundIntro: Sfx.round, pass: Sfx.pass, roundEnd: Sfx.board, final: Sfx.win })[g.phase]?.();
+      rumsljud(g);
       if (g.phase === 'pass') Sfx.buzz([10, 110, 10]);
       if (g.phase === 'final') Sfx.buzz([20, 60, 20, 60, 90]);
       render();
