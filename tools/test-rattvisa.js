@@ -60,18 +60,25 @@ function climb(g, map) {
   }
   return fel;
 }
+// Börjar spelen med olika frågor? Hur många olika det kan bli beror på hur många som kan börja: Culture Clash har bara ett tiotal var av lätta
+// "siffran" och "ordna". Därför jämförs antalet med vad en rättvis slump ger ur samma högar, inte med en fast andel av spelen.
+// (Den gamla gränsen, hälften av spelen, föll av sig själv ungefär en gång av tjugo i Culture Clash.)
+const kind = q => q.type + q.d;
+const byChance = (starts, heap) => Object.keys(starts).reduce((s, k) => s + heap[k] * (1 - (1 - 1 / heap[k]) ** starts[k]), 0);
 for (const mode of ['evening', 'quick', 'clash']) {
-  const fel = {}, first = new Set(); let games = 0, thin = 0;
+  const fel = {}, first = new Set(), starts = {}, heap = {}; let games = 0, thin = 0;
+  Object.values(FULL).filter(q => !!q.cult === (mode === 'clash')).forEach(q => { heap[kind(q)] = (heap[kind(q)] || 0) + 1; });
   for (let n = 1; n <= 6; n++) for (let k = 0; k < 40; k++) {
     const g = E.newGame({ mode, players: table(n, mode === 'clash' ? E.shuffle(lands).slice(0, 1 + k % 4) : null), types, map: FULL, seen: [] }); games++;
     for (const f of new Set(climb(g, FULL))) fel[f] = (fel[f] || 0) + 1;
-    first.add(g.rounds[0].qs[0]);
+    const start = FULL[g.rounds[0].qs[0]]; first.add(start.id); starts[kind(start)] = (starts[kind(start)] || 0) + 1;
     // Har rundan minst tre vanliga varv ska alla tre svårigheterna vara med, och med två varv ska de vara olika
     if (mode !== 'clash') for (const r of g.rounds) { const l = r.qs.map(id => levelOf(FULL[id])).filter((x, i) => x !== 'clues' && i % n === 0); if (l.length && new Set(l).size < Math.min(3, l.length)) thin++; }
   }
   check(`${mode}: från lätt till svårt i varje runda, och det spelet säger stämmer (1–6 spelare, ${games} spel)`, !Object.keys(fel).length, JSON.stringify(fel));
   if (mode !== 'clash') check(`${mode}: varje runda har både lätta, medelsvåra och svåra frågor när den räcker till det`, thin === 0, `(${thin} ensidiga)`);
-  check(`${mode}: olika frågor varje gång`, first.size > games * .5, `(${first.size} olika förstafrågor)`);
+  const want = byChance(starts, heap);
+  check(`${mode}: spelen börjar med olika frågor`, first.size > .8 * want, `(${first.size} olika på ${games} spel, rättvis slump ger ungefär ${Math.round(want)})`);
 }
 // Pausen där spelet säger till: ensam spelare får en skärm bara när svårigheten byts, flera får den när telefonen ändå lämnas över
 {
