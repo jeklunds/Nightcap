@@ -88,10 +88,19 @@ const STOP = new Set('vad vilken vilket vilka vem är var en ett och i på av f�
 const words = s => low(s).replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(w => w && !STOP.has(w) && !/^\d+$/.test(w) && !NAT.some(n => w.startsWith(n)));
 const stems = s => new Set(words(s).map(w => w.length > 5 ? w.slice(0, 5) : w));
 const jac = (a, b) => { if (!a.size || !b.size) return 0; let c = 0; for (const w of a) if (b.has(w)) c++; return c / (a.size + b.size - c); };
+// Samma sak fast med landsnamn och årtal kvar, så att två frågor inom grundspelet kan jämföras ord för ord
+const tal = s => low(s).replace(/(\d)[ \u00a0](?=\d{3}(?!\d))/g, '$1').replace(/(\d),(\d)/g, '$1.$2');
+const ord = s => new Set(tal(s).replace(/[^\p{L}\p{N}. ]/gu, ' ').split(/\s+/).map(w => w.replace(/^\.+|\.+$/g, '')).filter(w => w && !STOP.has(w)).map(w => w.length > 5 ? w.slice(0, 5) : w));
+const fraga = q => [q.q, ...(q.clues || [])].map(sv).join(' ');
+const FORMEL = new Set(['betyd', 'ordet', 'namne', 'heter']);   // "Vad betyder det finska ordet …?" får finnas i varje land
 const ansOf = q => q.type === 'order' ? q.items.map(i => sv(i.x)).join(' ') : q.type === 'number' ? '' : sv(q.a);
-const rows = qs.map(x => ({ x, t: stems([x.q.q, ...(x.q.clues || [])].map(sv).join(' ')), a: stems(ansOf(x.q)) }));
+const rows = qs.map(x => ({ x, t: stems(fraga(x.q)), a: stems(ansOf(x.q)), hela: ord(fraga(x.q)) }));
 const index = new Map();
 rows.forEach((r, i) => { for (const w of new Set([...r.t, ...r.a])) { const l = index.get(w); if (l) l.push(i); else index.set(w, [i]); } });
+// Två frågor som ordnar saker i tiden får inte ha två av sina saker gemensamt. Då är det samma fråga i ny förpackning.
+const tid = q => q.type === 'order' && q.items.every(i => /\d{3,4}|Kr\.|talet/.test(sv(i.v)));
+const sakord = x => new Set(sv(x).toLowerCase().replace(/\(.*?\)/g, ' ').split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2 && !/^(den|det|och|vid|som|när|blir|första|börjar|tar|slut)$/.test(w)).map(w => w.slice(0, 6)));
+const sammaSaker = (a, b) => { const B = b.items.map(i => sakord(i.x)); return a.items.filter(i => { const x = sakord(i.x); return B.some(y => { const n = [...x].filter(w => y.has(w)).length; return n && n >= Math.min(x.size, y.size) * .6; }); }).length; };
 // Par som är granskade och får vara lika. En rad per par: id | id | varför
 const okFile = path.join(__dirname, 'godkanda-par.txt');
 const okPairs = new Set((fs.existsSync(okFile) ? fs.readFileSync(okFile, 'utf8') : '').split('\n').filter(l => l.includes('|') && !l.startsWith('#')).map(l => l.split('|').slice(0, 2).map(s => s.trim()).sort().join('|')));
@@ -103,7 +112,10 @@ rows.forEach((r, i) => {
     const o = rows[j], A = r.x, B = o.x, twoLands = A.p.kind === 'land' && B.p.kind === 'land' && A.p.id !== B.p.id;
     const t = jac(r.t, o.t), a = jac(r.a, o.a);
     // Mellan länder räcker det att frågan är ställd på samma sätt. Annars ska även svaret stämma.
-    const why = twoLands && t >= .6 ? 'samma frågeform' : t >= .5 && a >= .5 ? 'samma fråga och svar' : t >= .85 && A.q.type === B.q.type && A.q.type !== 'order' && r.t.size > 2 ? 'nästan samma fråga' : '';
+    const form = twoLands && (t >= .6 || t >= .5 && A.q.type !== 'order' && B.q.type !== 'order' && [...r.t].filter(w => o.t.has(w) && !FORMEL.has(w)).length > 1);
+    const why = form ? 'samma frågeform' : t >= .5 && a >= .5 ? 'samma fråga och svar' : t >= .85 && A.q.type === B.q.type && A.q.type !== 'order' && r.t.size > 2 ? 'nästan samma fråga'
+      : A.q.type !== 'order' && B.q.type !== 'order' && r.hela.size > 2 && jac(r.hela, o.hela) >= .7 ? 'samma fråga med andra ord'
+      : tid(A.q) && tid(B.q) && sammaSaker(A.q, B.q) > 1 ? 'samma saker att ordna' : '';
     if (!why) continue;
     const key = [A.id, B.id].sort().join('|');
     if (okPairs.has(key)) { used.add(key); continue; }
@@ -112,9 +124,33 @@ rows.forEach((r, i) => {
     if (only && nm(B.p) === only) bad(B.p, m); else bad(A.p, m);
   }
 });
+// ---------- 4. Frågor som avslöjar svaret på en annan ----------
+// Allt som syns av fråga A (texten, svaret, sakerna i ordning och fun facten) innehåller hela svaret på fråga B, och de delar
+// ovanliga ord ur B:s fråga. Då ska de ha en gemensam ämnestagg: motorn lägger aldrig samma tagg två gånger i en runda.
+// Poängen är hur ovanliga de gemensamma orden är. Under GRANS är det nästan alltid en slump.
+const GRANS = 9, tags = q => [].concat(q.tag || []);
+const syns = rows.map(r => ord([fraga(r.x.q), ...(r.x.q.items || []).flatMap(i => [sv(i.x), sv(i.v)]), r.x.q.type === 'order' ? '' : sv(r.x.q.a), sv(r.x.q.unit), sv(r.x.q.fun)].join(' . ')));
+const antal = new Map(); for (const s of syns) for (const w of s) antal.set(w, (antal.get(w) || 0) + 1);
+const varIord = new Map(); syns.forEach((s, i) => { for (const w of s) { const l = varIord.get(w); if (l) l.push(i); else varIord.set(w, [i]); } });
+const ovanligt = w => Math.log(syns.length / antal.get(w));
+let avslojar = 0;
+rows.forEach((r, j) => {
+  const B = r.x, svar = B.q.type === 'order' ? [] : [...ord(B.q.type === 'number' ? String(B.q.a) : sv(B.q.a))];
+  if (!svar.length) return;
+  for (const i of varIord.get(svar.slice().sort((a, b) => antal.get(a) - antal.get(b))[0]) || []) {
+    const A = rows[i].x;
+    if (i === j || (A.p.kind === 'land') !== (B.p.kind === 'land') || !svar.every(w => syns[i].has(w))) continue;   // land och grundspel möts aldrig
+    const poang = [...r.hela].filter(w => syns[i].has(w) && !svar.includes(w)).reduce((x, w) => x + ovanligt(w), 0);
+    if (poang < GRANS || tags(A.q).some(t => tags(B.q).includes(t))) continue;
+    const key = [A.id, B.id].sort().join('|');
+    if (okPairs.has(key)) { used.add(key); continue; }
+    avslojar++;
+    bad(A.p, `avslöjar en annan fråga, ge dem en gemensam ämnestagg (${poang.toFixed(0)})\n       ${A.id}  "${sv(A.q.q)}"\n       ${B.id}  "${fraga(B.q)}" (${sv(B.q.a)})`);
+  }
+});
 for (const k of okPairs) if (!used.has(k)) hint({ id: 'godkanda-par.txt' }, 'paret behövs inte längre: ' + k);
 
-// ---------- 4. Svårighetsmix ----------
+// ---------- 5. Svårighetsmix ----------
 console.log('\nSvårighet 1p / 2p / 3p, mål 35 / 40 / 25 (utan ledtrådar)');
 for (const p of packs) {
   // Ledtrådarna ger 3, 2 eller 1 efter hur spelaren gör, så mixen mäts på resten
@@ -129,5 +165,5 @@ for (const p of packs) {
   if (n - rest.length < 6) bad(p, 'för få frågor med ledtrådar');
   for (const c of LAND_CATS) if (p.questions.filter(q => q.c === c).length < 5) bad(p, `för få frågor i kategorin "${c}"`);
 }
-console.log(`\n${qs.length} frågor i ${files.length} filer. ${fail ? fail + ' fel' : 'Inga fel'}, ${warn} varningar, ${pairs} liknande par.`);
+console.log(`\n${qs.length} frågor i ${files.length} filer. ${fail ? fail + ' fel' : 'Inga fel'}, ${warn} varningar, ${pairs} liknande par, ${avslojar} som avslöjar varandra.`);
 process.exit(fail ? 1 : 0);
