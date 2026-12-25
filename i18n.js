@@ -26,7 +26,7 @@ window.I18N = {
     types: { classic: 'Vanliga frågor', order: 'Ordna i rätt ordning', number: 'Gissa siffran', clues: 'Ledtrådar', mixed: 'Blandat kaos' },
     typeHelp: {
       classic: 'Välj rätt svar bland fyra alternativ.',
-      order: 'Tryck på sakerna i rätt ordning. Allt måste stämma, och därför ger de 2 eller 3 poäng.',
+      order: 'Tryck på sakerna i rätt ordning. Allt måste stämma för att det ska ge poäng.',
       number: 'Säg ditt svar högt. Ju snävare marginal, desto fler poäng kan det ge.',
       clues: 'Tre ledtrådar, den luddigaste först. Svara när du vill, men bara en gång. Tidigt svar ger 3 poäng, sedan 2, sedan 1.',
       mixed: 'Alla frågetyper huller om buller.'
@@ -163,7 +163,7 @@ window.I18N = {
     types: { classic: 'Classic questions', order: 'Put it in order', number: 'Guess the number', clues: 'Clues', mixed: 'Mixed mayhem' },
     typeHelp: {
       classic: 'Pick the right answer out of four.',
-      order: 'Tap the things in the right order. Everything must be right, so they are worth 2 or 3 points.',
+      order: 'Tap the things in the right order. Everything must be right to score.',
       number: 'Say your answer out loud. The tighter the margin, the more points it can give.',
       clues: 'Three clues, the vaguest first. Answer when you like, but only once. An early answer gives 3 points, then 2, then 1.',
       mixed: 'Every question type, all jumbled up.'
