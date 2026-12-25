@@ -181,7 +181,12 @@ window.Engine = (() => {
     const laps = Object.values(cx.types).reduce((a, x) => a + x, 0) / cx.n;
     for (const ok of oks) {
       let best = null;
-      const consider = (lists, extra) => { const r = tryLap(lists, cx, ok); if (r && (!best || r.sum / cx.n + extra < best.k)) best = { got: r.got, k: r.sum / cx.n + extra }; };
+      // Varje sedd fråga i varvet kostar extra här, så att omväxlingen mellan typerna aldrig är värd en upprepning
+      const consider = (lists, extra) => {
+        const r = tryLap(lists, cx, ok); if (!r) return;
+        const k = r.sum / cx.n + extra + COST.seen * r.got.filter(q => cx.seen.has(q.id)).length;
+        if (!best || k < best.k) best = { got: r.got, k };
+      };
       for (const t of types) {
         // Fler frågor av en typ ger fler varv av den typen, men små typer kommer också med
         const share = Math.sqrt(cx.by[t][1].length + cx.by[t][2].length + cx.by[t][3].length) / total;

@@ -160,6 +160,15 @@ for (const mode of ['evening', 'quick', 'clash']) {
   check('när allt är sett kommer de äldsta tillbaka först', pos.reduce((a, b) => a + b) / pos.length < .35);
 }
 
+// Omväxling mellan frågetyperna får inte kosta en upprepning. Här är alla ordna och siffran om Sverige sedda men inte de om Finland:
+// då blir det vanliga frågor till båda, i stället för en sedd fråga till den ena.
+for (const [n, cu] of [[2, ['se', 'fi']], [4, ['se', 'fi', 'de', 'us']]]) {
+  const map = Object.fromEntries(Object.values(FULL).filter(q => cu.includes(q.cult)).map(q => [q.id, q]));
+  const seen = Object.values(map).filter(q => q.cult === 'se' && (q.type === 'order' || q.type === 'number')).map(q => q.id); let old = 0;
+  for (let k = 0; k < 100; k++) old += E.newGame({ mode: 'clash', players: table(n, cu), types, map, seen }).used.filter(id => seen.includes(id)).length;
+  check(`clash, ${n} spelare: en osedd fråga går före omväxling`, old === 0, `(${old} upprepningar på 100 spel)`);
+}
+
 // Kategorier: ingen spelare ska få en kväll med bara sport
 {
   let worst = 0, few = 99;
