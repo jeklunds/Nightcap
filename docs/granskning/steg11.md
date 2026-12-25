@@ -1438,7 +1438,7 @@ Texten är densamma.
 - Ungefär hur många miljoner koppar te dricker britterna varje dag? (Storbritannien). Länken till källan var trasig. [Källa](https://tea.co.uk/about-tea)
 - Brittiska band: vilket bildades först? (Storbritannien). Källan sa inget om annonsen och de 400 som provsjöng. [Källa](https://en.wikipedia.org/wiki/Spice_Girls)
 - Ledtrådar: Londonbussen (Storbritannien). Källan sa inget om bussen som hoppade över Tower Bridge. [Källa](https://en.wikipedia.org/wiki/Tower_Bridge)
-- Ordna händelserna, äldst först (Sverige). Källan sa inget om Vasa. Frågan avslöjar också året i en annan fråga, så de kan inte längre komma i samma omgång. [Källa](https://en.wikipedia.org/wiki/Vasa_(ship))
+- Ordna händelserna, äldst först (Sverige). Källan sa inget om Vasa. Frågan avslöjar också året i en annan fråga, så de kan inte längre komma i samma runda. [Källa](https://en.wikipedia.org/wiki/Vasa_(ship))
 - Vad kallas rätten med tärnad potatis, kött och lök, ofta med stekt ägg och rödbetor? (Sverige). Länken till källan var trasig. [Källa](https://sv.wikipedia.org/wiki/Pytt_i_panna)
 - Vad är en epa, som svenska tonåringar älskar? (Sverige). Länken till källan var trasig. [Källa](https://en.wikipedia.org/wiki/EPA_tractor)
 - Den tyska julen: vad kommer först? (Tyskland). Källan sa inget om kritan på dörren. [Källa](https://en.wikipedia.org/wiki/Star_singers)
