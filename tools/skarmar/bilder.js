@@ -106,6 +106,10 @@ const PL = [{ n: 'Astrid', t: 5, cu: 'fi' }, { n: 'Bo', t: 4, cu: 'se' }, { n: '
   S['07-val-clash'] = async () => { const p = await open(Object.assign({ setup: { mode: 'clash', team: false, names: ['Bo', 'Astrid'], teams: ['', ''], cults: ['se', 'fi'] } }, LS)); await p.tapAct('setup', 'clash'); return p; };
   S['08-val-clash-tomt'] = async () => { const p = await open(); await p.tapAct('setup', 'clash'); return p; };
   S['09-val-land'] = async () => { const p = await S['07-val-clash'](); await p.tapAct('cultOpen', 'p0'); await p.waitForTimeout(200); return p; };
+  const CLB = { setup: { mode: 'clash', team: false, names: ['Bo', 'Astrid', 'Lea'], teams: ['', ''], cults: ['se', 'fi', 'il'], blocks: [['fi'], ['se', 'de', 'gb'], []], extra: ['us'] } };
+  S['09b-val-blockerat'] = async () => { const p = await open(Object.assign({}, LS, CLB)); await p.tapAct('setup', 'clash'); return p; };
+  S['09c-val-blockera'] = async () => { const p = await S['09b-val-blockerat'](); await p.tapAct('blockOpen', 'p1'); await p.waitForTimeout(200); return p; };
+  S['09d-val-extra'] = async () => { const p = await S['09b-val-blockerat'](); await p.tapAct('extraOpen'); await p.waitForTimeout(200); return p; };
   S['10-val-kategorier'] = async () => { const p = await S['04-val-kanda'](); await p.tapAct('catsOpen'); return p; };
   S['11-val-fel'] = async () => { const p = await open(); await p.tapAct('setup', 'evening'); await p.tapAct('start'); return p; };
   S['12-val-menar-du'] = async () => { const p = await open(LS); await p.tapAct('setup', 'evening'); await p.fill('#pl0', 'Miko'); await p.fill('#pl1', 'Astrid'); await p.tapAct('start'); return p; };
@@ -179,6 +183,12 @@ const PL = [{ n: 'Astrid', t: 5, cu: 'fi' }, { n: 'Bo', t: 4, cu: 'se' }, { n: '
   S['97-avsluta'] = async () => { const p = await S['30-fraga-vanlig'](); await p.tapAct('quit'); return p; };
   S['98-rapportera'] = async () => { const p = await S['50-svar-ratt'](); await p.tapAct('repOpen'); return p; };
   S['99-toast'] = async () => { const p = await S['98-rapportera'](); await p.tapAct('repWhy', 'dull'); await p.tapAct('repSave'); return p; };
+
+  // ---- Frågekatalogen ----
+  const kat = (...val) => async () => { const p = await open(LS); await p.tapAct('katalog'); await p.waitForSelector('#katList'); for (const v of val) await p.tapAct(...v); await p.waitForTimeout(150); return p; };
+  S['a0-katalog'] = kat(); S['a1-katalog-land'] = kat(['katOpen', 'src']); S['a2-katalog-kategori'] = kat(['katOpen', 'cat']); S['a3-katalog-typ'] = kat(['katOpen', 'type']);
+  S['a4-katalog-nz-mat-2p'] = kat(['katOpen', 'src'], ['katSet', 'src:culture-nz'], ['katOpen', 'cat'], ['katSet', 'cat:food'], ['katSet', 'd:2']);
+  S['a5-katalog-ledtradar'] = kat(['katOpen', 'type'], ['katSet', 'type:clues']); S['a6-katalog-tomt'] = async () => { const p = await kat()(); await p.fill('#katFind', 'xyzzy'); return p; };
 
   const names = Object.keys(S).filter(n => !filter || new RegExp(filter).test(n)), info = {};
   const jobs = names.slice(); let bad = 0;

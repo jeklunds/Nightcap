@@ -54,6 +54,17 @@ window.I18N = {
     qcount: 'frågor', resetSeen: 'Glöm vilka frågor vi sett',
     seenReset: 'Klart! Alla frågor känns nya igen.',
     themeFrom: 'Utseende från paket',
+    // Frågekatalogen
+    katalog: 'Katalog', katalogT: 'Frågekatalog', katSub: 'Alla frågor, med svaren synliga', katFind: 'Sök i frågor och svar',
+    katRow: { src: 'Land eller paket', cat: 'Kategori', type: 'Frågetyp' }, katAll: 'Alla', katLands: 'Alla länder',
+    katN: n => `${n} frågor`, katOne: '1 fråga', katNone: 'Inga frågor passar. Ändra något av valen eller rensa filtret.', katClear: 'Rensa filter', katMore: n => `Visa ${n} till`, katUp: 'Till filtren',
+    katWrong: l => `Fel svar: ${l}`, katBad: l => `Kunde inte hämta ${l}. Koppla upp telefonen och öppna katalogen igen.`,
+    // Vem får frågor om vilka länder
+    noQ: l => `Inga frågor om ${l}.`, blockAny: 'Blockera länder', blockMore: 'Blockera fler', andMore: n => `och ${n} till`,
+    blockT: n => `Blockera länder för ${n}`, blockNote: n => `Tryck på de länder som ${n} inte ska få frågor om. De andra får dem som vanligt.`, blocked: 'blockerat', isHome: 'hemland',
+    gets: (n, l) => `${n} får frågor om ${l}.`, getsRest: n => `${n} får frågor om alla andra länder.`, allBlocked: n => `${n} har inget land kvar att få frågor om. Ta bort en blockering.`,
+    extraLands: 'Extra länder', extraNone: 'Inga', extraNote: 'Alla får frågor om de här länderna, även om ingen har dem som hemland.', extraHome: 'redan med', extraOn: 'med i spelet', landsN: n => `${n} länder`,
+    landsPhone: 'Länder på telefonen', clashExtra: l => `Alla kan också få frågor om ${l}.`,
     // Egna frågor
     customIntro: 'Skriv egna frågor. De sparas i den här webbläsaren och kommer med i spelet när paketet "Mina frågor" är på.',
     newQ: 'Ny fråga', type: 'Typ', difficulty: 'Svårighet (poäng)',
@@ -180,6 +191,17 @@ window.I18N = {
     qcount: 'questions', resetSeen: 'Forget which questions we have seen',
     seenReset: 'Done! Every question feels new again.',
     themeFrom: 'Look from pack',
+    // The question catalogue
+    katalog: 'Catalogue', katalogT: 'Question catalogue', katSub: 'Every question, answers included', katFind: 'Search questions and answers',
+    katRow: { src: 'Country or pack', cat: 'Category', type: 'Question type' }, katAll: 'All', katLands: 'All countries',
+    katN: n => `${n} questions`, katOne: '1 question', katNone: 'No questions match. Change one of the choices or clear the filter.', katClear: 'Clear filter', katMore: n => `Show ${n} more`, katUp: 'Back to the filters',
+    katWrong: l => `Wrong answers: ${l}`, katBad: l => `Couldn\u2019t download ${l}. Go online and open the catalogue again.`,
+    // Who gets questions about which countries
+    noQ: l => `No questions about ${l}.`, blockAny: 'Block countries', blockMore: 'Block more', andMore: n => `and ${n} more`,
+    blockT: n => `Block countries for ${n}`, blockNote: n => `Tap the countries ${n} shouldn\u2019t get questions about. The others still get them.`, blocked: 'blocked', isHome: 'home country',
+    gets: (n, l) => `${n} gets questions about ${l}.`, getsRest: n => `${n} gets questions about all the other countries.`, allBlocked: n => `${n} has no country left to get questions about. Remove a block.`,
+    extraLands: 'Extra countries', extraNone: 'None', extraNote: 'Everyone gets questions about these countries, even if nobody has them as a home country.', extraHome: 'already in', extraOn: 'in the game', landsN: n => `${n} countries`,
+    landsPhone: 'Countries on the phone', clashExtra: l => `Everyone can also get questions about ${l}.`,
     customIntro: 'Write your own questions. They are saved in this browser and join the game when the "Your questions" pack is on.',
     newQ: 'New question', type: 'Type', difficulty: 'Difficulty (points)',
     qText: 'Question (Swedish)', qTextEn: 'Question in English (optional)',

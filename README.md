@@ -15,11 +15,20 @@ Harder questions are worth more, 1 to 3 points (see Points below). The game keep
 - **Quick game**: 1 mixed round. Takes about 10 minutes.
 - **Culture Clash**: 3 mixed rounds where every question is about another player's home country, never your own. Each player (or team) picks a home country in the setup. Eleven countries are included: Australia, Finland, France, Germany, Israel, Italy, Japan, New Zealand, Sweden, the United Kingdom and the USA. The strip at the top always shows who is answering, and the board shows which country the question is about. Australia, Finland, Israel, Japan, New Zealand and Sweden have their own hand-painted plaque with a figure that reacts to the answer. The other countries use the slate board with their flag. The final screen hands out an expert award per culture.
 
+Two settings in the Culture Clash setup change who gets which countries:
+
+- **Block countries**: the line under each name. Your home country is always blocked, and you can block more. Questions about a blocked country skip that player, and the others still get them. The app remembers a saved player's blocks after a finished game.
+- **Extra countries**: countries everybody gets questions about even though nobody has them as a home country.
+
+If nothing is left for a player (everyone else's country is blocked and there are no extra countries), that player gets questions about all other countries, still without the blocked ones. The rule is `landsFor` in `engine.js`, and the setup screen uses the same function to say who gets what.
+
 All modes also work solo: enter one name and the phone is never passed on.
 
 Every player always gets equally many 1, 2 and 3 point questions and equally many of each question type. The engine deals in laps: one question to each player, all with the same difficulty and type. Unseen questions come first, then the ones seen longest ago.
 
 Which categories come up is chosen in the setup. The base game and Culture Clash have their own lists: science and geography do not exist in Culture Clash, where everything is about life in a country.
+
+**Catalogue** on the start page lists every question with its answer and fun fact, also from countries and packs that are turned off. Filter by country or pack, category, question type and points, or search the text.
 
 The phone's back button (or the back gesture) goes one screen back at a time and closes the app only from the start page. In the middle of a game it asks first, and an unfinished game can always be picked up again.
 
@@ -53,6 +62,7 @@ The repository includes an empty `.nojekyll` file so that GitHub Pages serves th
 | `engine.js` | Game rules only: picking questions, scoring, rounds and awards. Has no screen code, so it can be reused later, for example for a multi-phone version. |
 | `app.js` | All screens and interaction: menu, setup, game, results, leaderboard, settings and the custom question editor. |
 | `stats.js` | Statistics only: leaderboard, duels, records, titles and name matching, worked out from the saved games. No screen code and no storage. |
+| `katalog.js` | The question catalogue: builds the list, filters, counts and searches. No screen code. |
 | `i18n.js` | Interface text in Swedish and English, plus the funny titles and wrong-answer lines. |
 | `sfx.js` | Sound and vibration. Wood knocks, brass bells and a counter tick, made with Web Audio. There are no audio files. |
 | `style.css` | The look, "Klubbrummet": dark walnut, brass with carved mahogany edges like the logo, and a slate board for the question. Rules in `docs/stilguide.md`. |
@@ -124,6 +134,7 @@ node tools/test-innehall.js   # content: duplicates, fun facts, points, mix, sim
 node tools/test-rattvisa.js   # fairness: points and types per player, unseen first, small pools
 node tools/test-taggar.js     # topic tags
 node tools/test-statistik.js  # statistics
+node tools/test-katalog.js    # the catalogue: every question is there, filters and search
 ```
 
 `node tools/test-innehall.js jp` shows everything about one pack, warnings included. GitHub runs all of them on every pull request.

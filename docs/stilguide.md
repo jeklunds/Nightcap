@@ -84,6 +84,15 @@ Frågan är skärmens största text och tavlan fyller all plats som blir över.
 - **Tavlan handlar om landet i frågan.** Blanda aldrig ihop dem.
 - Figuren på plaketten rör sig bara som svar på ett svar: på svarsskärmen, en gång.
 
+- **Raden under namnet (`.noq`)** säger vilka länder personen inte får, och öppnar arket där man blockerar fler. Ett blockerat land är grått med ordet "blockerat" i oxblod, ett valt extra land har mässingskant.
+- Under listan i arket står i klartext vilka länder personen får frågor om. Texten räknas ut av samma regel som spelet använder.
+
+## Frågekatalogen
+
+- En lista att läsa: hårlinjer mellan frågorna, inga kort. Frågan i Young Serif, rätt svar i ärg, fel svar och marginal i andra rangens text.
+- Filtren är vanliga rader överst och öppnar ark med antal vid varje val. Ett val med noll frågor är nedtonat men går att välja.
+- 40 frågor visas åt gången. Har man skrollat en bit ligger "Till filtren" längst ned.
+
 ## Ledtrådar
 
 - Alla tre raderna finns på tavlan från början. Väntande ledtrådar är streckade linjer, så att man ser att det finns fler.

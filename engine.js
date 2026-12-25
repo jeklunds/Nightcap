@@ -218,8 +218,19 @@ window.Engine = (() => {
     return out.map(ds => shuffle(ds.concat(Array(per - ds.length).fill(2))));
   }
 
+  // Culture Clash: vilka länder får var och en frågor om? De andras hemländer och de extra länderna (extra),
+  // men aldrig det egna hemlandet eller länder man själv har blockerat (player.block).
+  // Blir inget kvar gäller alla andra länder (open), fortfarande utan det egna och de blockerade.
+  function landsFor(players, extra, lands) {
+    return players.map((me, i) => {
+      const free = lands.filter(c => c !== me.culture && !(me.block || []).includes(c));
+      const want = free.filter(c => (extra || []).includes(c) || players.some((p, k) => k !== i && p.culture === c));
+      return { lands: want.length ? want : free, free, open: !want.length };
+    });
+  }
+
   // Skapa ett nytt spel. seen = lista med sedda frågor, den som sågs för längst sedan först.
-  function newGame({ mode, players, types, map, seen }) {
+  function newGame({ mode, players, extra = [], types, map, seen }) {
     const n = players.length, all = Object.values(map);
     const clash = mode === 'clash';
     const mine = all.filter(q => clash ? q.cult : !q.cult);
@@ -233,12 +244,9 @@ window.Engine = (() => {
     const both = plain.length && on.includes('clues'), tail = k => Array(k).fill(CLUE);
     const levels = ts => [1, 2, 3].filter(d => ts.some(t => cx.by[t][d].length >= n));
 
-    // Culture Clash: bara frågor om de andras hemkulturer, aldrig om den egna.
-    // Saknas andra kulturer vid bordet, eller tar de slut, tas frågor från alla andra kulturer.
-    const home = players.map(p => p.culture || null);
-    const others = home.map((me, i) => new Set(home.filter((c, k) => k !== i && c && c !== me)));
-    const abroad = (q, i) => q.cult !== home[i];
-    const oks = clash ? [(q, i) => abroad(q, i) && (!others[i].size || others[i].has(q.cult)), abroad] : [null];
+    // Culture Clash: tar frågorna om de valda länderna slut fylls det på från andra, men aldrig från det egna eller ett blockerat
+    const gets = clash ? landsFor(players, extra, [...new Set(mine.map(q => q.cult))]) : [];
+    const oks = clash ? [(q, i) => gets[i].lands.includes(q.cult), (q, i) => gets[i].free.includes(q.cult)] : [null];
 
     const fill = (r, ds, opt) => {
       cx.tags.round = {};
@@ -283,7 +291,8 @@ window.Engine = (() => {
     const left = rounds.filter(r => r.qs.length);
     return {
       mode,
-      players: players.map((p, i) => ({ name: p.name, culture: p.culture || null, color: p.color || COLORS[i % COLORS.length], score: 0, roundScores: [], st: { right: 0, wrong: 0, streak: 0, best: 0, hard: 0, byType: blank(), byCult: {} } })),
+      players: players.map((p, i) => ({ name: p.name, culture: p.culture || null, block: p.block || [], color: p.color || COLORS[i % COLORS.length], score: 0, roundScores: [], st: { right: 0, wrong: 0, streak: 0, best: 0, hard: 0, byType: blank(), byCult: {} } })),
+      extra,
       rounds: left,
       r: 0, i: 0,
       phase: 'roundIntro',
@@ -397,5 +406,5 @@ window.Engine = (() => {
     return res;
   }
 
-  return { TYPES, CLUES, COLORS, MIX, guess, maxPts, worth, modern, modernGame, clue, tagsOf, text, qid, aliases, migrateIds, shuffle, pool, valid, countByType, newGame, round, turn, currentQ, prepare, answer, advance, standings, awards };
+  return { TYPES, CLUES, COLORS, MIX, guess, maxPts, worth, modern, modernGame, clue, tagsOf, text, qid, aliases, migrateIds, shuffle, pool, valid, countByType, landsFor, newGame, round, turn, currentQ, prepare, answer, advance, standings, awards };
 })();

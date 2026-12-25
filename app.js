@@ -189,6 +189,8 @@
     app.classList.toggle('long', tall());
   }
   addEventListener('resize', fitBoard);
+  // I katalogen finns en knapp upp till filtren när man har skrollat en bit
+  addEventListener('scroll', () => app.classList.toggle('down', S.screen === 'katalog' && scrollY > 500), { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit.id = ''; fitBoard(); });
 
   const cultName = c => { const p = landOf(c); return p ? tx(p.name) : ''; };
@@ -204,7 +206,7 @@
   }
 
   // Rad som öppnar något: namnet till vänster, läget just nu till höger
-  const lineRow = (act, arg, name, val) => `<button type="button" class="mrow" data-act="${act}" data-arg="${arg}"><span class="tx"><b>${name}</b></span><span class="val">${val}</span>${ICO.chev}</button>`;
+  const lineRow = (act, arg, name, val, off) => `<button type="button" class="mrow" data-act="${act}" data-arg="${arg}" ${off ? 'disabled' : ''}><span class="tx"><b>${name}</b></span><span class="val">${val}</span>${ICO.chev}</button>`;
   const catCount = clash => L().nOf(catsIn(clash).filter(c => catOn(c, clash)).length, catsIn(clash).length);
   // Huvudknappen längst ned. På sidor som är längre än skärmen ligger den kvar i underkant medan man skrollar.
   const dock = html => `<div class="dock">${html}</div>`;
@@ -226,7 +228,7 @@
         ${cultures().length ? `<button class="mrow" data-act="setup" data-arg="clash"><span class="tx"><b>${L().clash}</b><small>${L().clashSub}</small></span>${ICO.chev}</button>` : ''}
         <button class="mrow" data-act="stats"><span class="tx"><b>${L().stats}</b><small>${esc(statsTeaser())}</small></span>${ICO.chev}</button>
       </div>
-      <div class="links"><button data-act="go" data-arg="custom">${L().custom}</button><button data-act="go" data-arg="settings">${L().settings}</button></div>
+      <div class="links"><button data-act="go" data-arg="custom">${L().custom}</button><button data-act="katalog">${L().katalog}</button><button data-act="go" data-arg="settings">${L().settings}</button></div>
       <p class="ver">${L().verLine(window.NC_VERSION || '?', fmt(Lib.reg.reduce((a, p) => a + p.n, 0)))}${tp ? ` ${L().withPack(tx(tp.name))}` : ''}</p>
     </nav>`;
   };
@@ -236,14 +238,15 @@
     const clash = s.mode === 'clash';
     if (!s.cults) s.cults = []; if (!s.tcults) s.tcults = [];
     s.cults = s.cults.map(c => landOf(c) ? c : ''); s.tcults = s.tcults.map(c => landOf(c) ? c : '');
+    s.extra = (s.extra || []).filter(landOf);
     const cultSel = (i, team) => {
       if (!clash) return '';
       const c = (team ? s.tcults : s.cults)[i] || '';
       return `<button type="button" class="cultbtn${c ? ' set' : ''}" data-act="cultOpen" data-arg="${team ? 't' : 'p'}${i}" aria-haspopup="listbox" aria-label="${L().homeCult}${c ? ': ' + cultName(c) : ''}">${c ? cultIcon(c, 'med') : L().noCult}</button>`;
     };
     const list = s.team
-      ? s.teams.map((n, i) => `<div class="prow"><span class="dot" style="--pc:${Engine.COLORS[i]}"></span><input type="text" id="team${i}" data-inp="team" data-i="${i}" value="${esc(n)}" placeholder="${i ? L().teamB : L().teamA}" maxlength="18" autocomplete="off">${cultSel(i, 1)}</div>`).join('')
-      : s.names.map((n, i) => `<div class="prow"><span class="dot" style="--pc:${Engine.COLORS[i]}"></span><input type="text" id="pl${i}" data-inp="name" data-i="${i}" value="${esc(n)}" placeholder="${L().namePh} ${i + 1}" maxlength="18" autocomplete="off">${cultSel(i)}${s.names.length > 1 ? `<button class="ring sm" data-act="rmPlayer" data-arg="${i}" aria-label="${L().del}">${ICO.x}</button>` : ''}</div>`).join('');
+      ? s.teams.map((n, i) => `<div class="prow"><span class="dot" style="--pc:${Engine.COLORS[i]}"></span><input type="text" id="team${i}" data-inp="team" data-i="${i}" value="${esc(n)}" placeholder="${i ? L().teamB : L().teamA}" maxlength="18" autocomplete="off">${cultSel(i, 1)}</div>${blockLine('t' + i)}`).join('')
+      : s.names.map((n, i) => `<div class="prow"><span class="dot" style="--pc:${Engine.COLORS[i]}"></span><input type="text" id="pl${i}" data-inp="name" data-i="${i}" value="${esc(n)}" placeholder="${L().namePh} ${i + 1}" maxlength="18" autocomplete="off">${cultSel(i)}${s.names.length > 1 ? `<button class="ring sm" data-act="rmPlayer" data-arg="${i}" aria-label="${L().del}">${ICO.x}</button>` : ''}</div>${blockLine('p' + i)}`).join('');
     return `<div class="top">${backBtn()}<div class="ttl"><h2>${L().who}</h2><p>${modeName(s.mode)}</p></div></div>
     <div class="seg" role="group"><button data-act="team" data-arg="0" class="${s.team ? '' : 'on'}" aria-pressed="${!s.team}">${L().players}</button><button data-act="team" data-arg="1" class="${s.team ? 'on' : ''}" aria-pressed="${!!s.team}">${L().teams}</button></div>
     <div class="plist">${list}
@@ -252,14 +255,57 @@
       <p class="hint">${clash ? L().clashHint : s.team || s.names.filter(n => n.trim()).length > 1 ? '' : L().soloHint}</p>
     </div>
     <div class="rows sm">
-      ${clash ? lineRow('lands', '', L().lands, L().nOf(cultures().filter(landOn).length, cultures().length)) : ''}
+      ${clash ? lineRow('extraOpen', '', L().extraLands, extraVal()) : ''}
+      ${clash ? lineRow('lands', '', L().landsPhone, L().nOf(cultures().filter(landOn).length, cultures().length)) : ''}
       ${clash || settings.packs.base ? lineRow('catsOpen', clash ? 'clash' : 'base', L().catsPick, catCount(clash)) : ''}
     </div>
     <p class="err" role="alert">${esc(S.err)}</p>
     ${dock(`<button class="btn" data-act="start" ${S.busy ? 'disabled' : ''}>${S.busy ? L().fetching : L().start}</button>`)}`;
   };
 
-  // ----- Sparade spelare: { n: namn, t: spelade senast, cu: hemland, off: föreslå inte } -----
+  // ----- Culture Clash: vem får frågor om vilka länder -----
+  // En rad i uppställningen heter p0, p1 ... för spelare och t0, t1 för lag. blocks och tblocks är länder som just den raden inte får.
+  const rowOf = key => { const s = S.setup, t = key[0] === 't', i = +key.slice(1); return { key, i, name: (t ? s.teams : s.names)[i].trim() || (t ? (i ? L().teamB : L().teamA) : `${L().namePh} ${i + 1}`), culture: ((t ? s.tcults : s.cults) || [])[i] || null, block: (((t ? s.tblocks : s.blocks) || [])[i] || []).filter(landOf) }; };
+  const setupRows = () => S.setup.team ? S.setup.teams.map((_, i) => rowOf('t' + i)) : S.setup.names.map((_, i) => rowOf('p' + i));
+  // Samma uträkning som i spelet: länderna som är på, plus hemländer och extra länder, som slås på när spelet startar
+  function getsOf(rows) {
+    const extra = S.setup.extra || [], inPlay = cultures().map(p => p.culture).filter(c => landOn(landOf(c)) || extra.includes(c) || rows.some(r => r.culture === c));
+    return Engine.landsFor(rows, extra, inPlay);
+  }
+  const names = l => joinNames(l.map(cultName));
+  const some = l => l.length > 3 ? `${l.slice(0, 2).map(cultName).join(', ')} ${L().andMore(l.length - 2)}` : names(l);
+  // Raden under varje namn: det egna hemlandet och de länder man själv valt bort
+  function blockLine(key) {
+    if (S.setup.mode !== 'clash') return '';
+    const r = rowOf(key), no = [...new Set([r.culture, ...r.block].filter(Boolean))];
+    return `<button type="button" class="noq" data-act="blockOpen" data-arg="${key}">${no.length ? `${L().noQ(some(no))} <u>${L().blockMore}</u>` : `<u>${L().blockAny}</u>`}</button>`;
+  }
+  const extraVal = () => { const l = (S.setup.extra || []).filter(landOf); return !l.length ? L().extraNone : l.length < 3 ? names(l) : L().landsN(l.length); };
+  // Ark med länder att slå av och på. Två spalter med flaggor, som när man väljer hemland.
+  const landSheet = (title, note, opt, foot) => `<div class="modal sheet" data-act="modalClose" role="dialog" aria-modal="true" aria-label="${title}"><div class="card" data-stop="1"><h2>${title}</h2><p class="note">${note}</p>${findBox()}
+    <div id="cultList">${landHits(byName(cultures())).map(opt).join('') || `<p class="note">${L().noLand}</p>`}</div>${foot}<button class="btn" data-act="modalClose">${L().done}</button></div></div>`;
+  const landOpt = (p, act, cls, small, home) => `<button type="button" class="opt ${cls}" data-act="${act}" data-arg="${p.culture}" aria-pressed="${!!cls}" ${home ? 'disabled' : ''}><span class="medbox">${cultIcon(p.culture, 'med')}</span><span class="cn">${tx(p.name)}${small ? `<small>${small}</small>` : ''}</span></button>`;
+  function blockSheet() {
+    const r = rowOf(S.modal.slice(6)), rows = setupRows().filter(x => x.key === r.key || x.culture || x.name), g = getsOf(rows)[rows.findIndex(x => x.key === r.key)], n = esc(r.name);
+    return landSheet(L().blockT(n), L().blockNote(n), p => { const home = p.culture === r.culture, no = home || r.block.includes(p.culture); return landOpt(p, 'block', no ? 'no-q' : '', home ? L().isHome : no ? L().blocked : '', home); },
+      `<p class="note" id="landSum" role="status">${!g.lands.length ? L().allBlocked(n) : g.open ? L().getsRest(n) : L().gets(n, names(g.lands))}</p>`);
+  }
+  function extraSheet() {
+    const homes = setupRows().map(r => r.culture);
+    return landSheet(L().extraLands, L().extraNote, p => { const c = p.culture, home = homes.includes(c), on = !home && S.setup.extra.includes(c); return landOpt(p, 'extra', on ? 'on' : '', home ? L().extraHome : on ? L().extraOn : Lib.has(p) ? '' : L().fetchOnPick, home); }, '');
+  }
+  // Byt bara listan i arket, så att arket inte glider in igen och tangentbordet stannar kvar
+  function resheet() {
+    const t = document.createElement('div'); t.innerHTML = modalHtml();
+    for (const id of ['cultList', 'landSum']) { const el = document.getElementById(id), nw = t.querySelector('#' + id); if (el && nw) { el.classList.add('calm'); el.innerHTML = nw.innerHTML; } }
+  }
+  // Ta bort rader utan att länderna hamnar på fel person
+  function keepRows(f) {
+    const s = S.setup, ok = s.names.map((n, i) => f(n, i));
+    for (const k of ['names', 'cults', 'blocks']) if (s[k]) s[k] = s[k].filter((_, i) => ok[i] !== false);
+  }
+
+  // ----- Sparade spelare: { n: namn, t: spelade senast, cu: hemland, bl: blockerade länder, off: föreslå inte } -----
   const players = () => store.get('players', []);
   const suggest = () => players().filter(p => !p.off).sort((a, b) => b.t - a.t).map(p => p.n);
   function savePlayer(n, patch) {
@@ -329,6 +375,49 @@
     ${on.length < all.length || safe.length < on.length ? dock(`<button class="btn" data-act="landsAll">${L().landsAll}</button>`) : ''}`;
   };
 
+  // ----- Frågekatalogen: alla frågor med svar. Filter och sökning räknas ut i katalog.js -----
+  const KAT_PAGE = 40;                                 // så många frågor visas åt gången
+  let KAT = null;                                      // { items, bad } när frågorna är inlästa
+  const katHits = () => Katalog.filter(KAT.items, S.kat, settings.lang);
+  const katCount = key => Katalog.counts(KAT.items, S.kat, key, settings.lang);
+  const katCats = () => Katalog.counts(KAT.items, { src: S.kat.src }, 'cat', settings.lang);   // kategorierna som finns i det man valt
+  const srcName = v => v === 'lands' ? L().katLands : tx(packById(v).name);
+  const katVal = { src: v => v ? srcName(v) : L().katAll, cat: v => v ? L().cats[v] : L().katAll, type: v => v ? L().types[v] : L().katAll };
+  const tolText = q => q.tol ? L().between(fmt(q.a >= 0 ? Math.max(0, q.a - q.tol) : q.a - q.tol, isYear(q)), fmt(q.a + q.tol, isYear(q))) : L().exact;
+  function katItem({ q }) {
+    const pk = packById(q.pack), from = [q.pack !== 'base' ? tx(pk.name) : '', q.c ? L().cats[q.c] : ''].filter(Boolean).join(', ');
+    const pts = q.type === 'clues' ? `<span class="diff"><span>1–${Engine.CLUES} ${L().pts}</span></span>` : diff(q.d);
+    const ans = q.type === 'order' ? `<ol class="ko">${q.items.map(i => `<li><span>${tx(i.x)}</span>${i.v ? `<em>${tx(i.v)}</em>` : ''}</li>`).join('')}</ol>`
+      : `<p class="ka">${q.type === 'number' ? `${fmt(q.a, isYear(q))} ${tx(q.unit)}` : tx(q.a)}</p><p class="kw">${q.type === 'number' ? tolText(q) : L().katWrong(q.w.map(tx).join(', '))}</p>`;
+    return `<article class="kq"><p class="kh">${q.cult ? cultIcon(q.cult, 'mini') : catIcon(MEDALS.has(q.pack) ? q.pack : q.c)}<span>${from}</span>${pts}</p><h3>${txq(q.q)}</h3>
+      ${q.type === 'clues' ? `<ol class="kc">${q.clues.map((c, k) => `<li><b>${Engine.CLUES - k} ${L().pts}</b><span>${tx(c)}</span></li>`).join('')}</ol>` : ''}${ans}${q.fun ? `<p class="kf">${tx(q.fun)}</p>` : ''}</article>`;
+  }
+  const katMore = (n, all) => all > n ? `<button class="btn ghost" data-act="katMore">${L().katMore(Math.min(KAT_PAGE, all - n))}</button>` : '';
+  function katList() {
+    const l = katHits(), k = S.kat, on = k.src || k.cat || k.d || k.type || k.find.trim();
+    return `<p class="chl"><span role="status">${l.length === 1 ? L().katOne : L().katN(fmt(l.length))}</span>${on ? `<button type="button" class="lnk" data-act="katClear">${L().katClear}</button>` : ''}</p>
+      ${l.length ? `<div class="kqs">${l.slice(0, k.n).map(katItem).join('')}</div>${katMore(k.n, l.length)}` : `<p class="note">${L().katNone}</p>`}`;
+  }
+  screens.katalog = () => {
+    const k = S.kat, head = `<div class="top">${popBtn()}<div class="ttl"><h2>${L().katalogT}</h2><p>${L().katSub}</p></div></div>`;
+    if (!KAT) return `${head}<p class="note" role="status">${L().fetching}</p>`;
+    return `${head}
+    <input type="text" id="katFind" data-inp="kat" value="${esc(k.find)}" placeholder="${L().katFind}" aria-label="${L().katFind}" autocomplete="off" enterkeyhint="search">
+    <div class="rows sm kat">${['src', 'cat', 'type'].map(x => lineRow('katOpen', x, L().katRow[x], katVal[x](k[x]), x === 'cat' && Object.keys(katCats()).length < 2)).join('')}</div>
+    <div class="seg" role="group" aria-label="${L().points}">${['', 1, 2, 3].map(v => `<button data-act="katSet" data-arg="d:${v}" class="${String(k.d) === String(v) ? 'on' : ''}" aria-pressed="${String(k.d) === String(v)}">${v ? `${v} ${v === 1 ? L().pt : L().pts}` : L().katAll}</button>`).join('')}</div>
+    ${KAT.bad.length ? `<p class="err">${L().katBad(KAT.bad.map(p => p.name ? tx(p.name) : L().cats[p.cat]).join(', '))}</p>` : ''}
+    <div id="katList">${katList()}</div>
+    <div class="dock up"><button class="btn" data-act="katUp">${L().katUp}</button></div>`;
+  };
+  function katSheet() {
+    const key = S.modal.slice(4), n = katCount(key), have = katCats(), cur = S.kat[key] || '', T = L().katRow[key];
+    const opt = (v, name, pic) => `<button type="button" class="opt${cur === v ? ' on' : ''}${n[v] ? '' : ' none'}" data-act="katSet" data-arg="${key}:${v}" aria-pressed="${cur === v}"><span class="medbox">${pic}</span><span class="cn">${name}<small>${fmt(n[v] || 0)}</small></span></button>`;
+    const body = key === 'src' ? [opt('', L().katAll, '<i class="nomed"></i>'), opt('base', srcName('base'), medal('cat-misc')), ...extras.map(p => opt(p.id, tx(p.name), catIcon(p.id) || '<i class="nomed"></i>')), ...(KAT.items.some(x => x.q.pack === 'custom') ? [opt('custom', srcName('custom'), '<i class="nomed"></i>')] : []), opt('lands', L().katLands, medal('cat-life')), ...byName(cultures()).map(p => opt(p.id, tx(p.name), cultIcon(p.culture, 'med')))]
+      : key === 'cat' ? [opt('', L().katAll, '<i class="nomed"></i>'), ...Object.keys(L().cats).filter(c => have[c]).map(c => opt(c, L().cats[c], catIcon(c)))]
+      : [opt('', L().katAll, '<i class="nomed"></i>'), ...Engine.TYPES.map(t => opt(t, L().types[t], medal('typ-' + t)))];
+    return `<div class="modal sheet" data-act="modalClose" role="dialog" aria-modal="true" aria-label="${T}"><div class="card" data-stop="1"><h2>${T}</h2><div id="cultList" class="kat">${body.join('')}</div><button class="btn ghost" data-act="modalClose">${L().close}</button></div></div>`;
+  }
+
   // ----- Rapporterade frågor -----
   screens.reports = () => {
     const l = reports();
@@ -374,7 +463,7 @@
     const t = Engine.round(g).type;
     const cl = g.mode === 'clash', k = Math.min(g.r, 2);
     const last = t === 'mixed' && Engine.round(g).qs.some(id => (bank(g)[id] || {}).type === 'clues') ? ' ' + L().cluesLast : '';
-    return `${hud(g)}<div class="intro">${roundMedal(g, g.r, 'rmed')}<h2>${roundName(g, g.r)}</h2><p>${cl ? L().clashRoundHelp[k] + (g.r === 0 ? ' ' + L().clashHelp : '') : L().typeHelp[t]}${last}</p></div>
+    return `${hud(g)}<div class="intro">${roundMedal(g, g.r, 'rmed')}<h2>${roundName(g, g.r)}</h2><p>${cl ? L().clashRoundHelp[k] + (g.r === 0 ? ' ' + L().clashHelp + ((g.extra || []).length ? ' ' + L().clashExtra(names(g.extra)) : '') : '') : L().typeHelp[t]}${last}</p></div>
     <button class="btn" data-act="adv">${L().letsGo}</button>`;
   };
 
@@ -437,7 +526,7 @@
         <button class="btn" data-act="numReveal">${L().reveal}</button>`;
       } else {
         body = `<div class="answer"><p class="lab">${L().answerIs}</p><div class="big" data-count="${q.a}" ${isYear(q) ? 'data-yr="1"' : ''}>${fmt(q.a, isYear(q))}</div>${unit ? `<div class="unit">${unit}</div>` : ''}</div>
-        <p class="tol">${q.tol ? L().between(fmt(q.a >= 0 ? Math.max(0, q.a - q.tol) : q.a - q.tol, isYear(q)), fmt(q.a + q.tol, isYear(q))) : L().exact}</p>
+        <p class="tol">${tolText(q)}</p>
         <div class="row"><button class="btn ghost bad" data-act="judge" data-arg="0">${L().judgeWrong}</button><button class="btn ghost good" data-act="judge" data-arg="1">${L().judgeRight}</button></div>`;
       }
     }
@@ -596,7 +685,7 @@
     const team = g.team === undefined ? +Stats.guessTeam(names, new Set(teamNames().map(Stats.key))) : +g.team;
     h.push({ t, d: Stats.dayOf(t), mode: g.mode, team, p: g.players.map(p => Object.assign({ n: p.name, s: p.score, r: p.st.right, w: p.st.wrong, b: p.st.best }, p.st.cat ? { c: p.st.cat } : {}, p.st.d3 ? { h: p.st.d3 } : {})) });
     store.set('history', h.slice(-3000));
-    if (!team) g.players.forEach(p => savePlayer(p.name, Object.assign({ t }, p.culture ? { cu: p.culture } : {})));
+    if (!team) g.players.forEach(p => savePlayer(p.name, Object.assign({ t }, p.culture ? { cu: p.culture } : {}, g.mode === 'clash' ? { bl: p.block || [] } : {})));
     g.news = Stats.night(h);
     // Be webbläsaren att inte rensa statistiken när lagringen blir full
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
@@ -758,7 +847,7 @@
   const forgetDialog = () => { const n = S.forget, g = Stats.gamesOf(hist(), n); return `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${L().forgetQ(esc(n))}</h2><p class="intro-p">${g ? L().forgetSub(esc(n), g) : L().forgetNone(esc(n))}</p><button class="btn ghost bad" data-act="forgetYes">${L().forgetYes(esc(n))}</button><button class="btn" data-act="modalClose">${L().cancel}</button></div></div>`; };
   const modalHtml = () => !S.modal ? '' : S.modal === 'near' ? nearDialog() : S.modal === 'rename' ? renameDialog()
     : S.modal === 'merge' ? `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${L().mergeQ(esc(S.ren.from), esc(S.ren.to))}</h2><p class="intro-p">${L().mergeSub}</p><button class="btn" data-act="mergeYes">${L().mergeYes}</button><button class="btn ghost" data-act="modalClose">${L().cancel}</button></div></div>`
-    : S.modal.startsWith('cult:') ? cultSheet() : S.modal === 'menu' ? menuSheet()
+    : S.modal.startsWith('cult:') ? cultSheet() : S.modal.startsWith('block:') ? blockSheet() : S.modal === 'extra' ? extraSheet() : S.modal.startsWith('kat:') ? katSheet() : S.modal === 'menu' ? menuSheet()
     : S.modal === 'cats' ? catSheet()
     : S.modal === 'rep' ? repSheet()
     : S.modal === 'forget' ? forgetDialog()
@@ -868,8 +957,7 @@
   function startGame() {
     const s = S.setup;
     const clash = s.mode === 'clash';
-    const roster = s.team ? s.teams.map((n, i) => ({ name: n.trim() || (i ? L().teamB : L().teamA), culture: clash ? (s.tcults || [])[i] || null : null }))
-      : s.names.map((n, i) => ({ name: n.trim(), culture: clash ? (s.cults || [])[i] || null : null })).filter(p => p.name);
+    const roster = setupRows().filter(r => s.team || s.names[r.i].trim()).map(r => ({ name: r.name, culture: clash ? r.culture : null, block: clash ? r.block : [] }));
     // Samma stavning som förra gången, så att statistiken hamnar på rätt person
     if (!s.team) {
       const known = players().map(p => p.n);
@@ -883,13 +971,16 @@
     const names = roster.map(p => p.name);
     if (names.length < 1) { S.err = L().needPlayers; return render(); }
     if (new Set(names.map(n => n.toLowerCase())).size < names.length) { S.err = L().dupNames; return render(); }
+    const none = clash && roster[getsOf(roster).findIndex(g => !g.lands.length)];
+    if (none) { S.err = L().allBlocked(none.name); return render(); }
     store.set('setup', s);
     launch(s, roster);
   }
   // Hämta det spelet behöver (oftast redan inläst) och dela ut frågorna
   async function launch(s, roster) {
     if (S.busy) return;
-    const homes = roster.map(p => p.culture).filter(Boolean), want = filesFor(s.mode, homes);
+    const extra = s.mode === 'clash' ? (s.extra || []).filter(landOf) : [];
+    const homes = [...new Set(roster.map(p => p.culture).filter(Boolean).concat(extra))], want = filesFor(s.mode, homes);
     const run = S.run = {};                     // går man därifrån avbryts starten (se go och setup)
     S.err = ''; S.from = S.screen;
     if (want.some(p => !Lib.ready(p))) { S.busy = true; render(); }
@@ -897,13 +988,13 @@
     if (S.run !== run) return;
     S.busy = false;
     if (S.screen !== S.from) return render();   // man hann gå tillbaka medan frågorna hämtades
-    // Ett valt hemland som inte gick att hämta stoppar starten. Saknas något annat spelar vi med det som finns.
+    // Ett valt hemland eller extra land som inte gick att hämta stoppar starten. Saknas något annat spelar vi med det som finns.
     const miss = bad.filter(p => homes.includes(p.culture));
     const stop = m => { S.screen = 'setup'; S.game = null; S.err = m; render(); };
     if (miss.length) return stop(L().noNetLand(miss.map(p => tx(p.name)).join(', ')));
     homes.forEach(c => { if (!landOn(landOf(c))) settings.lands[c] = true; });
     rebuild();
-    const g = Engine.newGame({ mode: s.mode, players: roster, types: settings.types, map: MAP, seen: seenIds() });
+    const g = Engine.newGame({ mode: s.mode, players: roster, extra, types: settings.types, map: MAP, seen: seenIds() });
     if (!g.rounds.length) return stop(bad.length ? L().noNet : L().tooFew);
     g.team = !!s.team; g.setup = s;
     g.bank = Object.fromEntries(g.used.map(id => [id, MAP[id]]));
@@ -924,7 +1015,7 @@
 
   // Hämta ett land och visa hur det går. getting: 1 = pågår, 2 = misslyckades
   function fetchLand(c) {
-    const p = landOf(c), G = S.getting = S.getting || {}, show = () => { if (['lands', 'setup'].includes(S.screen) && !(S.modal || '').startsWith('cult:')) render(); };
+    const p = landOf(c), G = S.getting = S.getting || {}, show = () => { if (['lands', 'setup'].includes(S.screen)) S.modal ? resheet() : render(); };
     if (Lib.has(p) && Lib.ready(p)) return;
     G[c] = 1; show();
     Lib.need([p]).then(bad => {
@@ -940,6 +1031,23 @@
     // Statistikens sidor: varje steg in läggs på spåret, tillbaka går ett steg ut
     push(to, set) { S.trail.push({ screen: S.screen, tab: S.tab, who: S.who, duel: S.duel, y: scrollY }); parts = []; Object.assign(S, set); S.screen = to; render(); },
     lands() { S.find = ''; S.err = ''; acts.push('lands', {}); Lib.scan().then(() => { if (S.screen === 'lands') render(); }); },
+    katalog() {
+      KAT = null; S.kat = { src: '', cat: '', d: '', type: '', find: '', n: KAT_PAGE }; acts.push('katalog', {});
+      Lib.all().then(({ packs, bad }) => { KAT = { items: Katalog.build(packs.concat([customPack()])), bad }; if (S.screen === 'katalog') render(); });
+    },
+    katOpen(key) { S.modal = 'kat:' + key; render(); },
+    katSet(arg) {
+      const [key, v] = arg.split(':'), k = S.kat;
+      k[key] = v; k.n = KAT_PAGE; S.modal = null;
+      if (k.cat && !katCats()[k.cat]) k.cat = '';      // Geografi finns till exempel inte i länderna
+      render();
+    },
+    katClear() { S.kat = { src: '', cat: '', d: '', type: '', find: '', n: KAT_PAGE }; render(); },
+    katMore(_, b) {
+      const l = katHits(), from = S.kat.n; S.kat.n += KAT_PAGE;
+      app.querySelector('.kqs').insertAdjacentHTML('beforeend', l.slice(from, S.kat.n).map(katItem).join('')); b.outerHTML = katMore(S.kat.n, l.length);
+    },
+    katUp() { scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); },
     pop() { S.exportText = ''; const x = S.trail.pop(); if (!x) return acts.go('home'); const y = x.y; delete x.y; Object.assign(S, x); render(); scrollTo(0, y); },
     stats(tab) { acts.push('stats', { tab: tab || 'list' }); },
     tab(t) { S.tab = t; render(); },
@@ -961,8 +1069,9 @@
       const { from, to } = S.ren, kf = Stats.key(from), kt = Stats.key(to);
       const old = players().find(p => Stats.key(p.n) === kf) || {}, dst = players().find(p => Stats.key(p.n) === kt) || {};
       store.set('history', Stats.rename(hist(), from, to));
-      store.set('players', players().filter(p => Stats.key(p.n) !== kf && Stats.key(p.n) !== kt).concat([{ n: to, t: Math.max(old.t || 0, dst.t || 0), cu: dst.cu || old.cu, off: kf === kt ? old.off : dst.off }]));
-      S.setup.names = S.setup.names.map(n => Stats.key(n) === kf ? to : n).filter((n, i, l) => !n || l.findIndex(m => Stats.key(m) === Stats.key(n)) === i);
+      store.set('players', players().filter(p => Stats.key(p.n) !== kf && Stats.key(p.n) !== kt).concat([{ n: to, t: Math.max(old.t || 0, dst.t || 0), cu: dst.cu || old.cu, bl: dst.bl || old.bl, off: kf === kt ? old.off : dst.off }]));
+      S.setup.names = S.setup.names.map(n => Stats.key(n) === kf ? to : n);
+      const all = S.setup.names; keepRows((n, i) => !n || all.findIndex(m => Stats.key(m) === Stats.key(n)) === i);
       store.set('setup', S.setup);
       const sw = k => k === kf ? kt : k;
       S.who = sw(S.who); S.grp = null; S.trail.forEach(x => { x.who = sw(x.who); if (x.duel) x.duel = x.duel.map(sw); });
@@ -976,6 +1085,7 @@
       s.names[i] = n; S.row = -1; S.err = '';
       const p = players().find(p => p.n === n);
       if (p && landOf(p.cu)) (s.cults = s.cults || [])[i] = p.cu;
+      (s.blocks = s.blocks || [])[i] = (p && p.bl) || [];
       render();
     },
     nearYes() { const x = S.near; S.setup.names = S.setup.names.map(n => Stats.key(n) === Stats.key(x.typed) ? x.hit : n); S.modal = null; startGame(); },
@@ -984,7 +1094,7 @@
     setup(mode) { S.trail = []; S.run = null; S.busy = false; S.row = -1; S.setup.mode = mode; S.screen = 'setup'; S.err = ''; render(); },
     team(v) { S.setup.team = v === '1'; S.err = ''; render(); },
     addPlayer() { if (S.setup.names.length < 6) S.setup.names.push(''); render(); const i = document.getElementById('pl' + (S.setup.names.length - 1)); if (i) i.focus(); },
-    rmPlayer(i) { S.row = -1; S.setup.names.splice(+i, 1); if (S.setup.cults) S.setup.cults.splice(+i, 1); render(); },
+    rmPlayer(i) { S.row = -1; keepRows((_, k) => k !== +i); render(); },
     start: startGame,
     adv() {
       const g = S.game;
@@ -1024,7 +1134,7 @@
       const n = S.forget, k = Stats.key(n);
       store.set('history', Stats.forget(hist(), n));
       store.set('players', players().filter(p => Stats.key(p.n) !== k));
-      S.setup.names = S.setup.names.map(x => Stats.key(x) === k ? '' : x); store.set('setup', S.setup);
+      S.setup.names = S.setup.names.map((x, i) => { if (Stats.key(x) !== k) return x; if (S.setup.blocks) S.setup.blocks[i] = []; return ''; }); store.set('setup', S.setup);
       S.forget = null; S.modal = null; S.grp = null; S.chipEdit = false;
       const was = S.screen === 'player'; if (was) { S.who = ''; S.trail = S.trail.filter(x => x.who !== k && !(x.duel && x.duel.includes(k))); }
       if (was || S.screen === 'duel') { const x = S.trail.pop(); if (x) { delete x.y; Object.assign(S, x); } else S.screen = 'home'; }
@@ -1032,6 +1142,17 @@
     },
     cultOpen(arg) { S.find = ''; S.modal = 'cult:' + arg; render(); },
     cultPick(c) { const k = S.modal[5], i = +S.modal.slice(6); (k === 't' ? (S.setup.tcults = S.setup.tcults || []) : (S.setup.cults = S.setup.cults || []))[i] = c; S.modal = null; S.err = ''; if (c && !landOn(landOf(c))) settings.lands[c] = true, saveSettings(); render(); if (c) fetchLand(c); },
+    blockOpen(key) { S.find = ''; S.modal = 'block:' + key; render(); },
+    block(c) {
+      const key = S.modal.slice(6), k = key[0] === 't' ? 'tblocks' : 'blocks', all = S.setup[k] = S.setup[k] || [], l = all[+key.slice(1)] || [];
+      all[+key.slice(1)] = l.includes(c) ? l.filter(x => x !== c) : l.concat(c); S.err = ''; resheet();
+    },
+    extraOpen() { S.find = ''; S.modal = 'extra'; render(); },
+    extra(c) {
+      const s = S.setup, on = !s.extra.includes(c); s.extra = on ? s.extra.concat(c) : s.extra.filter(x => x !== c); S.err = '';
+      if (on && !landOn(landOf(c))) { settings.lands[c] = true; saveSettings(); }
+      resheet(); if (on) fetchLand(c);
+    },
     modalClose(_, b, e) { if (b.classList.contains('modal') && e.target.closest('[data-stop]')) return; S.modal = null; render(); },
     quitYes() { S.modal = null; S.game = null; store.set('game', null); S.screen = 'home'; render(); },
     reload() { location.reload(); },
@@ -1073,7 +1194,7 @@
       if (!clash) warm();
     },
     catsOpen(v) { S.catFor = v; S.modal = 'cats'; render(); },
-    land(c, el) { settings.lands[c] = el.checked; saveSettings(); S.err = ''; if (el.checked) fetchLand(c); else { delete (S.getting || {})[c]; Lib.drop(landOf(c)).then(render); } },
+    land(c, el) { settings.lands[c] = el.checked; saveSettings(); S.err = ''; if (!el.checked) S.setup.extra = (S.setup.extra || []).filter(x => x !== c); if (el.checked) fetchLand(c); else { delete (S.getting || {})[c]; Lib.drop(landOf(c)).then(render); } },
     landsAll() { cultures().forEach(p => { settings.lands[p.culture] = true; }); saveSettings(); cultures().filter(p => !Lib.has(p)).forEach(p => fetchLand(p.culture)); render(); },
     reportsOpen() { acts.push('reports', {}); },
     repOpen() { S.rep = { r: '', c: '' }; S.modal = 'rep'; render(); },
@@ -1220,8 +1341,9 @@
       S.find = el.value;
       // Byt bara listan, så att tangentbordet stannar kvar
       const a = document.getElementById('landList'); if (a && !S.modal) a.innerHTML = landList();
-      const b = document.getElementById('cultList'); if (b) { const t = document.createElement('div'); t.innerHTML = cultSheet(); b.innerHTML = t.querySelector('#cultList').innerHTML; }
+      if (S.modal) resheet();
     }
+    if (k === 'kat') { S.kat.find = el.value; S.kat.n = KAT_PAGE; document.getElementById('katList').innerHTML = katList(); fitBoard(); }
   });
   app.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.dataset.inp === 'ren') { e.preventDefault(); acts.renameDo(); }
