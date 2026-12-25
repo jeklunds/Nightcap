@@ -24,9 +24,12 @@
   };
 
   const L = () => I18N[settings.lang];
-  const tx = t => esc(Engine.text(t, settings.lang));
+  // Raka citattecken blir riktiga på skärmen: ”så här” på svenska och “like this” på engelska. Det görs här och inte i paketen,
+  // för en fråga som ändras i paketet får ett nytt id.
+  const say = t => { const s = Engine.text(t, settings.lang); return (settings.lang === 'en' ? s.replace(/(^|[\s(\[–—‘])"/g, '$1“') : s).replace(/"/g, '”'); };
+  const tx = t => esc(say(t));
   // Samma, men korta ord med bindestreck (Wi-Fi, 1-2) delas inte på två rader
-  const txq = t => Engine.text(t, settings.lang).split(/(\s+)/).map(w => /^[^-]{1,9}-[^-]{1,9}$/.test(w) ? `<span class="nb">${esc(w)}</span>` : esc(w)).join('');
+  const txq = t => say(t).split(/(\s+)/).map(w => /^[^-]{1,9}-[^-]{1,9}$/.test(w) ? `<span class="nb">${esc(w)}</span>` : esc(w)).join('');
   const fmt = (n, yr) => new Intl.NumberFormat(settings.lang === 'sv' ? 'sv-SE' : 'en-GB', { maximumFractionDigits: 2, useGrouping: !yr }).format(n);
   // Årtal ska skrivas utan tusentalsavgränsare (1997, inte 1 997)
   const isYear = q => !tx(q.unit) && Number.isInteger(q.a) && q.a >= 1000 && q.a <= 2100;
@@ -176,9 +179,20 @@
   const tall = () => document.documentElement.scrollHeight > innerHeight + 1;
   const spill = el => { const t = el.querySelector('.txt') || el.lastElementChild; return t.getBoundingClientRect().bottom > el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).borderBottomWidth) + 1; };
   const lines = q => { const c = getComputedStyle(q); return Math.round((q.clientHeight - 2 * parseFloat(c.paddingTop)) / parseFloat(c.lineHeight)); };
+  // Namnet på den som är på tur: så stort som det ryms utan att ett ord delas mitt itu. På små skärmar går texten före figuren,
+  // och först när det inte räcker blir namnet ännu mindre.
+  function fitName() {
+    const el = document.querySelector('.pass .who'); if (!el) return;
+    el.style.cssText = '';
+    let px = parseFloat(getComputedStyle(el).fontSize);
+    const shrink = (big, min) => { while (px > min && big()) el.style.fontSize = (px -= 2) + 'px'; }, wide = () => el.scrollWidth > el.clientWidth;
+    shrink(wide, 28); if (wide()) el.style.overflowWrap = 'anywhere';
+    app.classList.toggle('trangt', tall()); shrink(tall, 28);
+  }
   function fitBoard() {
     app.classList.remove('long', 'trangt', ...TIGHT);
-    if (document.querySelector('.over,.brow')) app.classList.toggle('trangt', tall());   // långa namn på små skärmar: texten går före
+    fitName();
+    if (document.querySelector('.brow')) app.classList.toggle('trangt', tall());   // ställningen på små skärmar: texten går före mynten
     if (document.querySelector('.verdict')) TIGHT.some(c => { if (tall()) app.classList.add(c); else return true; });
     const el = document.querySelector('.fr');
     if (el) {
@@ -400,7 +414,7 @@
     const pk = packById(q.pack), from = [q.pack !== 'base' ? tx(pk.name) : '', q.c ? L().cats[q.c] : ''].filter(Boolean).join(', ');
     const pts = q.type === 'clues' ? `<span class="diff"><span>1–${Engine.CLUES} ${L().pts}</span></span>` : diff(q.d);
     const ans = q.type === 'order' ? `<ol class="ko">${q.items.map(i => `<li><span>${tx(i.x)}</span>${i.v ? `<em>${tx(i.v)}</em>` : ''}</li>`).join('')}</ol>`
-      : `<p class="ka">${q.type === 'number' ? `${fmt(q.a, isYear(q))} ${tx(q.unit)}` : tx(q.a)}</p><p class="kw">${q.type === 'number' ? tolText(q) : L().katWrong(q.w.map(tx).join(', '))}</p>`;
+      : `<p class="ka">${q.type === 'number' ? `${fmt(q.a, isYear(q))}${tx(q.unit) === '%' && settings.lang === 'en' ? '' : ' '}${tx(q.unit)}` : tx(q.a)}</p><p class="kw">${q.type === 'number' ? tolText(q) : L().katWrong(q.w.map(tx).join(', '))}</p>`;
     return `<article class="kq"><p class="kh">${q.cult ? cultIcon(q.cult, 'mini') : catIcon(MEDALS.has(q.pack) ? q.pack : q.c)}<span>${from}</span>${pts}</p><h3>${txq(q.q)}</h3>
       ${q.type === 'clues' ? `<ol class="kc">${q.clues.map((c, k) => `<li><b>${Engine.CLUES - k} ${L().pts}</b><span>${tx(c)}</span></li>`).join('')}</ol>` : ''}${ans}${q.fun ? `<p class="kf">${tx(q.fun)}</p>` : ''}</article>`;
   }
@@ -471,11 +485,19 @@
 
   const roundName = (g, r) => g.mode === 'clash' ? L().clashRounds[Math.min(r, 2)] : L().types[g.rounds[r].type];
   const roundMedal = (g, r, cls) => medal('typ-' + (g.mode === 'clash' ? 'p' + (Math.min(r, 2) + 1) : g.rounds[r].type), cls);
+  // Från lätt till svårt: spelet säger vad frågorna är värda när rundan börjar och varje gång svårigheten byts, aldrig på själva frågan.
+  // Varje runda tar en ny variant. I Culture Clash är hela rundan lika svår, så där trappar man upp från runda till runda.
+  const vary = (l, g) => l[g.r % l.length];
+  const climbStart = g => {
+    const v = Engine.step(g), C = L().climb;
+    return !v || v === 'clues' ? '' : g.mode === 'clash' && v > 1 ? `${C.up[v][0]}. ${C.worth[v]}` : vary(C.start[v], g);
+  };
+  const climbUp = g => { const v = g.i && Engine.step(g), C = L().climb; return v ? { v, head: vary(C.up[v], g), worth: C.worth[v] } : null; };
   phases.roundIntro = g => {
-    const t = Engine.round(g).type;
-    const cl = g.mode === 'clash', k = Math.min(g.r, 2);
-    const last = t === 'mixed' && Engine.round(g).qs.some(id => (bank(g)[id] || {}).type === 'clues') ? ' ' + L().cluesLast : '';
-    return `${hud(g)}<div class="intro">${roundMedal(g, g.r, 'rmed')}<h2>${roundName(g, g.r)}</h2><p>${cl ? L().clashRoundHelp[k] + (g.r === 0 ? ' ' + L().clashHelp + ((g.extra || []).length ? ' ' + L().clashExtra(names(g.extra)) : '') : '') : L().typeHelp[t]}${last}</p></div>
+    const cl = g.mode === 'clash', only = Engine.step(g) === 'clues';   // bara ledtrådar: reglerna för dem säger redan poängen
+    const help = [cl ? (g.r ? '' : L().clashHelp + ((g.extra || []).length ? ' ' + L().clashExtra(names(g.extra)) : '')) : only ? '' : L().typeHelp[Engine.round(g).type], only ? L().typeHelp.clues : ''].filter(Boolean).join(' ');
+    const start = climbStart(g);
+    return `${hud(g)}<div class="intro">${roundMedal(g, g.r, 'rmed')}<h2>${roundName(g, g.r)}</h2>${help ? `<p>${help}</p>` : ''}${start ? `<p class="lvl">${start}</p>` : ''}</div>
     <button class="btn" data-act="adv">${L().letsGo}</button>`;
   };
 
@@ -487,12 +509,16 @@
     return `<div class="over${small ? ' small' : ''}" aria-hidden="true">${from ? token(from, 'fran') : ''}${token(g.players[to], 'till')}<i class="tel"><i class="fx-telefon"></i><i class="fx-mossa"></i></i></div>`;
   };
   phases.pass = g => {
-    const p = g.players[Engine.turn(g)];
+    const p = g.players[Engine.turn(g)], up = climbUp(g);
+    const coin = cls => medal('typ-' + (up.v === 'clues' ? 'clues' : 'p' + up.v), cls);
+    // Den som spelar ensam behåller telefonen. Då är sidan bara en paus där svårigheten byts.
+    if (g.players.length === 1) return `${hud(g)}<div class="intro lvl">${up ? `${coin('rmed')}<h2>${up.head}</h2><p>${up.worth}</p>` : ''}</div><button class="btn" data-act="adv">${L().ready}</button>`;
     const cq = g.mode === 'clash' ? Engine.currentQ(g, bank(g)) : null;
     const pk = cq && landOf(cq.cult);
     const art = pk && plaque(g, cq);
-    const top = pk ? `${art ? plak(art, 'visa') : cultIcon(pk.culture, 'medal')}<p class="about">${L().passAbout(tx(pk.adj))}</p>` : '';
-    return `${hud(g)}<div class="pass">${top}${handover(g, !!pk)}<p class="to">${L().passTo}</p><div class="who">${esc(p.name)}</div></div>
+    const top = pk ? `${art ? plak(art, 'visa') : cultIcon(pk.culture, 'medal')}<p class="about">${L().passAbout(tx(pk.adj))}</p>${up ? `<p class="lvl">${up.head}. ${up.worth}</p>` : ''}`
+      : up ? `<div class="lvl">${coin('coin')}<h2>${up.head}</h2><p>${up.worth}</p></div>` : '';
+    return `${hud(g)}<div class="pass">${top}${handover(g, !!top)}<p class="to">${L().passTo}</p><div class="who">${esc(p.name)}</div></div>
     <button class="btn" data-act="adv">${L().ready}</button>`;
   };
 
@@ -1166,8 +1192,9 @@
       const g = S.game;
       if (g.phase === 'result' && g.i + 1 >= Engine.round(g).qs.length && g.r + 1 >= g.rounds.length) { Engine.advance(g); Engine.advance(g); }
       else Engine.advance(g);
-      ({ roundIntro: Sfx.round, pass: Sfx.pass, roundEnd: Sfx.board, final: Sfx.win })[g.phase]?.();
-      if (g.phase === 'pass') Sfx.buzz([10, 110, 10]);
+      const alone = g.phase === 'pass' && g.players.length === 1;   // bara en paus, ingen telefon som lämnas över
+      ({ roundIntro: Sfx.round, pass: alone ? Sfx.round : Sfx.pass, roundEnd: Sfx.board, final: Sfx.win })[g.phase]?.();
+      if (g.phase === 'pass' && !alone) Sfx.buzz([10, 110, 10]);
       if (g.phase === 'final') Sfx.buzz([20, 60, 20, 60, 90]);
       render();
     },

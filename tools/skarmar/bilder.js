@@ -69,7 +69,7 @@ const PL = [{ n: 'Astrid', t: 5, cu: 'fi' }, { n: 'Bo', t: 4, cu: 'se' }, { n: '
       const packs = Lib.packs(), all = Engine.pool(packs, Object.fromEntries(packs.map(x => [x.id, true]))), L = Object.values(all);
       const sv = t => Array.isArray(t) ? t[0] : String(t);
       const find = f => { const q = L.find(q => (!f.pack || q.pack === f.pack) && (!f.type || q.type === f.type) && (!f.c || q.c === f.c) && (!f.d || q.d === f.d) && (!f.has || sv(q.q).includes(f.has)) && (!f.a || (q.a != null && sv(q.a).includes(f.a)))); if (!q) throw new Error('hittar inte ' + JSON.stringify(f)); return q; };
-      const rounds = spec.rounds.map(r => ({ type: r.type, qs: r.qs.map(f => find(f).id) }));
+      const rounds = spec.rounds.map(r => ({ type: r.type, qs: r.qs.map(f => find(f).id), steps: r.steps || {} }));
       const blank = () => ({ right: 0, wrong: 0, streak: 0, best: 0, hard: 0, byType: { classic: 0, order: 0, number: 0, clues: 0 }, byCult: {} });
       const g = { mode: spec.mode || 'evening', team: !!spec.team, players: spec.players.map((p, i) => Object.assign({ name: p.name, culture: p.culture || null, color: Engine.COLORS[i], score: p.score || 0, roundScores: p.rs || [], st: Object.assign(blank(), p.st || {}) })), rounds, r: spec.r || 0, i: spec.i || 0, phase: spec.phase || 'question', view: null, last: null, used: rounds.flatMap(r => r.qs) };
       g.bank = Object.fromEntries(g.used.map(id => [id, all[id]]));
@@ -116,13 +116,17 @@ const PL = [{ n: 'Astrid', t: 5, cu: 'fi' }, { n: 'Bo', t: 4, cu: 'se' }, { n: '
   S['11-val-fel'] = async () => { const p = await open(); await p.tapAct('setup', 'evening'); await p.tapAct('start'); return p; };
   S['12-val-menar-du'] = async () => { const p = await open(LS); await p.tapAct('setup', 'evening'); await p.fill('#pl0', 'Miko'); await p.fill('#pl1', 'Astrid'); await p.tapAct('start'); return p; };
   // ---- Rundintro och lämna över ----
-  for (const t of ['classic', 'order', 'number', 'clues']) S['20-runda-' + t] = () => game({ players: two(), phase: 'roundIntro', rounds: [{ type: t, qs: [{ type: t }] }, { type: 'classic', qs: [{ type: 'classic' }] }] });
-  S['21-runda-blandat'] = () => game({ mode: 'quick', players: two(), phase: 'roundIntro', rounds: [{ type: 'mixed', qs: [{ type: 'classic' }, { type: 'clues' }] }] });
-  S['22-runda-clash'] = () => game({ mode: 'clash', players: cl(), phase: 'roundIntro', rounds: [{ type: 'mixed', qs: [{ pack: 'culture-fi', type: 'classic' }, { pack: 'culture-se', type: 'clues' }] }] });
+  for (const t of ['classic', 'order', 'number', 'clues']) S['20-runda-' + t] = () => game({ players: two(), phase: 'roundIntro', rounds: [{ type: t, qs: [{ type: t }], steps: { 0: t === 'clues' ? 'clues' : 1 } }, { type: 'classic', qs: [{ type: 'classic' }] }] });
+  S['21-runda-blandat'] = () => game({ mode: 'quick', players: two(), phase: 'roundIntro', rounds: [{ type: 'mixed', qs: [{ type: 'classic' }, { type: 'clues' }], steps: { 0: 1 } }] });
+  S['22-runda-clash'] = () => game({ mode: 'clash', players: cl(), phase: 'roundIntro', rounds: [{ type: 'mixed', qs: [{ pack: 'culture-fi', type: 'classic' }, { pack: 'culture-se', type: 'clues' }], steps: { 0: 1 } }] });
   S['23-skicka'] = () => game({ players: two(), phase: 'pass', rounds: [{ type: 'classic', qs: [{ type: 'classic' }, { type: 'classic' }, { type: 'classic' }] }] });
   S['23b-skicka-vidare'] = () => game({ players: two(), phase: 'pass', i: 1, rounds: [{ type: 'classic', qs: [{ type: 'classic' }, { type: 'classic' }, { type: 'classic' }] }] });
   S['24b-skicka-vidare-clash'] = () => game({ mode: 'clash', players: cl('se', 'fi'), phase: 'pass', i: 1, rounds: [{ type: 'mixed', qs: [{ pack: 'culture-fi', type: 'classic' }, { pack: 'culture-se', type: 'clues' }] }] });
   S['24-skicka-clash'] = () => game({ mode: 'clash', players: cl(), phase: 'pass', rounds: [{ type: 'mixed', qs: [{ pack: 'culture-fi', type: 'classic' }, { pack: 'culture-se', type: 'clues' }] }] });
+  // Svårigheten byts: spelet säger vad frågorna är värda nu
+  const byte = (v, x) => () => game(Object.assign({ players: two(), phase: 'pass', i: 1, rounds: [{ type: 'mixed', qs: [{ type: 'classic' }, { type: v === 'clues' ? v : 'classic' }, { type: 'clues' }], steps: { 0: 1, 1: v } }] }, x));
+  S['26-trappar-upp'] = byte(2); S['26b-blir-svart'] = byte(3); S['27-paus-ensam'] = byte(2, { mode: 'quick', players: [{ name: 'Astrid' }] }); S['27b-paus-ledtradar'] = byte('clues', { mode: 'quick', players: [{ name: 'Astrid' }] });
+  S['28-ledtradar-clash'] = () => game({ mode: 'clash', players: cl('se', 'fi'), phase: 'pass', i: 1, rounds: [{ type: 'mixed', qs: [{ pack: 'culture-fi', type: 'classic' }, { pack: 'culture-se', type: 'clues' }], steps: { 0: 1, 1: 'clues' } }] });
   S['25-skicka-clash-utan'] = () => game({ mode: 'clash', players: cl('se', 'it'), phase: 'pass', rounds: [{ type: 'mixed', qs: [{ pack: 'culture-it', type: 'classic' }, { pack: 'culture-se', type: 'clues' }] }] });
   // ---- Frågor ----
   const q1 = (f, x = {}, ls) => () => game(Object.assign({ players: two({ score: 6 }, { score: 4 }), rounds: [{ type: f.type, qs: [f, f, f, f, f, f, f, f] }, { type: 'classic', qs: [{ type: 'classic' }] }, { type: 'classic', qs: [{ type: 'classic' }] }, { type: 'classic', qs: [{ type: 'classic' }] }] }, x), ls);

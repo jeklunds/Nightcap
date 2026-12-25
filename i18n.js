@@ -7,8 +7,22 @@ window.I18N = {
     evening: 'Kvällsomgång', eveningSub: '4 rundor, ca 40 minuter',
     quick: 'Snabbspel', quickSub: '1 blandad runda, ca 10 minuter',
     clash: 'Culture Clash', clashSub: 'Frågor om varandras hemländer, ca 25 minuter',
-    clashRounds: ['Uppvärmning', 'Skärpt läge', 'Finalen'], clashRoundHelp: ['Lätta frågor, 1 poäng styck.', 'Lite klurigare frågor, 2 poäng styck.', 'De svåra frågorna, 3 poäng styck.'],
-    cluesLast: 'Sist kommer ledtrådar: 3 poäng för snabba svar, 2 eller 1 om du behöver fler.',
+    clashRounds: ['Uppvärmning', 'Skärpt läge', 'Finalen'],
+    // Från lätt till svårt. start = det spelet säger när rundan börjar, up = rubriken när svårigheten byts mitt i rundan (en ny för varje runda).
+    // worth säger alltid poängen med samma ord, så att man känner igen den.
+    climb: {
+      start: {
+        1: ['Vi börjar med ett gäng lätta frågor, värda 1 poäng var.', 'Vi tar det lugnt först: 1 poäng per fråga.', 'Mjukstart med lätta frågor, värda 1 poäng var.', 'Först några lätta, värda 1 poäng var.'],
+        2: ['Ingen uppvärmning i den här rundan: 2 poäng per fråga från start.', 'Vi hoppar över de lätta: 2 poäng per fråga från start.'],
+        3: ['Det blir svårt direkt: 3 poäng per fråga.']
+      },
+      up: {
+        2: ['Nu trappar vi upp', 'Ett snäpp svårare', 'Nu hettar det till', 'Dags att skärpa sig'],
+        3: ['Nu blir det svårt', 'Nu kommer de svåra', 'Håll i nattmössan', 'Nu gäller det'],
+        clues: ['Sist kommer ledtrådar']
+      },
+      worth: { 2: 'De här frågorna är värda 2 poäng var.', 3: 'De svåra frågorna är värda 3 poäng var.', clues: '3 poäng för ett snabbt svar, 2 eller 1 om du behöver fler.' }
+    },
     clashHelp: 'Alla får frågor om de andra spelarnas hemländer, aldrig om sitt eget.',
     clashHint: 'Välj varje spelares hemland. Du får frågor om de andras länder, aldrig om ditt eget.',
     awardWhyCult: (n, c) => `Flest rätt om ${c} (${n})`,
@@ -144,8 +158,20 @@ window.I18N = {
     evening: 'Game night', eveningSub: '4 rounds, about 40 minutes',
     quick: 'Quick game', quickSub: '1 mixed round, about 10 minutes',
     clash: 'Culture Clash', clashSub: 'Questions about each other\u2019s home countries, about 25 minutes',
-    clashRounds: ['Warm-up', 'Getting serious', 'The finale'], clashRoundHelp: ['Easy questions, 1 point each.', 'Trickier questions, 2 points each.', 'The hard ones, 3 points each.'],
-    cluesLast: 'Clues come last: 3 points for a quick answer, 2 or 1 if you need more.',
+    clashRounds: ['Warm-up', 'Getting serious', 'The finale'],
+    climb: {
+      start: {
+        1: ['We start with a bunch of easy questions, worth 1 point each.', 'We take it easy first: 1 point per question.', 'A gentle start with easy questions, worth 1 point each.', 'First a few easy ones, worth 1 point each.'],
+        2: ['No warm-up this round: 2 points per question from the start.', 'We skip the easy ones: 2 points per question from the start.'],
+        3: ['It gets hard straight away: 3 points per question.']
+      },
+      up: {
+        2: ['Time to step it up', 'One notch harder', 'Things are heating up', 'Thinking caps on'],
+        3: ['Now it gets hard', 'Here come the hard ones', 'Hold on to your nightcap', 'This is where it counts'],
+        clues: ['Last up: clues']
+      },
+      worth: { 2: 'These questions are worth 2 points each.', 3: 'The hard questions are worth 3 points each.', clues: '3 points for a quick answer, 2 or 1 if you need more.' }
+    },
     clashHelp: 'Everyone gets questions about the other players\u2019 home countries, never their own.',
     clashHint: 'Pick each player\u2019s home country. You get questions about the others\u2019 countries, never your own.',
     awardWhyCult: (n, c) => `Most right about ${c} (${n})`,

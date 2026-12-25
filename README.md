@@ -26,6 +26,8 @@ All modes also work solo: enter one name and the phone is never passed on.
 
 Every player always gets equally many 1, 2 and 3 point questions and equally many of each question type. The engine deals in laps: one question to each player, all with the same difficulty and type. Unseen questions come first, then the ones seen longest ago.
 
+Every round goes from easy to hard: the 1 point questions first, then 2, then 3, with clues last. A round with three laps or more has all three levels, and a round with two laps (four players or more) has two different ones. In Culture Clash the climb runs across the rounds instead: 1 point in the first, 2 in the second and 3 in the third. The game says what the questions are worth when a round starts and whenever the level changes, on the page before the question and never on the question itself. A solo player gets a short pause there. The engine stores the changes in `round.steps`, and the lines are `climb` in `i18n.js`.
+
 Which categories come up is chosen in the setup. The base game and Culture Clash have their own lists: science and geography do not exist in Culture Clash, where everything is about life in a country.
 
 **Catalogue** on the start page lists every question with its answer and fun fact, also from countries and packs that are turned off. Filter by country or pack, category, question type and points, or search the text.

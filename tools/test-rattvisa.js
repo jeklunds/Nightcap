@@ -45,6 +45,57 @@ for (const mode of ['evening', 'quick', 'clash']) {
   else check(`${mode}: svårighetsmixen nära 35/40/25`, [35, 40, 25].every((m, i) => Math.abs(m - pc[i]) <= 7), pc.join('/'));
 }
 
+// Från lätt till svårt: i varje runda kommer 1-poängarna först, sedan 2 och sist 3, och ledtrådarna allra sist.
+// steps säger vid vilken fråga spelet ska berätta vad frågorna är värda, och det måste alltid stämma med frågorna.
+const levelOf = q => q.type === 'clues' ? 'clues' : q.d, rank = l => l === 'clues' ? 4 : l;
+function climb(g, map) {
+  const n = g.players.length, fel = [];
+  for (const r of g.rounds) {
+    const l = r.qs.map(id => levelOf(map[id])); let said = null;
+    l.forEach((x, i) => {
+      if (i && rank(x) < rank(l[i - 1])) fel.push('går nedåt');
+      const s = (r.steps || {})[i]; if (s !== undefined) { if (i % n) fel.push('säger till mitt i ett varv'); if (s === said) fel.push('säger samma sak två gånger'); said = s; }
+      if (said !== x) fel.push('säger fel poäng');
+    });
+  }
+  return fel;
+}
+for (const mode of ['evening', 'quick', 'clash']) {
+  const fel = {}, first = new Set(); let games = 0, thin = 0;
+  for (let n = 1; n <= 6; n++) for (let k = 0; k < 40; k++) {
+    const g = E.newGame({ mode, players: table(n, mode === 'clash' ? E.shuffle(lands).slice(0, 1 + k % 4) : null), types, map: FULL, seen: [] }); games++;
+    for (const f of new Set(climb(g, FULL))) fel[f] = (fel[f] || 0) + 1;
+    first.add(g.rounds[0].qs[0]);
+    // Har rundan minst tre vanliga varv ska alla tre svårigheterna vara med, och med två varv ska de vara olika
+    if (mode !== 'clash') for (const r of g.rounds) { const l = r.qs.map(id => levelOf(FULL[id])).filter((x, i) => x !== 'clues' && i % n === 0); if (l.length && new Set(l).size < Math.min(3, l.length)) thin++; }
+  }
+  check(`${mode}: från lätt till svårt i varje runda, och det spelet säger stämmer (1–6 spelare, ${games} spel)`, !Object.keys(fel).length, JSON.stringify(fel));
+  if (mode !== 'clash') check(`${mode}: varje runda har både lätta, medelsvåra och svåra frågor när den räcker till det`, thin === 0, `(${thin} ensidiga)`);
+  check(`${mode}: olika frågor varje gång`, first.size > games * .5, `(${first.size} olika förstafrågor)`);
+}
+// Pausen där spelet säger till: ensam spelare får en skärm bara när svårigheten byts, flera får den när telefonen ändå lämnas över
+{
+  const play = g => { const seen = []; while (g.phase !== 'final') { seen.push(`${g.phase}${g.phase === 'roundIntro' || g.phase === 'roundEnd' ? '' : g.i}`); if (g.phase === 'question') { E.prepare(g, FULL); E.answer(g, FULL, true); } else E.advance(g); } return seen; };
+  const solo = E.newGame({ mode: 'quick', players: table(1), types, map: FULL, seen: [] }), want = Object.keys(solo.rounds[0].steps || {}).filter(i => +i).map(i => 'pass' + i);
+  const got = play(solo).filter(x => x.startsWith('pass'));
+  check('ensam spelare: en paus vid varje byte av svårighet och ingen annars', want.length > 1 && got.join() === want.join(), `(${got.join(' ') || 'ingen paus'})`);
+  const two = E.newGame({ mode: 'evening', players: table(2), types, map: FULL, seen: [] });
+  check('flera spelare: telefonen lämnas över före varje fråga, som förut', play(two).filter(x => x.startsWith('pass')).length === two.used.length);
+  // Ett spel som sparades i en äldre version har ingen steps. Då säger spelet inget, men det går att spela klart.
+  const old = E.newGame({ mode: 'quick', players: table(1), types, map: FULL, seen: [] }); old.rounds.forEach(r => { delete r.steps; });
+  check('ett sparat spel från en äldre version går att spela klart', !play(old).some(x => x.startsWith('pass')));
+}
+// Bara några få egna frågor: spelarna kan få olika svåra frågor i samma varv. Då säger spelet inget om poängen, för det skulle bli fel för någon.
+{
+  let fel = 0, tyst = 0;
+  for (let k = 0; k < 200; k++) {
+    const n = 2 + k % 3, map = Object.fromEntries(E.shuffle(Object.values(FULL).filter(q => q.type === 'classic' && !q.cult)).slice(0, n + k % 5).map(q => [q.id, q]));
+    const g = E.newGame({ mode: 'quick', players: table(n), types, map, seen: [] });
+    for (const r of g.rounds) { const laps = Array.from({ length: r.qs.length / n }, (_, i) => r.qs.slice(i * n, i * n + n).map(id => levelOf(map[id]))); if (laps.some(l => new Set(l).size > 1)) { tyst++; if (Object.keys(r.steps || {}).length) fel++; } }
+  }
+  check('blandat varv: spelet lovar inga poäng', fel === 0 && tyst > 20, `(${tyst} rundor, ${fel} fel)`);
+}
+
 // Culture Clash med tre kulturer: spelaren får lika mycket om var och en av de andra
 {
   let worst = 0;
