@@ -4,7 +4,7 @@
 // Varje fil har ett fingeravtryck. Därför går det att veta exakt vilka filer som är nya: resten tas från den gamla versionen, och det som
 // redan har hämtats ligger kvar om hämtningen avbryts. Telefonen byter version först när allt är på plats, så gamla och nya filer blandas aldrig.
 const VERSION='39';
-const APP='nightcap-v39-7a7b4a26';
+const APP='nightcap-v39-8a08cdae';
 const PACKS='nightcap-paket';
 // [fil, fingeravtryck, byte]
 const FILES=[
@@ -14,7 +14,7 @@ const FILES=[
 ["style.css","643b6fa3",72385],
 ["manifest.webmanifest","704ea3ee",582],
 ["i18n.js","3d3f0c5c",39019],
-["packs/register.js","d8b5a00f",18847],
+["packs/register.js","a8c66dec",18847],
 ["bibliotek.js","b57561b9",5777],
 ["engine.js","decf63e6",24676],
 ["stats.js","a6fe9f27",14287],
@@ -99,32 +99,32 @@ const FILES=[
 ];
 // [fil, fingeravtryck, kB, grundspelet, på från början, plakettens bilder, kB]
 const PAKET=[
-["packs/bas/geo.json","04c337fa",99,1,1],
+["packs/bas/geo.json","133cf635",99,1,1],
 ["packs/bas/hist.json","d4006ac5",98,1,1],
-["packs/bas/sci.json","aa9a9513",91,1,1],
-["packs/bas/nat.json","c15e910b",87,1,1],
+["packs/bas/sci.json","5839cd05",91,1,1],
+["packs/bas/nat.json","c5ea98c3",87,1,1],
 ["packs/bas/body.json","bf825329",89,1,1],
 ["packs/bas/food.json","9085b11b",93,1,1],
 ["packs/bas/film.json","ec175c34",101,1,1],
 ["packs/bas/music.json","57d689f2",100,1,1],
 ["packs/bas/art.json","6ed056c8",92,1,1],
-["packs/bas/sport.json","0a515f17",101,1,1],
-["packs/bas/tech.json","f0b852ce",90,1,1],
+["packs/bas/sport.json","bb15a85b",101,1,1],
+["packs/bas/tech.json","f4480fb1",90,1,1],
 ["packs/bas/lang.json","e73741d6",83,1,1],
-["packs/bas/faith.json","a4a62043",88,1,1],
-["packs/bas/misc.json","202fd586",86,1,1],
-["packs/resa/oceanic.json","51bf9f78",62,0,1],
-["packs/land/au.json","a7843e05",85,0,1,["img/land/au/ram.webp?h=cfc62289","img/land/au/falt.webp?h=cfc62289","img/land/au/ben.webp?h=cfc62289","img/land/au/kropp.webp?h=cfc62289"],105],
-["packs/land/fi.json","ae480350",86,0,1,["img/land/fi/ram.webp?h=a6bb41d6","img/land/fi/falt.webp?h=a6bb41d6","img/land/fi/ben.webp?h=a6bb41d6","img/land/fi/kropp.webp?h=a6bb41d6"],93],
-["packs/land/fr.json","6c9f6f6d",92,0,1,["img/land/fr/ram.webp?h=de0c68ef","img/land/fr/falt.webp?h=de0c68ef","img/land/fr/ben.webp?h=de0c68ef","img/land/fr/kropp.webp?h=de0c68ef"],125],
+["packs/bas/faith.json","13b66472",88,1,1],
+["packs/bas/misc.json","464272ea",86,1,1],
+["packs/resa/oceanic.json","e31381e0",62,0,1],
+["packs/land/au.json","65563ddb",85,0,1,["img/land/au/ram.webp?h=cfc62289","img/land/au/falt.webp?h=cfc62289","img/land/au/ben.webp?h=cfc62289","img/land/au/kropp.webp?h=cfc62289"],105],
+["packs/land/fi.json","d40e7c95",86,0,1,["img/land/fi/ram.webp?h=a6bb41d6","img/land/fi/falt.webp?h=a6bb41d6","img/land/fi/ben.webp?h=a6bb41d6","img/land/fi/kropp.webp?h=a6bb41d6"],93],
+["packs/land/fr.json","dc1e447d",92,0,1,["img/land/fr/ram.webp?h=de0c68ef","img/land/fr/falt.webp?h=de0c68ef","img/land/fr/ben.webp?h=de0c68ef","img/land/fr/kropp.webp?h=de0c68ef"],125],
 ["packs/land/il.json","894b5520",85,0,1,["img/land/il/ram.webp?h=abec1d55","img/land/il/falt.webp?h=abec1d55","img/land/il/ben.webp?h=abec1d55","img/land/il/kropp.webp?h=abec1d55"],131],
-["packs/land/it.json","90c1cb3c",87,0,1,["img/land/it/ram.webp?h=f7ec57d1","img/land/it/falt.webp?h=f7ec57d1","img/land/it/ben.webp?h=f7ec57d1","img/land/it/kropp.webp?h=f7ec57d1"],93],
+["packs/land/it.json","9ac4eae1",87,0,1,["img/land/it/ram.webp?h=f7ec57d1","img/land/it/falt.webp?h=f7ec57d1","img/land/it/ben.webp?h=f7ec57d1","img/land/it/kropp.webp?h=f7ec57d1"],93],
 ["packs/land/jp.json","5711b4c6",87,0,1,["img/land/jp/ram.webp?h=8b06bb97","img/land/jp/falt.webp?h=8b06bb97","img/land/jp/ben.webp?h=8b06bb97","img/land/jp/kropp.webp?h=8b06bb97"],85],
-["packs/land/nz.json","85457579",87,0,1,["img/land/nz/ram.webp?h=eccd9744","img/land/nz/falt.webp?h=eccd9744","img/land/nz/ben.webp?h=eccd9744","img/land/nz/kropp.webp?h=eccd9744"],137],
-["packs/land/gb.json","ff115985",87,0,1,["img/land/gb/ram.webp?h=a8386125","img/land/gb/falt.webp?h=a8386125","img/land/gb/ben.webp?h=a8386125","img/land/gb/kropp.webp?h=a8386125"],90],
-["packs/land/se.json","0d037e4d",90,0,1,["img/land/se/ram.webp?h=860c47ed","img/land/se/falt.webp?h=860c47ed","img/land/se/ben.webp?h=860c47ed","img/land/se/kropp.webp?h=860c47ed"],109],
+["packs/land/nz.json","88a6895c",87,0,1,["img/land/nz/ram.webp?h=eccd9744","img/land/nz/falt.webp?h=eccd9744","img/land/nz/ben.webp?h=eccd9744","img/land/nz/kropp.webp?h=eccd9744"],137],
+["packs/land/gb.json","0fddeb42",87,0,1,["img/land/gb/ram.webp?h=a8386125","img/land/gb/falt.webp?h=a8386125","img/land/gb/ben.webp?h=a8386125","img/land/gb/kropp.webp?h=a8386125"],90],
+["packs/land/se.json","dd740449",90,0,1,["img/land/se/ram.webp?h=860c47ed","img/land/se/falt.webp?h=860c47ed","img/land/se/ben.webp?h=860c47ed","img/land/se/kropp.webp?h=860c47ed"],109],
 ["packs/land/de.json","3dbd0dbb",94,0,1,["img/land/de/ram.webp?h=916494ee","img/land/de/falt.webp?h=916494ee","img/land/de/ben.webp?h=916494ee","img/land/de/kropp.webp?h=916494ee"],94],
-["packs/land/us.json","4e6d6985",90,0,1,["img/land/us/ram.webp?h=a2957c8d","img/land/us/falt.webp?h=a2957c8d","img/land/us/ben.webp?h=a2957c8d","img/land/us/kropp.webp?h=a2957c8d"],91]
+["packs/land/us.json","951348b7",90,0,1,["img/land/us/ram.webp?h=a2957c8d","img/land/us/falt.webp?h=a2957c8d","img/land/us/ben.webp?h=a2957c8d","img/land/us/kropp.webp?h=a2957c8d"],91]
 ];
 
 // ---------- Hämtning ----------
