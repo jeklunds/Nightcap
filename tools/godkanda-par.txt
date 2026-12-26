@@ -26,3 +26,11 @@ base:classic:1dug171 | base:classic:1qvbkvl | släktskap och antal talare
 base:order:ukdrq2 | base:classic:10jw8o7 | Ragnarök och Sfinxens gåta
 base:classic:q9zn70 | oceanic:classic:1hfcod4 | vänster hjärnhalva och vänstertrafik
 culture-it:order:zjtzhe | culture-gb:classic:ui5cr7 | röd Campari och röda telefonkiosker
+culture-nz:classic:96imu0 | culture-au:clues:8lu790 | jetbåten sprutar ut vatten, det säger inget om båttävlingen
+culture-jp:clues:iafd0g | culture-fi:clues:1y5r6xl | backhoppare på skidor och soldater på skidor
+culture-fi:clues:1pmvt6a | culture-it:clues:ri7u8k | sprit och Spritz
+culture-jp:clues:gtno49 | culture-jp:clues:5dgnm6 | en sushirulle nämns i en fun fact, men inget om riset
+culture-au:classic:1mdej17 | culture-nz:clues:oobf1m | footy spelas ibland på en cricketplan
+culture-gb:clues:aco4mw | culture-gb:clues:yeebnr | snookerspelarens kö och kön man står i
+culture-us:clues:1j6kjdv | culture-de:clues:1suk7mn | Old Kinderhook och Kindergarten
+culture-fr:clues:q772xo | culture-us:clues:1ajo4e | en biskops skalle och ormar som skallrar
