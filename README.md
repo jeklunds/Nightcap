@@ -111,6 +111,7 @@ Packs are saved on the phone in their own cache, which survives new versions of 
 
 A text is a plain string or a pair `["Svenska", "English"]`. Each question has a `type` (`classic`, `order`, `number` or `clues`), points `d`, a category `c`, a topic `tag` and a `fun` fact. Copy an existing line of the same type for the exact format.
 
+- The English is British, with metric units and “double” quotation marks, and nothing in Swedish except titles and names. The content test stops the usual American spellings, Swedish number formats, stray Swedish words and single quotation marks.
 - Every question has a source in `src`: one web address that backs up the answer, and preferably the fun fact too. The content test stops questions without one. Numbers that change every year (inhabitants, records, sales) need a wide enough margin, or a text that says which year it was.
 - Categories in the base game: `geo`, `hist`, `sci`, `nat`, `body`, `food`, `art`, `film`, `music`, `sport`, `tech`, `lang`, `faith` and `misc`. Use `misc` only when nothing else fits.
 - Categories in a country: `food`, `hist`, `lang`, `sport`, `trad`, `people`, `life` and `faith`.
