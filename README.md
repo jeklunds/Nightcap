@@ -131,7 +131,7 @@ Points follow how hard the question is, but also how likely a pure guess is to b
 | Guess the number | At most 1 if 40 % or more of the reasonable guesses are accepted, at most 2 from 20 %, otherwise up to 3. |
 | Classic questions | 1 to 3 by difficulty. |
 
-The limits are in `maxPts` in `engine.js`. The goal per pack is about 35/40/25 per cent of 1, 2 and 3 points, not counting clues.
+The limits are in `maxPts` in `engine.js`. The goal for the base game and the travel packs is about 35/40/25 per cent of 1, 2 and 3 points, not counting clues. In Culture Clash each player gets the same number of 1, 2 and 3 point questions, so a country should have equally many of each, at least 30.
 
 ### Tests
 

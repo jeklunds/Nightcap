@@ -19,7 +19,6 @@ base:clues:1egiksz | base:clues:1dswq4g | jättestor sköldpadda och jättepanda
 base:clues:1dswq4g | base:classic:9v9ic | jättepanda och jättesengångare
 base:classic:9w3rr5 | base:clues:2fqapn | kolibrins hjärtslag nämns bara i en fun fact
 base:number:ohdybm | base:number:8sgd7u | sex meter tarm och sex liter luft
-base:clues:1key9a3 | base:clues:fpg1zx | chipsen är saltade, det säger inget om saltet
 base:classic:ubee3o | base:classic:4jw270 | Einsteins hjärna och Bachs promenad
 base:order:zgdpi7 | base:classic:1r5wpg0 | loppets längd och löparens skor
 base:classic:1dug171 | base:classic:1qvbkvl | släktskap och antal talare
@@ -34,3 +33,5 @@ culture-au:classic:1mdej17 | culture-nz:clues:oobf1m | footy spelas ibland på e
 culture-gb:clues:aco4mw | culture-gb:clues:yeebnr | snookerspelarens kö och kön man står i
 culture-us:clues:1j6kjdv | culture-de:clues:1suk7mn | Old Kinderhook och Kindergarten
 culture-fr:clues:q772xo | culture-us:clues:1ajo4e | en biskops skalle och ormar som skallrar
+culture-au:order:ho2xtc | culture-au:order:1mev36 | städernas ålder och OS-år är olika saker att ordna
+culture-jp:classic:1qjxcan | culture-fr:clues:crgkvo | dricks och ordet restaurang

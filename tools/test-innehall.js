@@ -151,17 +151,22 @@ rows.forEach((r, j) => {
 for (const k of okPairs) if (!used.has(k)) hint({ id: 'godkanda-par.txt' }, 'paret behövs inte längre: ' + k);
 
 // ---------- 5. Svårighetsmix ----------
-console.log('\nSvårighet 1p / 2p / 3p, mål 35 / 40 / 25 (utan ledtrådar)');
+// I Culture Clash får var och en lika många lätta, medel och svåra. Därför ska länderna ha lika många av varje, annars tar de svåra slut först.
+console.log('\nSvårighet 1p / 2p / 3p, mål 35 / 40 / 25 i grundspelet och lika många av varje i länderna (utan ledtrådar)');
 for (const p of packs) {
+  const mal = p.kind === 'land' ? [33, 34, 33] : [35, 40, 25];
   // Ledtrådarna ger 3, 2 eller 1 efter hur spelaren gör, så mixen mäts på resten
   const n = p.questions.length, rest = p.questions.filter(q => q.type !== 'clues');
-  const pc = [1, 2, 3].map(d => Math.round(100 * rest.filter(q => q.d === d).length / rest.length)), off = pc.map((v, i) => Math.abs(v - [35, 40, 25][i]));
+  const pc = [1, 2, 3].map(d => Math.round(100 * rest.filter(q => q.d === d).length / rest.length)), off = pc.map((v, i) => Math.abs(v - mal[i]));
   const T = E.TYPES.map(t => p.questions.filter(q => q.type === t).length);
   if (!only || nm(p) === only) console.log(`  ${(p.name ? sv(p.name) : 'Grundspelet').padEnd(15)}${String(n).padStart(5)} frågor   ${pc.join(' / ')}   ${T.join('+')} (vanliga, ordna, siffran, ledtrådar)`);
   if (n >= 40 && Math.max(...off) > 10) bad(p, `svårighetsmixen är sned (${pc.join('/')})`); else if (Math.max(...off) > 6) hint(p, `svårighetsmixen drar iväg (${pc.join('/')})`);
   // Culture Clash ska räcka till en hel kväll per land
   if (p.kind !== 'land') continue;
-  for (const d of [1, 2, 3]) if (rest.filter(q => q.d === d).length < 10) bad(p, `för få ${d}-poängsfrågor`);
+  for (const d of [1, 2, 3]) {
+    const antal = rest.filter(q => q.d === d).length;
+    if (antal < 10) bad(p, `för få ${d}-poängsfrågor`); else if (antal < 30) hint(p, `bara ${antal} ${d}-poängsfrågor, de tar slut före de andra (mål: minst 30)`);
+  }
   if (n - rest.length < 6) bad(p, 'för få frågor med ledtrådar');
   for (const c of LAND_CATS) if (p.questions.filter(q => q.c === c).length < 5) bad(p, `för få frågor i kategorin "${c}"`);
 }
