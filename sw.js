@@ -1,27 +1,27 @@
-// Nightcap version 39: fungerar offline. Versionen och de två listorna skrivs hit av tools/register.js.
+// Nightcap version 40: fungerar offline. Versionen och de två listorna skrivs hit av tools/register.js.
 //
 // Appens filer ligger i en cache per version (APP). Frågepaketen ligger i en egen cache som överlever nya versioner (se bibliotek.js).
 // Varje fil har ett fingeravtryck. Därför går det att veta exakt vilka filer som är nya: resten tas från den gamla versionen, och det som
 // redan har hämtats ligger kvar om hämtningen avbryts. Telefonen byter version först när allt är på plats, så gamla och nya filer blandas aldrig.
-const VERSION='39';
-const APP='nightcap-v39-23f15b53';
+const VERSION='40';
+const APP='nightcap-v40-c601dc28';
 const PACKS='nightcap-paket';
 // [fil, fingeravtryck, byte]
 const FILES=[
 ["./","c925fc9c",1770],
-["version.js","f4e12983",167],
+["version.js","b09c8538",167],
 ["index.html","c925fc9c",1770],
-["style.css","643b6fa3",72385],
+["style.css","e7b00b57",72941],
 ["manifest.webmanifest","704ea3ee",582],
-["i18n.js","3d3f0c5c",39019],
-["packs/register.js","83760fbb",18847],
-["bibliotek.js","b57561b9",5777],
+["i18n.js","f5eedccd",39192],
+["packs/register.js","bc9452d2",18847],
+["bibliotek.js","e76b210d",5904],
 ["engine.js","decf63e6",24676],
 ["stats.js","a6fe9f27",14287],
 ["katalog.js","dc676a65",2450],
 ["sfx.js","3987aa42",6527],
 ["krita.js","cc1ce164",7593],
-["app.js","1f034d3e",125847],
+["app.js","fc208948",126481],
 ["img/cat-art.webp","57665c8f",5814],
 ["img/cat-body.webp","685ed5c7",5740],
 ["img/cat-faith.webp","be130d8c",5962],
@@ -115,14 +115,14 @@ const PAKET=[
 ["packs/bas/misc.json","464272ea",86,1,1],
 ["packs/resa/oceanic.json","e31381e0",62,0,1],
 ["packs/land/au.json","955f7609",85,0,1,["img/land/au/ram.webp?h=cfc62289","img/land/au/falt.webp?h=cfc62289","img/land/au/ben.webp?h=cfc62289","img/land/au/kropp.webp?h=cfc62289"],105],
-["packs/land/fi.json","40e0f4fb",86,0,1,["img/land/fi/ram.webp?h=a6bb41d6","img/land/fi/falt.webp?h=a6bb41d6","img/land/fi/ben.webp?h=a6bb41d6","img/land/fi/kropp.webp?h=a6bb41d6"],93],
+["packs/land/fi.json","777ada18",86,0,1,["img/land/fi/ram.webp?h=a6bb41d6","img/land/fi/falt.webp?h=a6bb41d6","img/land/fi/ben.webp?h=a6bb41d6","img/land/fi/kropp.webp?h=a6bb41d6"],93],
 ["packs/land/fr.json","f616e8c3",92,0,1,["img/land/fr/ram.webp?h=de0c68ef","img/land/fr/falt.webp?h=de0c68ef","img/land/fr/ben.webp?h=de0c68ef","img/land/fr/kropp.webp?h=de0c68ef"],125],
 ["packs/land/il.json","2b8878a8",85,0,1,["img/land/il/ram.webp?h=abec1d55","img/land/il/falt.webp?h=abec1d55","img/land/il/ben.webp?h=abec1d55","img/land/il/kropp.webp?h=abec1d55"],131],
 ["packs/land/it.json","166b739d",88,0,1,["img/land/it/ram.webp?h=f7ec57d1","img/land/it/falt.webp?h=f7ec57d1","img/land/it/ben.webp?h=f7ec57d1","img/land/it/kropp.webp?h=f7ec57d1"],93],
 ["packs/land/jp.json","36fad89e",87,0,1,["img/land/jp/ram.webp?h=8b06bb97","img/land/jp/falt.webp?h=8b06bb97","img/land/jp/ben.webp?h=8b06bb97","img/land/jp/kropp.webp?h=8b06bb97"],85],
 ["packs/land/nz.json","88a6895c",87,0,1,["img/land/nz/ram.webp?h=eccd9744","img/land/nz/falt.webp?h=eccd9744","img/land/nz/ben.webp?h=eccd9744","img/land/nz/kropp.webp?h=eccd9744"],137],
 ["packs/land/gb.json","418f0343",87,0,1,["img/land/gb/ram.webp?h=a8386125","img/land/gb/falt.webp?h=a8386125","img/land/gb/ben.webp?h=a8386125","img/land/gb/kropp.webp?h=a8386125"],90],
-["packs/land/se.json","28469423",90,0,1,["img/land/se/ram.webp?h=860c47ed","img/land/se/falt.webp?h=860c47ed","img/land/se/ben.webp?h=860c47ed","img/land/se/kropp.webp?h=860c47ed"],109],
+["packs/land/se.json","2a1315ac",90,0,1,["img/land/se/ram.webp?h=860c47ed","img/land/se/falt.webp?h=860c47ed","img/land/se/ben.webp?h=860c47ed","img/land/se/kropp.webp?h=860c47ed"],109],
 ["packs/land/de.json","0834e406",94,0,1,["img/land/de/ram.webp?h=916494ee","img/land/de/falt.webp?h=916494ee","img/land/de/ben.webp?h=916494ee","img/land/de/kropp.webp?h=916494ee"],94],
 ["packs/land/us.json","74ea3009",90,0,1,["img/land/us/ram.webp?h=a2957c8d","img/land/us/falt.webp?h=a2957c8d","img/land/us/ben.webp?h=a2957c8d","img/land/us/kropp.webp?h=a2957c8d"],91]
 ];
@@ -132,6 +132,7 @@ const hela=u=>new URL(u,location.href).href,vag=u=>new URL(u,location.href).path
 const avtryck=async data=>[...new Uint8Array(await crypto.subtle.digest('SHA-1',data))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,8);
 const stammer=async(r,h)=>await avtryck(await r.clone().arrayBuffer())===h;
 const sov=ms=>new Promise(ok=>setTimeout(ok,ms));
+const full=e=>!!e&&e.name==='QuotaExceededError';          // telefonen har inte plats för mer
 
 // Läser en hel fil från nätet. Kommer inget på 15 sekunder är nätet borta, även om telefonen inte har märkt det.
 async function las(u,cache){
@@ -155,14 +156,14 @@ async function hamta(c,u,h){
       const[hel,typ]=await las(u,n?'reload':'default');
       if(h&&await avtryck(hel)!==h)throw new Error('fel innehåll: '+u);
       return await c.put(u,new Response(hel,{headers:{'content-type':typ}}));
-    }catch(e){if(n>2)throw e}
+    }catch(e){if(n>2||full(e))throw e}
     await sov(n*1000);
   }
 }
 
-// Berättar för startsidan hur långt hämtningen har kommit
-async function beratta(p){
-  for(const k of await self.clients.matchAll({includeUncontrolled:true,type:'window'}))k.postMessage({nc:'hamtar',v:VERSION,p});
+// Berättar för startsidan hur långt hämtningen har kommit, eller att den inte får plats
+async function beratta(p,full){
+  for(const k of await self.clients.matchAll({includeUncontrolled:true,type:'window'}))k.postMessage({nc:'hamtar',v:VERSION,p,full});
 }
 
 async function installera(){
@@ -196,16 +197,16 @@ async function installera(){
 
   const procent=()=>allt?Math.floor(100*klart/allt):100;
   if(ko.length)beratta(procent());
-  // Fyra filer i taget. Går en fil inte att hämta tas de andra ändå, så att så mycket som möjligt är klart till nästa försök. Efter fyra fel är nätet borta.
+  // Fyra filer i taget. Går en fil inte att hämta tas de andra ändå, så att så mycket som möjligt är klart till nästa försök. Efter fyra fel är nätet borta, och är telefonen full är det ingen idé att fortsätta.
   await Promise.all([1,2,3,4].map(async()=>{
     while(ko.length&&fel<4){
       const[b,f]=ko.shift();
-      try{await f();klart+=b;beratta(procent())}catch(e){fel++;sist=e}
+      try{await f();klart+=b;beratta(procent())}catch(e){fel+=full(e)?4:1;if(!full(sist))sist=e}
     }
   }));
   if(fel)throw sist;
 }
-self.addEventListener('install',e=>e.waitUntil(installera().then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(installera().then(()=>self.skipWaiting(),async e=>{if(full(e))await beratta(0,true);throw e})));
 
 // ---------- Byte ----------
 async function stada(){

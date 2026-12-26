@@ -63,7 +63,7 @@ Två knappar bredvid varandra ligger i `.row` och får aldrig radbrytas. Behöve
 
 - En kolumn, max 520 px, 22 px kant (18 px under 370 px bredd).
 - Huvudknappen sitter längst ned, där tummen är.
-- Varje fråga och varje svar ska synas utan att skrolla på 360 × 740, på svenska och engelska. `node tools/skarmar/mat.js` lägger upp alla frågor och mäter. Kör den efter varje påfyllning.
+- Varje fråga och varje svar ska synas utan att skrolla på 360 × 740, på svenska och engelska. Inget ord får delas mitt i. `node tools/skarmar/mat.js` lägger upp alla frågor och mäter. Kör den efter varje påfyllning.
 - Är en sida ändå längre än skärmen (inställningar, länder, egna frågor) ligger huvudknappen kvar i underkant medan man skrollar: lägg den i `dock()`.
 - Ny skärm eller ändrad stil: ta bilder av alla skärmar med `tools/skarmar/bilder.js` och titta på dem bredvid de gamla.
 - Svarsskärmen visar alltid frågan överst (`.qmini`) så att man ser vad man svarade på.
@@ -116,7 +116,7 @@ Frågan är skärmens största text och tavlan fyller all plats som blir över.
 - Alla tre raderna finns på tavlan från början. Väntande ledtrådar är streckade linjer, så att man ser att det finns fler.
 - Poängen står till vänster i mässing (3, 2, 1). Den ledtråd som gäller lyser, de äldre bleknar men går att läsa.
 - Nästa ledtråd är en knapp på sin egen rad på tavlan ("En ledtråd till"). Raden är lika hög före och efter, så att inget flyttar på sig när ledtråden kommer fram.
-- Svaren syns hela tiden, två och två, så att tavlan får plats. Håll dem korta: helst under 20 tecken. Håll ledtrådarna under 100 tecken.
+- Svaren syns hela tiden, två och två, så att tavlan får plats. Håll dem korta: helst under 20 tecken. De två längsta orden i svaren får ha högst 33 bokstäver tillsammans, annars får de inte plats bredvid varandra (testet säger till). Håll ledtrådarna under 100 tecken.
 
 ## Från lätt till svårt
 

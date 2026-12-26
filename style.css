@@ -420,11 +420,10 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .clues li.now .led{animation:chalk .45s var(--ease) both}
 @keyframes chalk{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -2% 0 0)}}
 /* Ledtrådsfrågor har korta svar: två och två, så att tavlan får plats för ledtrådarna */
-.opts.two{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.opts.two{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(min-content,1fr);column-gap:16px}
 .opts.two .opt{min-height:62px;padding:6px 2px;gap:10px;font-size:18px;line-height:1.16}
 .opts.two .opt .k{width:32px;height:32px;font-size:16px}
 .fr.trang~.opts.two .opt{min-height:52px}
-.opts.two .opt .m{width:16px;font-size:17px}
 .opts{margin-top:auto;border-top:1px solid var(--hair);padding-top:0}
 .opt{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 6px;border-bottom:1px solid var(--hair);text-align:left;font-size:19.5px;line-height:1.25;color:var(--ink);overflow:hidden;
   transition:background .2s}
@@ -434,9 +433,13 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
   background:var(--brassface);background-blend-mode:multiply,normal;
   box-shadow:inset 0 1px 0 rgba(255,240,200,.5),0 0 0 2px var(--mah),0 0 0 3px #1a0c05,0 3px 5px rgba(0,0,0,.4);transition:transform .2s var(--spring)}
 .opt:active .k{transform:scale(.9)}
-.opt .t{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:14 5 5}
-.opt .v{flex:0 1 auto;max-width:46%;text-align:right;color:var(--dim);font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.opt .t{flex:1;min-width:min-content}
+.opt .v{flex:0 1 auto;min-width:min-content;max-width:46%;text-align:right;color:var(--dim);font-size:16px;line-height:1.25}
 .opt .m{flex:none;width:22px;text-align:center;font-size:20px}
+/* Ett ord delas aldrig mitt i. Raden eller spalten blir så bred som ordet kräver. Räcker inte det blir alla svaren lite mindre, och allra sist avstavas ordet. */
+.opts.smal .opt{gap:10px}.opts.smal .opt .t{font-size:17px}.opts.smal .opt .v{font-size:15px}.opts.smal .opt.opt .k{width:30px;height:30px;font-size:15px}
+.opts.two.smal{column-gap:6px}.opts.two.smal .opt{gap:7px}.opts.two.smal .opt .t{font-size:16px}.opts.two.smal .opt.opt .k{width:28px;height:28px}
+.opts.delas .opt :is(.t,.v){min-width:0;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:8 4 4}.opts.two.delas{grid-template-columns:1fr 1fr}
 /* Det valda alternativet lyser till innan svaret visas */
 .opt.chosen{background:rgba(184,149,95,.14)}
 .opt.chosen .k{transform:scale(1.12);box-shadow:inset 0 1px 0 rgba(255,240,200,.5),0 0 0 2px var(--mah),0 0 0 3px #1a0c05,0 0 14px rgba(218,191,146,.55)}

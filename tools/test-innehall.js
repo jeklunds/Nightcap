@@ -72,6 +72,8 @@ for (const p of files) {
     if (q.type === 'clues') {
       if (q.d !== 3) f('ledtrådar börjar alltid på 3 poäng (d: 3)');
       if (q.clues.some(c => !Array.isArray(c))) f('en ledtråd finns bara på ett språk');
+      // Svaren står två och två: de två längsta orden måste få plats bredvid varandra på en telefon som är 360 punkter bred (mat.js mäter exakt)
+      for (const L of [sv, en]) { const [a, b] = [q.a, ...q.w].map(v => L(v).split(/[\s-]+/).reduce((m, o) => o.length > m.length ? o : m, '')).sort((x, y) => y.length - x.length); if (a.length + b.length > 33) f(`för långa ord bredvid varandra i svaren: ${a} och ${b}`); }
       if (q.clues.some(c => sv(c).length > 100)) hint(p, `lång ledtråd: ${t} ${sv(q.a)}`);
     }
     // Varje fråga har en källa, så att den går att kontrollera igen

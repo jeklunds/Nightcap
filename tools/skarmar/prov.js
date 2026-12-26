@@ -1,7 +1,7 @@
 // Spelar appen som en människa och provar det som brukar gå sönder. Kör före varje ny version, det tar ungefär tre minuter.
 //   export NODE_PATH=$(npm root -g)
 //   node tools/skarmar/prov.js [mapp] [filter]       SEG=6 före raden: som på en långsam telefon. MOTOR=webkit: i Safaris motor, se webkit.js
-//   filter: spel, lätt till svårt, bakåt, länder, katalogen, egna frågor, rapporter, texter, tangentbordet, dubbeltryck, utan nät, ny version, uppdatering, stilla, krita, ljud eller en del av ett namn
+//   filter: spel, lätt till svårt, bakåt, länder, katalogen, egna frågor, rapporter, texter, tangentbordet, dubbeltryck, utan nät, ny version, uppdatering, full telefon, stilla, krita, ljud eller en del av ett namn
 const WEBKIT = process.env.MOTOR === 'webkit', { chromium } = require(WEBKIT ? './webkit' : 'playwright'), fs = require('fs'), path = require('path'), crypto = require('crypto'), serve = require('./server'), { sw: skrivSw } = require('../register');
 const root = path.resolve(process.argv[2] || '.'), filter = new RegExp(process.argv[3] || '.', 'i');
 const DAG = 864e5, NU = Date.now(), prov = [];
@@ -106,7 +106,7 @@ for (const [namn, setup, lang] of [['kvällsomgång, sex långa namn', { mode: '
         for (const [e, b] of l) if (b.top < 60 || b.bottom > innerHeight + 1 || b.left < 0 || b.right > innerWidth + 1) return 'utanför skärmen: ' + t(e);
         for (const [e, b] of l) for (const [f, c] of l) if (e !== f && !e.contains(f) && !f.contains(e) && b.top < c.top && b.bottom > c.top + 1 && b.left < c.right && c.left < b.right) return `${t(e)} ligger på ${t(f)}`;
         const vem = document.querySelector('.who'), txt = vem && vem.firstChild;   // namnet delas aldrig mitt i ett ord
-        for (const m of vem ? txt.data.matchAll(/[^\s-]+/g) : []) { const o = document.createRange(); o.setStart(txt, m.index); o.setEnd(txt, m.index + m[0].length); if (new Set([...o.getClientRects()].map(b => Math.round(b.top))).size > 1) return `${m[0]} delas på två rader`; }
+        for (const m of vem ? txt.data.matchAll(/[^\s-]+/g) : []) { const o = document.createRange(); o.setStart(txt, m.index); o.setEnd(txt, m.index + m[0].length); if (new Set([...o.getClientRects()].filter(b => b.width > 1).map(b => Math.round(b.top))).size > 1) return `${m[0]} delas på två rader`; }   // Safari räknar med en tom ruta där raden bröts
         return document.documentElement.scrollHeight > innerHeight + 1 ? 'måste skrollas' : '';
       }, rd.type !== 'clues');
       if (f) fel.push(`runda ${r + 1}, fråga ${i + 1}: ${f}`);
@@ -440,6 +440,37 @@ prov.push(['uppdatering: den gamla versionen har kvar sina frågor tills den nya
   ctx.nat.logg = []; t.p = await t.oppna(); await t.p.evaluate(async () => { while (!Lib.by('bas').every(Lib.ready)) await new Promise(ok => setTimeout(ok, 20)); });
   const om = filer(ctx.nat.logg.filter(x => /\/packs\/bas\//.test(x.p))); if (om.length) t.fel.push(`hämtade ${om.length} frågefiler igen: ${om.slice(0, 3).join(', ')}`);
   if ((await t.version(t.p)).join() !== `${t.V},${t.V},true`) t.fel.push('fel version'); return t.slut('');
+}]);
+
+// ---- Telefonen är full: inget nytt går att spara ----
+// Sidan får bara använda n byte till. Utan n gäller telefonens egen gräns igen. Gränsen gäller så länge cdp är öppen.
+const plats = async (cdp, url, n) => {
+  const origin = new URL(url).origin, x = n === undefined ? {} : { quotaSize: Math.round(n + (await cdp.send('Storage.getUsageAndQuota', { origin })).usage) };
+  await cdp.send('Storage.overrideQuotaForOrigin', Object.assign({ origin }, x));
+};
+prov.push(['full telefon: det går att spela ändå när det finns nät', async ({ url }) => {
+  const { p, fel, cx } = await telefon(url, { setup: CC }), cdp = await cx.newCDPSession(p);
+  await p.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); });
+  await cdp.send('Storage.overrideQuotaForOrigin', { origin: new URL(url).origin, quotaSize: 50e3 }); await p.reload(); await p.waitForSelector('.menu');
+  for (const mode of ['quick', 'clash']) {
+    await p.tryck('setup', mode); await p.tryck('start'); if (!await p.waitForSelector('.hud', { timeout: 6000 }).catch(() => 0)) { fel.push(`${mode}: ${await p.locator('.err').textContent()}`); break; }
+    await steg(p); await p.tryck('quit'); await p.tryck('quitYes'); await p.waitForSelector('.menu');
+  }
+  await cx.close(); return [fel, ''];
+}]);
+prov.push(['full telefon: uppdateringen säger som det är och hämtar inte i onödan', async ctx => {
+  const t = await slapp(ctx, { andrat: null, fore: (_, r) => dor(r) }), cdp = await t.cx.newCDPSession(t.p), text = () => t.p.evaluate(() => document.querySelector('.ver').textContent); let sagt = '';
+  for (const lang of ['sv', 'en']) {
+    await plats(cdp, ctx.url, 100e3); Object.assign(ctx.nat, { andrat: STOR, fore: null, logg: [] }); await t.p.evaluate(l => { const s = JSON.parse(localStorage.getItem('qor.settings')); s.lang = l; localStorage.setItem('qor.settings', JSON.stringify(s)); }, lang);
+    await t.p.reload(); await t.p.waitForSelector('.menu'); const rad = await t.p.locator('.ver').boundingBox();
+    for (const t0 = Date.now(); Date.now() - t0 < 8000 && !/får inte plats|no room/i.test(sagt); await paus(100)) sagt = await text();
+    if (!/får inte plats|no room/i.test(sagt)) t.fel.push(`${lang}: säger inte att den inte får plats: ${sagt}`); if ((await t.p.locator('.ver').boundingBox()).height > rad.height) t.fel.push(lang + ': raden blev två');
+    await paus(12000); const n = {}; for (const x of ctx.nat.logg) if (x.sw && x.p !== '/sw.js') n[x.p] = (n[x.p] || 0) + 1;
+    const om = Object.keys(n).filter(f => n[f] > 1); if (om.length) t.fel.push(`${lang}: hämtade samma fil ${Math.max(...om.map(f => n[f]))} gånger: ${om.slice(0, 3).join(', ')}`);
+    if ((await t.version(t.p)).join() !== `${t.V},${t.V},true`) t.fel.push(lang + ': den gamla versionen är inte kvar'); if (lang === 'sv') sagt = '';
+  }
+  await plats(cdp, ctx.url); await online(t.p); if (!await nyVersion(t.p, t.V)) t.fel.push('fortsatte inte när det fanns plats igen');
+  return t.slut(sagt);
 }]);
 
 // ---- Regeln som aldrig får brytas: frågan och svaren står stilla, från första bilden ----
