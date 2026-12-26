@@ -4,6 +4,7 @@ window.I18N = {
   sv: {
     tagline: 'Sällskapsspelet där alla har fel ibland',
     verLine: (v, n) => `Version ${v} med ${n} frågor.`, updateAvail: 'Ny version finns', updateTap: 'Tryck för att uppdatera',
+    updGet: (v, p) => `Hämtar ${v ? 'version ' + v : 'nya frågor'}, ${p}.`, updWait: (v, p) => `${v ? `Version ${v} är hämtad` : 'Nya frågor är hämtade'} till ${p}. Väntar på nät.`,
     evening: 'Kvällsomgång', eveningSub: '4 rundor, ca 40 minuter',
     quick: 'Snabbspel', quickSub: '1 blandad runda, ca 10 minuter',
     clash: 'Culture Clash', clashSub: 'Frågor om varandras hemländer, ca 25 minuter',
@@ -156,6 +157,7 @@ window.I18N = {
   en: {
     tagline: 'The party game where everyone is wrong sometimes',
     verLine: (v, n) => `Version ${v} with ${n} questions.`, updateAvail: 'New version available', updateTap: 'Tap to update',
+    updGet: (v, p) => `Downloading ${v ? 'version ' + v : 'new questions'}, ${p}.`, updWait: (v, p) => `${v ? `Version ${v} is` : 'New questions are'} ${p} downloaded. Waiting for signal.`,
     evening: 'Game night', eveningSub: '4 rounds, about 40 minutes',
     quick: 'Quick game', quickSub: '1 mixed round, about 10 minutes',
     clash: 'Culture Clash', clashSub: 'Questions about each other\u2019s home countries, about 25 minutes',

@@ -6,7 +6,7 @@
 //   node tools/skarmar/genomspelning.js [mapp] [varv] [filter]
 //   varv: hur många gånger varje spel ska spelas (1), eller "alla" för att spela tills varenda fråga har kommit upp (några minuter)
 const STOR = process.env.STOR === undefined ? 8 : +process.env.STOR;   // så många gånger av hundra händer något på vägen
-const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), serve = require('./server');
+const { chromium } = require(process.env.MOTOR === 'webkit' ? './webkit' : 'playwright'), path = require('path'), fs = require('fs'), serve = require('./server');
 const { Engine, merged } = require('../paket');
 require('../../i18n.js'); const { I18N } = window;
 const root = path.resolve(process.argv[2] || '.'), ALLA = process.argv[3] === 'alla', varv = ALLA ? 12 : +process.argv[3] || 1, filter = new RegExp(process.argv[4] || '.', 'i');

@@ -1,8 +1,8 @@
-// Spelar appen som en människa och provar det som brukar gå sönder. Kör före varje ny version, det tar drygt en minut.
+// Spelar appen som en människa och provar det som brukar gå sönder. Kör före varje ny version, det tar ungefär tre minuter.
 //   export NODE_PATH=$(npm root -g)
-//   node tools/skarmar/prov.js [mapp] [filter]       SEG=6 före raden: som på en långsam telefon
-//   filter: spel, lätt till svårt, bakåt, länder, katalogen, egna frågor, rapporter, texter, tangentbordet, dubbeltryck, utan nät, ny version, stilla, krita, ljud eller en del av ett namn
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), serve = require('./server');
+//   node tools/skarmar/prov.js [mapp] [filter]       SEG=6 före raden: som på en långsam telefon. MOTOR=webkit: i Safaris motor, se webkit.js
+//   filter: spel, lätt till svårt, bakåt, länder, katalogen, egna frågor, rapporter, texter, tangentbordet, dubbeltryck, utan nät, ny version, uppdatering, stilla, krita, ljud eller en del av ett namn
+const WEBKIT = process.env.MOTOR === 'webkit', { chromium } = require(WEBKIT ? './webkit' : 'playwright'), fs = require('fs'), path = require('path'), crypto = require('crypto'), serve = require('./server'), { sw: skrivSw } = require('../register');
 const root = path.resolve(process.argv[2] || '.'), filter = new RegExp(process.argv[3] || '.', 'i');
 const DAG = 864e5, NU = Date.now(), prov = [];
 const paus = ms => new Promise(ok => setTimeout(ok, ms)), dor = r => { r.destroy(); return true; };
@@ -301,12 +301,18 @@ for (const [namn, gor, knapp, las, vill, antal] of [
 
 // ---- Utan nät och med dåligt nät. Servern kan dö, svara fel, svara långsamt och släppa en ny version ----
 async function installerad(ctx) {
-  const nat = ctx.nat, V = Number((/NC_VERSION='(\d+)'/.exec(fs.readFileSync(path.join(root, 'version.js'), 'utf8')) || [])[1]);
-  // app.js får veta vilken version den hör till, så att det syns om gamla och nya filer blandas
-  nat.byt = (p, t) => {
-    const nr = V + !!nat.ny;
-    return p === '/version.js' ? t.replace(/NC_VERSION='\d+'/, `NC_VERSION='${nr}'`) : p === '/sw.js' ? t.replace(/^\/\/ Nightcap version \d+/, '// Nightcap version ' + nr) : p === '/app.js' ? t + `\n;window.__app=${nr};` : t;
+  const nat = ctx.nat, las = f => fs.readFileSync(path.join(root, f), 'utf8'), V = Number((/NC_VERSION='(\d+)'/.exec(las('version.js')) || [])[1]);
+  // nat.ny släpper en ny version med högre nummer, nat.andrat är de filer som ändras i den och nat.efter de filer där servern fortfarande lämnar ut de gamla.
+  // nat.fragor: bara frågor har ändrats, så numret är detsamma.
+  // app.js får veta vilken version den hör till, så att det syns om gamla och nya filer blandas.
+  const inne = (p, t, ny) => {
+    const nr = V + !!(ny && !nat.fragor), bytt = f => ny && nat.andrat && nat.andrat.test(f);
+    if (p === '/version.js') return t.replace(/NC_VERSION='\d+'/, `NC_VERSION='${nr}'`);
+    if (p === '/app.js') return t + `\n;window.__app=${nr};`;
+    if (p === '/packs/register.js') return t.replace(/\{"file":"([^"]+)".*?"h":"(\w+)"/g, (m, f, h) => bytt('/' + f) ? m.replace(h, crypto.createHash('sha1').update(las(f) + '\n').digest('hex').slice(0, 8)) : m);
+    return bytt(p) ? t + '\n' : t;
   };
+  nat.byt = (p, t) => p === '/sw.js' ? skrivSw(t, f => /\.(js|json|css|html)$/.test(f) ? inne('/' + f, las(f), nat.ny) : fs.readFileSync(path.join(root, f))) : inne(p, t, nat.ny && !(nat.efter && nat.efter.test(p)));
   const t = await telefon(ctx.url, { sw: 'allow' });
   await t.p.evaluate(() => navigator.serviceWorker.ready);
   for (let n = 0, m = -1; n !== m;) { m = n; await paus(700); n = await t.p.evaluate(async () => (await (await caches.open('nightcap-paket')).keys()).length); }
@@ -332,7 +338,7 @@ for (const [namn, fore, vill] of [
   while (Date.now() - t0 < 9000) { v = await t.version(p); if (v[2] && !start) start = Date.now() - t0; if (v[2] && v[0] !== v[1]) break; if (vill === 'ny' && v[2] && v[1] > V) break; await paus(100); }
   const fel = t.fel.filter(x => !/^konsolen/.test(x));              // en fil som inte kommer fram syns i konsolen, men får inte märkas i appen
   if (!v[2]) fel.push('appen startade inte'); else if (v[0] !== v[1]) fel.push(`blandade versioner: ${v[0]} och ${v[1]}`); else if (vill !== 'hel' && v[1] !== V + (vill === 'ny')) fel.push(`kör version ${v[1]}`);
-  if (start > 3000) fel.push(`startade efter ${start} ms`);
+  if (start > (process.env.SEG ? 3000 : 1000)) fel.push(`startade efter ${start} ms`);      // starten väntar aldrig på nätet
   await t.cx.close(); return [fel, `startade på ${start} ms`];
 }]);
 prov.push(['ny version: mitt i ett spel', async ctx => {
@@ -341,6 +347,99 @@ prov.push(['ny version: mitt i ett spel', async ctx => {
   await p.waitForTimeout(400); if (String(await version(p)) !== `${V},${V},true`) fel.push('sidan laddades om mitt i spelet');
   await svara(p); await p.tryck('quit'); await p.tryck('quitYes'); await p.tryck('reload'); await p.waitForFunction(v => window.__app === v, V + 1, { timeout: 8000 }).catch(() => fel.push('fick inte den nya versionen'));
   await cx.close(); return [fel, 'spelet fortsatte, sedan ny version'];
+}]);
+
+// ---- Uppdateringen: hämtar bara det som har ändrats, tappar inget när den avbryts och visar hur långt den har kommit ----
+const STOR = /^\/(i18n|engine|stats|katalog|sfx|krita|bibliotek)\.js$|^\/style\.css$|^\/packs\/bas\//;       // en stor uppdatering: åtta av appens filer och alla frågor i grundspelet
+const nyVersion = (p, V, ms = 10000) => p.waitForFunction(v => window.__app === v && window.NC_VERSION === String(v), V + 1, { timeout: ms }).then(() => true, () => false);
+// Safaris motor frågar efter startsidan en gång till när den laddas om, men väntar inte på svaret (se omladdningen nedan)
+const filer = l => [...new Set(l.map(x => x.p))].filter(f => f !== '/sw.js' && !(WEBKIT && f === '/index.html'));
+const online = p => p.evaluate(() => { window.dispatchEvent(new Event('online')); });
+// Släpper en ny version och öppnar appen igen. fore = hur nätet beter sig
+async function slapp(ctx, { andrat = STOR, fore = null, efter = null, fragor = false } = {}) {
+  const t = await installerad(ctx); await t.p.close(); t.fel.length = 0;
+  Object.assign(ctx.nat, { andrat, fore, efter, fragor, ny: true, logg: [] });
+  t.oppna = async () => { const p = await t.sida(); await p.goto(ctx.url); await p.waitForSelector('.menu'); return p; };
+  t.p = await t.oppna(); t.slut = async info => { await t.cx.close(); return [t.fel.filter(x => !/^konsolen/.test(x)), info]; };
+  return t;
+}
+// Nätet försvinner när appen har hämtat n filer
+const forsvinner = n => (f, r) => f !== '/sw.js' && n-- <= 0 ? dor(r) : false;
+
+prov.push(['uppdatering: bara det som har ändrats hämtas', async ctx => {
+  const t = await slapp(ctx, { andrat: /^\/packs\/bas\/geo\.json$/ });
+  if (!await nyVersion(t.p, t.V)) t.fel.push('fick inte den nya versionen');
+  const extra = filer(ctx.nat.logg).filter(f => !/^\/(version|app|packs\/register)\.js$|^\/packs\/bas\/geo\.json$/.test(f));
+  if (extra.length) t.fel.push(`hämtade ${extra.length} filer som inte har ändrats: ${extra.slice(0, 4).join(', ')} …`);
+  return t.slut(`${filer(ctx.nat.logg).length} filer`);
+}]);
+prov.push(['uppdatering: bara nya frågor, samma nummer', async ctx => {
+  const GEO = /^\/packs\/bas\/geo\.json$/, t = await slapp(ctx, { fragor: true, andrat: GEO, fore: async f => { if (GEO.test(f)) await paus(1500); return false; } }), sagt = new Set();
+  const h = () => t.p.evaluate(() => [Lib.reg[0].h, document.querySelector('.ver').textContent]).catch(() => []), [gammal] = await h(); let ny;
+  for (const t0 = Date.now(); Date.now() - t0 < 10000; await paus(50)) { const [a, text] = await h(); if (a && a !== gammal) { ny = a; break; } if (text) sagt.add(text); }
+  if (!ny) t.fel.push('fick inte de nya frågorna'); if (![...sagt].some(x => /nya frågor/.test(x)) || [...sagt].some(x => /Hämtar version/.test(x))) t.fel.push('säger fel: ' + [...sagt].join(' | '));
+  const f = filer(ctx.nat.logg); if (f.length > 2) t.fel.push('hämtade ' + f.join(', ')); return t.slut([...sagt].pop());
+}]);
+// När allt är hämtat laddas startsidan om. Då får den inte fråga nätet, för är det segt blir skärmen svart så länge.
+prov.push(['uppdatering: omladdningen väntar inte på nätet', async ctx => {
+  const t = await slapp(ctx, { andrat: null, fore: (f, r, q) => f === '/index.html' && !/\/sw\.js$/.test(q.headers.referer || '') });
+  if (!await nyVersion(t.p, t.V)) t.fel.push('fick inte den nya versionen: ' + await t.version(t.p)); return t.slut('');
+}]);
+prov.push(['uppdatering: nätet hänger sig utan att svara', async ctx => {
+  let n = 4; const t = await slapp(ctx, { fore: f => f !== '/sw.js' && n-- > 0 }), t0 = Date.now();
+  if (!await nyVersion(t.p, t.V, 40000)) t.fel.push('fastnade'); return t.slut(`klar efter ${Math.round((Date.now() - t0) / 1000)} s`);
+}]);
+prov.push(['uppdatering: avbryts och appen stängs, fortsätter där den var', async ctx => {
+  const t = await slapp(ctx, { fore: forsvinner(10) }); await paus(5000); await t.p.close();
+  const klara = filer(ctx.nat.logg.filter(x => x.klar)); if (klara.length < 8) t.fel.push(`bara ${klara.length} filer hann komma fram`);
+  ctx.nat.fore = null; ctx.nat.logg = []; t.p = await t.oppna(); if (!await nyVersion(t.p, t.V)) t.fel.push('fick inte den nya versionen');
+  const om = filer(ctx.nat.logg).filter(f => klara.includes(f)); if (om.length) t.fel.push(`hämtade ${om.length} av ${klara.length} filer en gång till: ${om.slice(0, 4).join(', ')}`);
+  return t.slut(`${klara.length} filer före avbrottet, ${filer(ctx.nat.logg).length} efter`);
+}]);
+prov.push(['uppdatering: första hämtningen avbryts, fortsätter där den var', async ctx => {
+  // Appens filer, grundspelet och ett par länder hinner fram. Bara sw.js får hämta länderna, så att det märks om den glömmer dem som inte hann med första gången.
+  const sw = q => /\/sw\.js$/.test(q.headers.referer || ''), land = f => /\/packs\/land\//.test(f); let n = 108;
+  ctx.nat.logg = []; ctx.nat.fore = (f, r, q) => (sw(q) ? n-- <= 0 : land(f)) ? dor(r) : false;
+  const t = await telefon(ctx.url, { sw: 'allow' }); await paus(5000); await t.p.close(); t.fel.length = 0;
+  const klara = filer(ctx.nat.logg.filter(x => x.sw && x.klar)); if (klara.length < 90) t.fel.push(`bara ${klara.length} filer hann komma fram`);
+  ctx.nat.fore = (f, r, q) => !sw(q) && land(f) ? dor(r) : false; ctx.nat.logg = []; const p = await t.sida(); await p.goto(ctx.url);
+  const klart = () => p.evaluate(async () => !!((await navigator.serviceWorker.getRegistration()) || {}).active); let sparad = false;
+  for (const t0 = Date.now(); !sparad && Date.now() - t0 < 25000; await paus(200)) sparad = await klart(); if (!sparad) t.fel.push('sparades aldrig');
+  const om = filer(ctx.nat.logg.filter(x => x.sw)).filter(f => klara.includes(f)); if (om.length) t.fel.push(`hämtade ${om.length} av ${klara.length} filer en gång till: ${om.slice(0, 4).join(', ')}`);
+  const lander = await p.evaluate(async () => { const har = (await (await caches.open('nightcap-paket')).keys()).map(r => r.url); return Lib.by('land').filter(x => x.std && !har.some(u => u.includes(x.file))).map(x => x.culture); });
+  if (lander.length) t.fel.push('saknar länder: ' + lander.join(', ')); t.fel = t.fel.filter(x => !/^konsolen/.test(x));
+  await t.cx.close(); return [t.fel, `${klara.length} filer före avbrottet`];
+}]);
+prov.push(['uppdatering: startsidan visar hur långt den har kommit', async ctx => {
+  const t = await slapp(ctx, { fore: async f => { if (f !== '/sw.js') await paus(250); return false; } }), sagt = [], lagen = new Set();
+  for (const t0 = Date.now(); Date.now() - t0 < 15000; await paus(50)) {
+    const [nr, text, lage, ms] = await t.p.evaluate(() => [window.__app, document.querySelector('.ver').textContent, [...document.querySelectorAll('.menu button,.ver')].map(b => { const r = b.getBoundingClientRect(); return [r.top, r.height].map(Math.round); }).join(), performance.now()]).catch(() => []);
+    if (nr === t.V + 1) break; if (!text) continue; if (ms > 1500) lagen.add(lage); if (text !== sagt[sagt.length - 1]) sagt.push(text);
+  }
+  const om = sagt.filter(x => x.includes(t.V + 1)), tal = om.map(x => +(/(\d+)\s*%/.exec(x) || [])[1]);
+  if (tal.length < 3 || tal.some(x => !(x >= 0 && x <= 100))) t.fel.push('säger inte hur långt den har kommit: ' + sagt.join(' | ')); if (tal.some((x, i) => i && x < tal[i - 1])) t.fel.push('går bakåt: ' + tal);
+  if (lagen.size > 1) t.fel.push('knapparna flyttar sig: ' + [...lagen].join(' | ')); if (!await nyVersion(t.p, t.V)) t.fel.push('fick inte den nya versionen');
+  return t.slut(tal.join(', ') + ' %');
+}]);
+prov.push(['uppdatering: nätet försvinner och kommer tillbaka medan appen är öppen', async ctx => {
+  const t = await slapp(ctx, { fore: forsvinner(10) }); let text = '';
+  for (const t0 = Date.now(); Date.now() - t0 < 10000 && !/väntar/i.test(text); await paus(100)) text = await t.p.evaluate(() => document.querySelector('.ver').textContent);
+  if (!/väntar/i.test(text) || !(+(/(\d+)\s*%/.exec(text) || [])[1] > 0)) t.fel.push('säger inte att den väntar: ' + text);
+  ctx.nat.fore = null; await online(t.p); if (!await nyVersion(t.p, t.V)) t.fel.push('fortsatte inte när nätet kom tillbaka');
+  return t.slut(text);
+}]);
+prov.push(['uppdatering: servern lämnar ut en gammal fil, versionerna blandas aldrig', async ctx => {
+  const t = await slapp(ctx, { efter: /^\/app\.js$/ }), sedda = new Set();
+  for (let i = 0; i < 25; i++) { sedda.add((await t.version(t.p)).join()); await paus(200); }
+  const blandat = [...sedda].filter(v => v && v !== `${t.V},${t.V},true`); if (blandat.length) t.fel.push('körde ' + blandat.join(' | '));
+  ctx.nat.efter = null; await online(t.p); if (!await nyVersion(t.p, t.V)) t.fel.push('fick inte den nya versionen när servern var klar');
+  return t.slut('');
+}]);
+prov.push(['uppdatering: den gamla versionen har kvar sina frågor tills den nya är klar', async ctx => {
+  const t = await slapp(ctx, { fore: (f, r) => f === '/app.js' ? dor(r) : false }); await paus(5000); await t.p.close();
+  ctx.nat.logg = []; t.p = await t.oppna(); await t.p.evaluate(async () => { while (!Lib.by('bas').every(Lib.ready)) await new Promise(ok => setTimeout(ok, 20)); });
+  const om = filer(ctx.nat.logg.filter(x => /\/packs\/bas\//.test(x.p))); if (om.length) t.fel.push(`hämtade ${om.length} frågefiler igen: ${om.slice(0, 3).join(', ')}`);
+  if ((await t.version(t.p)).join() !== `${t.V},${t.V},true`) t.fel.push('fel version'); return t.slut('');
 }]);
 
 // ---- Regeln som aldrig får brytas: frågan och svaren står stilla, från första bilden ----
@@ -407,6 +506,8 @@ prov.push(['ljud: tyst när man scrollar, ett knack per tryck', async ({ url }) 
 // ---- Kör allt, tre i taget ----
 (async () => {
   br = await chromium.launch(); const ko = prov.filter(x => filter.test(x[0])), t0 = Date.now(); let bad = 0, n = ko.length;
+  // Att byta rörelseläge mitt i och att dra med fingret går bara att styra i Chrome
+  if (WEBKIT) for (let i = ko.length - 1; i >= 0; i--) if (/newCDPSession|emulateMedia/.test(ko[i][1])) { console.log('HOPPAR', ko.splice(i, 1)[0][0]); n--; }
   await Promise.all(Array.from({ length: 3 }, async () => {
     while (ko.length) {
       const [namn, f] = ko.shift(), nat = {}, srv = await serve(root, nat); let fel, info = '';

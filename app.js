@@ -243,7 +243,6 @@
   const screens = {};
 
   screens.home = () => {
-    const tp = themePack();
     const saved = store.get('game', null);
     return `<div class="top"><span class="sp"></span>${muteBtn()}${langSw()}</div>
     <div class="logo"><h1><img src="img/logo-nightcap.webp" alt="Nightcap" width="1000" height="387"></h1><i class="ljus" aria-hidden="true"><i></i></i><p class="tag">${L().tagline}</p></div>
@@ -257,9 +256,16 @@
         <button class="mrow" data-act="stats"><span class="tx"><b>${L().stats}</b><small>${esc(statsTeaser())}</small></span>${ICO.chev}</button>
       </div>
       <div class="links"><button data-act="go" data-arg="custom">${L().custom}</button><button data-act="katalog">${L().katalog}</button><button data-act="go" data-arg="settings">${L().settings}</button></div>
-      <p class="ver">${L().verLine(window.NC_VERSION || '?', fmt(Lib.reg.reduce((a, p) => a + p.n, 0)))}${tp ? ` ${L().withPack(tx(tp.name))}` : ''}</p>
+      <p class="ver">${verRow()}</p>
     </nav>`;
   };
+  // Raden längst ned på startsidan: versionen, eller hur långt hämtningen av en ny har kommit. Alltid en rad, så att knapparna ovanför står still.
+  function verRow() {
+    const u = S.upd, tp = themePack();
+    // Samma nummer betyder att bara frågor är nya
+    if (u) return `<span class="hamt${u.wait ? ' vila' : ''}" style="--p:${u.p / 100}">${L()[u.wait ? 'updWait' : 'updGet'](u.v === window.NC_VERSION ? '' : u.v, pct(u.p / 100))}</span>`;
+    return L().verLine(window.NC_VERSION || '?', fmt(Lib.reg.reduce((a, p) => a + p.n, 0))) + (tp ? ` ${L().withPack(tx(tp.name))}` : '');
+  }
 
   screens.setup = () => {
     const s = S.setup;
@@ -1476,16 +1482,30 @@
   }
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
-  // ---------- Uppdatering: kolla efter ny version, ladda om själv på startsidan ----------
+  // ---------- Uppdatering: kolla efter ny version, visa hur långt hämtningen har kommit och ladda om själv på startsidan ----------
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    const had = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
-      const check = () => reg.update().catch(() => {});
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-      setInterval(check, 30 * 60 * 1000);
-    }).catch(() => {});
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const sw = navigator.serviceWorker, had = !!sw.controller; let vila = 10e3, igen;
+    const visa = u => { S.upd = u; const e = document.querySelector('.ver'); if (e) e.innerHTML = verRow(); };
+    // register() får vänta tills en pågående hämtning är klar, så den används bara första gången
+    const reg = async () => { const r = await sw.getRegistration() || await sw.register('sw.js', { updateViaCache: 'none' }); r.onupdatefound = () => folj(r.installing); folj(r.installing); return r; };
+    const check = () => { clearTimeout(igen); reg().then(r => r.update()).catch(() => {}); };
+    // Avbryts hämtningen ligger det som har kommit kvar på telefonen. Vi fortsätter när nätet är tillbaka, och provar annars igen, lite mer sällan för varje gång.
+    const folj = w => {
+      if (!w || w.nc) return; w.nc = true;
+      w.addEventListener('statechange', () => {
+        if (w.state !== 'redundant' || S.newVer) return;
+        if (S.upd) visa(Object.assign({}, S.upd, { wait: true }));
+        clearTimeout(igen); igen = setTimeout(check, vila); vila = Math.min(vila * 2, 6e5);
+      });
+    };
+    reg().catch(() => {});                       // vid varje start frågar sw.js själv om det finns en ny version
+    window.addEventListener('online', check);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    setInterval(check, 30 * 60 * 1000);
+    if (had) sw.addEventListener('message', e => { if (e.data && e.data.nc === 'hamtar') visa({ v: e.data.v, p: e.data.p }); });
+    sw.addEventListener('controllerchange', () => {
       if (!had) return;
+      S.upd = null;
       if (S.screen === 'home' && !S.modal) location.reload(); else { S.newVer = true; if (S.screen === 'home') render(); }
     });
   }
